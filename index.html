@@ -4602,4 +4602,23 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 #electronicTestManageContent .quiz-management-menu{display:block}
 #electronicTestManageContent .quiz-section-nav{margin-top:18px}
 #electronicTestManageContent .quiz-section-page{margin-top:0}
+
+/* Restore the platform's raised 3D button treatment in the teacher home sections. */
+#homeView .category-buttons .menu-btn{
+ border:1px solid #c9ddc8!important;
+ border-bottom:4px solid #82ad83!important;
+ background:linear-gradient(145deg,#ffffff 0%,#f5fbf2 100%)!important;
+ box-shadow:0 5px 0 rgba(39,105,58,.20),0 9px 15px rgba(25,70,39,.14),inset 0 1px 0 #fff!important;
+ transform:translateY(0);
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+#homeView .category-buttons .menu-btn:active{
+ transform:translateY(3px)!important;
+ border-bottom-width:1px!important;
+ box-shadow:0 1px 0 rgba(39,105,58,.18),0 3px 7px rgba(25,70,39,.12),inset 0 1px 2px rgba(25,70,39,.08)!important;
+}
+#homeView .category-buttons .menu-btn .menu-icon{
+ box-shadow:0 3px 0 rgba(39,105,58,.14),0 5px 9px rgba(25,70,39,.12)!important;
+ border:1px solid #d9e8d5!important;
+}
 </style>
