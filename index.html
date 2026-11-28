@@ -3668,9 +3668,20 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
         const finalScore=a.teacher_score!==null&&a.teacher_score!==undefined?a.teacher_score:a.auto_score,scoreText=finalScore===null||finalScore===undefined?"قيد التصحيح":esc(finalScore)+" / "+esc(a.auto_max_score??20);
         return '<article class="teacher-result-entry" style="margin:10px 0;padding:12px;border:1px solid #dce8d7;border-radius:13px;background:#fff"><strong>'+esc(a.quiz_title||a.quiz_slug)+' — المحاولة '+(i+1)+'</strong><p>بدأت: '+fmt(a.started_at)+' · مدة المحاولة: '+(Number(a.duration_seconds||0)?Math.round(Number(a.duration_seconds)/60)+" دقيقة":"غير محددة")+'</p><p>التسليم: '+fmt(a.submitted_at)+' · الحالة: <b>'+(a.submitted_at?"تم التسليم":"لم يسلّم بعد")+'</b></p><p>العلامة: <b>'+scoreText+'</b>'+(a.teacher_score!==null&&a.teacher_score!==undefined?' · علامة الأستاذة':'')+'</p>'+(a.teacher_note?'<p>ملاحظة الأستاذة: '+esc(a.teacher_note)+'</p>':'')+'<details><summary>عرض الإجابات والإجابات الصحيحة</summary><div style="display:grid;gap:8px;padding:8px">'+(selected||'<p class="muted">لا توجد اختيارات محفوظة.</p>')+(written||'<p class="muted">لا توجد إجابات كتابية محفوظة.</p>')+'</div></details></article>';
       }).join("");
-      return '<article class="data-item" style="padding:11px;min-width:0"><div style="display:flex;flex-direction:column;align-items:stretch;gap:7px"><div style="min-width:0"><strong style="display:block;overflow-wrap:anywhere;font-size:.95rem">'+esc(g.student.full_name||"تلميذ")+'</strong><span class="small" style="display:block;line-height:1.6">'+esc(g.student.level||"المستوى غير محدد")+'</span><span class="small" style="display:block">'+list.length+' محاولة · '+(latest.submitted_at?"تم التسليم":"لم يسلّم بعد")+'</span><p class="small" style="margin:5px 0">آخر علامة: '+(score===null||score===undefined?"قيد التصحيح":esc(score)+" / "+esc(latest.auto_max_score??20))+'</p></div><button type="button" class="secondary" style="width:100%;padding:9px 5px;font-size:.82rem" data-show-student-attempts="'+gi+'">عرض المحاولات</button></div><div data-student-attempts="'+gi+'" hidden>'+attemptsHtml+'</div></article>';
+      return '<article class="data-item" style="padding:11px;min-width:0"><div style="display:flex;flex-direction:column;align-items:stretch;gap:7px"><div style="min-width:0"><strong style="display:block;overflow-wrap:anywhere;font-size:.95rem">'+esc(g.student.full_name||"تلميذ")+'</strong><span class="small" style="display:block;line-height:1.6">'+esc(g.student.level||"المستوى غير محدد")+'</span><span class="small" style="display:block">'+list.length+' محاولة · '+(latest.submitted_at?"تم التسليم":"لم يسلّم بعد")+'</span><p class="small" style="margin:5px 0">آخر علامة: '+(score===null||score===undefined?"قيد التصحيح":esc(score)+" / "+esc(latest.auto_max_score??20))+'</p></div><button type="button" class="secondary" style="width:100%;padding:9px 5px;font-size:.82rem" data-show-student-attempts="'+gi+'">عرض المحاولات</button></div><div data-student-attempts="'+gi+'" style="display:none;grid-column:1/-1;width:100%">'+attemptsHtml+'</div></article>';
     }).join("");
-    root.querySelectorAll("[data-show-student-attempts]").forEach(btn=>btn.addEventListener("click",()=>{const p=root.querySelector('[data-student-attempts="'+btn.dataset.showStudentAttempts+'"]');if(p){p.hidden=!p.hidden;btn.textContent=p.hidden?"عرض جميع المحاولات":"إخفاء المحاولات";}}));
+    if(!root.dataset.attemptToggleBound){
+      root.dataset.attemptToggleBound="1";
+      root.addEventListener("click",event=>{
+        const btn=event.target.closest("[data-show-student-attempts]");
+        if(!btn||!root.contains(btn))return;
+        const panel=btn.parentElement.nextElementSibling;
+        if(!panel||!panel.hasAttribute("data-student-attempts"))return;
+        const opening=panel.style.display==="none"||!panel.style.display;
+        panel.style.display=opening?"block":"none";
+        btn.textContent=opening?"إخفاء المحاولات":"عرض المحاولات";
+      });
+    }
   }
   async function loadAllQuizResults(){
     const status=$("libraryResultsStatus"),root=$("libraryStudentResults"),btn=$("refreshAllQuizResults"),token=localStorage.getItem("tahadi_teacher_token");if(!token){if(status)status.textContent="انتهت جلسة الأستاذة. سجلي الدخول مجددًا.";return;}
