@@ -2280,7 +2280,11 @@ window.addEventListener("unhandledrejection",function(e){
         grouped.get(key).payments.push(p);
       });
       const groups=[...grouped.values()].sort((a,b)=>String(a.student.full_name||a.payments[0]?.student_name||"").localeCompare(String(b.student.full_name||b.payments[0]?.student_name||""),"ar"));
-      $("paymentsList").innerHTML=groups.length?groups.map(group=>{
+      const grandTotalPaid=rows.reduce((sum,p)=>sum+(Number(p.amount_paid)||0),0);
+      const grandTotalDue=rows.reduce((sum,p)=>sum+(Number(p.amount_due)||0),0);
+      const grandRemaining=Math.max(0,grandTotalDue-grandTotalPaid);
+      const totalSummary='<div class="payment-history-grand-total"><div><span>إجمالي المبالغ المقبوضة</span><strong>'+paymentMoney(grandTotalPaid)+'</strong></div><div><span>عدد الدفعات</span><strong>'+rows.length+'</strong></div><div><span>المتبقي</span><strong>'+paymentMoney(grandRemaining)+'</strong></div></div>';
+      $("paymentsList").innerHTML=totalSummary+(groups.length?groups.map(group=>{
         const student=group.student,studentName=student.full_name||group.payments[0]?.student_name||"تلميذ غير محدد";
         const studentMode=student.study_mode||group.payments[0]?.study_mode||"";
         const modeLabel=studentMode==="in_person"?"حضوري":studentMode==="zoom"?"زووم":"غير محددة";
@@ -4862,4 +4866,12 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 #paymentsList .payment-history-state.unpaid{background:#ffebed;color:#a12e3a;border:1px solid #efc1c6}
 #paymentsList .payment-student-entry summary:after{grid-column:2;grid-row:2;justify-self:end;font-size:1rem}
 @media(max-width:380px){#paymentsList .payment-history-state{font-size:.68rem;padding:4px 7px}}
+
+/* الإجمالي العام لسجل الدفعات */
+#paymentsList .payment-history-grand-total{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin:0 0 14px;padding:14px;border:1px solid #d9e7d7;border-radius:18px;background:linear-gradient(135deg,#eaf5e9,#fffdf5);box-shadow:0 4px 12px rgba(20,83,45,.07)}
+#paymentsList .payment-history-grand-total>div{min-width:0;text-align:center;padding:5px 3px}
+#paymentsList .payment-history-grand-total span{display:block;color:#647568;font-size:.76rem;line-height:1.5}
+#paymentsList .payment-history-grand-total strong{display:block;margin-top:5px;color:#145c35;font-size:1rem;overflow-wrap:anywhere}
+#paymentsList .payment-history-grand-total>div:first-child strong{font-size:1.12rem}
+@media(max-width:380px){#paymentsList .payment-history-grand-total{gap:4px;padding:10px 6px}#paymentsList .payment-history-grand-total span{font-size:.68rem}#paymentsList .payment-history-grand-total strong{font-size:.84rem}}
 </style>
