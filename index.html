@@ -2689,6 +2689,35 @@ window.addEventListener("unhandledrejection",function(e){
       }
     }
     $("incomeCalendarMonth").addEventListener("change",()=>{incomeCalendarSelected="";renderIncomeCalendar();});
+    // التنقل بين أشهر تقويم المداخيل بالسحب على الهاتف
+    (function enableIncomeCalendarSwipe(){
+      const grid=$("incomeCalendarGrid"),input=$("incomeCalendarMonth");
+      if(!grid||!input||grid.dataset.monthSwipeReady==="1")return;
+      grid.dataset.monthSwipeReady="1";
+      grid.style.touchAction="pan-y";
+      grid.setAttribute("aria-label","تقويم المداخيل 2026 — اسحبي يمينًا أو يسارًا للتنقل بين الأشهر");
+      let startX=0,startY=0;
+      grid.addEventListener("touchstart",event=>{
+        if(!event.touches||event.touches.length!==1){startX=0;startY=0;return;}
+        startX=event.touches[0].clientX;startY=event.touches[0].clientY;
+      },{passive:true});
+      grid.addEventListener("touchend",event=>{
+        if(!startX||!event.changedTouches||!event.changedTouches.length)return;
+        const dx=event.changedTouches[0].clientX-startX;
+        const dy=event.changedTouches[0].clientY-startY;
+        startX=0;startY=0;
+        if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
+        const currentMonth=input.value||"2026-11";
+        const parts=currentMonth.split("-").map(Number);
+        if(parts.length!==2||parts[0]!==2026||!parts[1])return;
+        let nextMonth=parts[1]+(dx<0?1:-1);
+        if(nextMonth<1||nextMonth>12)return;
+        input.value="2026-"+String(nextMonth).padStart(2,"0");
+        incomeCalendarSelected="";
+        renderIncomeCalendar();
+      },{passive:true});
+      grid.addEventListener("touchcancel",()=>{startX=0;startY=0;},{passive:true});
+    })();
     document.addEventListener("click",e=>{
       const target=e.target;
       if(!(target instanceof Element))return;
