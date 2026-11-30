@@ -2991,9 +2991,23 @@ window.addEventListener("unhandledrejection",function(e){
       const students=roster.students||attendance.students||[],notesMap=new Map();for(const note of (roster.teacher_notes||[])){if(!notesMap.has(String(note.student_id)))notesMap.set(String(note.student_id),note);}
       const lesson=(window.tahadiLoadedLessonRows||[]).find(x=>String(x.id)===String(lessonId))||{},isZoom=lesson.delivery_mode==="zoom";
       const counterRows=window.tahadiLessonCounterRows||window.tahadiLoadedLessonRows||[];
-      const sameSeries=lesson.recurrence_group_id?counterRows.filter(x=>String(x.recurrence_group_id)===String(lesson.recurrence_group_id)).sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||""))):[];
-      const seriesIndex=sameSeries.findIndex(x=>String(x.id)===String(lessonId));
-      const lessonNumber=seriesIndex<0?"—":lesson.lesson_type==="فردية"?"الحصة رقم "+(seriesIndex+1):"الحصة "+((seriesIndex%4)+1)+"/4 · الشهر "+(Math.floor(seriesIndex/4)+1);
+      let lessonNumber="—";
+      if(individual){
+        const studentId=String(Array.from(members)[0]||lesson.student_id||"");
+        const completedById=new Map();
+        counterRows.filter(x=>String(x.student_id||"")===studentId&&x.lesson_type==="فردية"&&x.status==="تمت").forEach(x=>{
+          const canonicalId=String(x.id||"");
+          if(canonicalId)completedById.set(canonicalId,x);
+        });
+        const completedLessons=[...completedById.values()].sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));
+        const canonicalCurrentId=String(lesson.replacement_lesson_id||lessonId);
+        const lessonIndex=completedLessons.findIndex(x=>String(x.id)===canonicalCurrentId);
+        lessonNumber=lessonIndex<0?"—":"الحصة رقم "+(lessonIndex+1);
+      }else{
+        const sameSeries=lesson.recurrence_group_id?counterRows.filter(x=>String(x.recurrence_group_id)===String(lesson.recurrence_group_id)).sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||""))):[];
+        const seriesIndex=sameSeries.findIndex(x=>String(x.id)===String(lessonId));
+        lessonNumber=seriesIndex<0?"—":"الحصة "+((seriesIndex%4)+1)+"/4 · الشهر "+(Math.floor(seriesIndex/4)+1);
+      }
       const info='<div class="lesson-roster-info" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px"><div><small>التاريخ</small><strong>'+escapeHtml(lesson.lesson_date||"—")+'</strong></div><div><small>رقم الحصة</small><strong>'+escapeHtml(lessonNumber)+'</strong></div><div style="grid-column:1/-1"><small>المستوى</small><strong>'+escapeHtml(lesson.level||"—")+'</strong></div></div>';
       const panel=document.createElement("div");panel.className="lesson-roster-panel data-item";panel.dataset.zoom=isZoom?"true":"false";
       if(individual){
