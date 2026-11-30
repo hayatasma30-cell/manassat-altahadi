@@ -2468,7 +2468,16 @@ window.addEventListener("unhandledrejection",function(e){
       const rows=allRows.filter(x=>window.tahadiUnpaidMode==="all"||(window.tahadiUnpaidMode==="zoom"&&x.mode==="زووم")||(window.tahadiUnpaidMode==="in_person"&&x.mode==="حضوري"));
       const total=rows.reduce((sum,x)=>sum+x.remaining,0);
       $("unpaidPaymentSummary").innerHTML=[["عدد المستحقات",rows.length],["إجمالي المبلغ المتبقي",formatUnpaidMoney(total)]].map(x=>'<div class="stat"><strong>'+escapeHtml(x[1])+'</strong><span>'+x[0]+'</span></div>').join("");
-      $("unpaidPaymentsList").innerHTML=rows.length?rows.map(x=>'<article class="data-item"><strong>'+escapeHtml(x.student)+'</strong><div class="small">المستوى: '+escapeHtml(x.level)+' · '+escapeHtml(x.mode)+'</div><div class="small">النوع: '+escapeHtml(x.kind)+' · الخدمة: '+escapeHtml(x.service)+'</div><div class="small">الفترة/التاريخ: '+escapeHtml(x.period)+'</div><div class="payment-meta"><span>المستحق: <b>'+formatUnpaidMoney(x.due)+'</b></span><span>المقبوض: <b>'+formatUnpaidMoney(x.paid)+'</b></span><span class="payment-status pending">المتبقي: '+formatUnpaidMoney(x.remaining)+'</span></div>'+(x.subscriptionId?'<div class="actions-row"><button class="primary" type="button" data-unpaid-record-payment="'+escapeHtml(x.subscriptionId)+'" data-remaining="'+escapeHtml(x.remaining)+'" data-student-id="'+escapeHtml(x.studentId||"")+'" data-level="'+escapeHtml(x.level||"")+'" data-mode="'+escapeHtml(x.mode||"")+'" data-service-type="'+escapeHtml(x.serviceType||"monthly_subscription")+'" >💳 تسجيل دفعة</button></div>':'')+'</article>').join(""):'<div class="data-item">لا توجد دفعات غير مقبوضة مسجلة حاليًا.</div>';
+      const grouped=new Map();
+      rows.forEach(x=>{
+        const key=String(x.studentId||x.student);
+        if(!grouped.has(key))grouped.set(key,{student:x.student,studentId:x.studentId,level:x.level,mode:x.mode,items:[],total:0});
+        const group=grouped.get(key);group.items.push(x);group.total+=x.remaining;
+      });
+      $("unpaidPaymentsList").innerHTML=grouped.size?[...grouped.values()].map(group=>{
+        const itemsHtml=group.items.map(x=>'<div class="payment-student-entry" style="border-top:1px solid #e4ebe2;padding:12px 0"><div class="small">النوع: <b>'+escapeHtml(x.kind)+'</b> · الخدمة: '+escapeHtml(x.service)+'</div><div class="small">الفترة/التاريخ: '+escapeHtml(x.period)+'</div><div class="payment-meta"><span>المستحق: <b>'+formatUnpaidMoney(x.due)+'</b></span><span>المقبوض: <b>'+formatUnpaidMoney(x.paid)+'</b></span><span class="payment-status pending">المتبقي: '+formatUnpaidMoney(x.remaining)+'</span></div>'+(x.subscriptionId?'<div class="actions-row"><button class="primary" type="button" data-unpaid-record-payment="'+escapeHtml(x.subscriptionId)+'" data-remaining="'+escapeHtml(x.remaining)+'" data-student-id="'+escapeHtml(x.studentId||"")+'" data-level="'+escapeHtml(x.level||"")+'" data-mode="'+escapeHtml(x.mode||"")+'" data-service-type="'+escapeHtml(x.serviceType||"monthly_subscription")+'">💳 تسجيل دفعة لهذا المستحق</button></div>':'')+'</div>').join("");
+        return '<article class="data-item"><strong>'+escapeHtml(group.student)+'</strong><div class="small">المستوى: '+escapeHtml(group.level)+' · '+escapeHtml(group.mode)+'</div><div class="small">عدد المستحقات: '+group.items.length+' · إجمالي المتبقي: <b>'+formatUnpaidMoney(group.total)+'</b></div>'+itemsHtml+'</article>';
+      }).join(""):'<div class="data-item">لا توجد دفعات غير مقبوضة مسجلة حاليًا.</div>';
     };
     $("unpaidPaymentsList").addEventListener("click",async event=>{
       const button=event.target.closest("[data-unpaid-record-payment]");if(!button)return;
@@ -2477,8 +2486,8 @@ window.addEventListener("unhandledrejection",function(e){
       if(!student){alert("لم يتم العثور على ملف التلميذ. حدّثي الصفحة وحاولي مجددًا.");return;}
       existingSubscriptionPaymentId=subscriptionId;
       manualPaymentForm.reset();manualStatus.textContent="تسجيل دفعة على المستحق المحدد.";
-      manualMode.value=student.study_mode|| (row.mode==="زووم"?"zoom":"in_person");manualMode.dispatchEvent(new Event("change"));
-      manualLevel.value=student.level||row.level;manualLevel.dispatchEvent(new Event("change"));
+      manualMode.value=student.study_mode||(button.dataset.mode==="زووم"?"zoom":"in_person");manualMode.dispatchEvent(new Event("change"));
+      manualLevel.value=student.level||button.dataset.level||"";manualLevel.dispatchEvent(new Event("change"));
       manualService.value=button.dataset.serviceType||"monthly_subscription";manualService.dispatchEvent(new Event("change"));
       manualStudent.value=student.id;
       $("manualPaymentDue").value=remaining;$("manualPaymentPaid").value="0";
