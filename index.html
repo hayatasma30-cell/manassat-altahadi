@@ -2878,7 +2878,7 @@ window.addEventListener("unhandledrejection",function(e){
         const selectedNote=notesMap.get(String(selected));
         panel.innerHTML='<h4>بيانات الحصة الفردية</h4>'+info+
           '<label class="lesson-roster-field">التلميذ<select data-individual-student><option value="">اختاري التلميذ</option>'+students.map(st=>'<option value="'+escapeHtml(st.id)+'" '+(String(st.id)===selected?'selected':'')+'>'+escapeHtml(st.full_name||"تلميذ بدون اسم")+'</option>').join("")+'</select></label>'+
-          '<label class="small" style="display:block;margin-top:12px">ملاحظة الأستاذة في هذه الحصة<textarea data-lesson-teacher-note data-student-id="'+escapeHtml(selected)+'" data-note-id="'+escapeHtml(selectedNote?.id||"")+'" rows="3" maxlength="3000" placeholder="اكتبي ملاحظتك حول أداء التلميذ…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd7ca;border-radius:10px;margin-top:5px;font:inherit">'+escapeHtml(selectedNote?.note||"")+'</textarea></div>'+
+          '<div class="lesson-roster-note-field"><span>ملاحظة الأستاذة في هذه الحصة</span><textarea data-lesson-teacher-note data-student-id="'+escapeHtml(selected)+'" data-note-id="'+escapeHtml(selectedNote?.id||"")+'" rows="3" maxlength="3000" placeholder="اكتبي ملاحظتك حول أداء التلميذ…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd7ca;border-radius:10px;margin-top:5px;font:inherit">'+escapeHtml(selectedNote?.note||"")+'</textarea></div>'+
           '<button type="button" class="secondary lesson-roster-save" data-combined-save="'+escapeHtml(lessonId)+'" data-individual="1">حفظ التلميذ والملاحظة</button>';
       }else{
         const billingTypes=roster.billing_types||{},coursePrice=Number(roster.course_price||0);
