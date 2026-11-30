@@ -2768,7 +2768,7 @@ window.addEventListener("unhandledrejection",function(e){
       renderIncomeCalendar();
       const main=$("incomeCalendarMainContent"),page=$("incomeCalendarDayPage");
       if(main)main.hidden=true;
-      if(page){page.hidden=false;page.scrollIntoView({behavior:"smooth",block:"start");}
+      if(page){page.hidden=false;page.scrollIntoView({behavior:"smooth",block:"start"});}
     });
     $("incomeCalendarDayBack")?.addEventListener("click",()=>{
       const page=$("incomeCalendarDayPage"),main=$("incomeCalendarMainContent");
