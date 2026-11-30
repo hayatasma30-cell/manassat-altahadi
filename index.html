@@ -3476,7 +3476,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
     setManualOptions(lessonSelect,"جارٍ تحميل الحصص…",[]);lessonSelect.disabled=true;lessonStatus.textContent="جارٍ تحميل الحصص الفردية المنجزة…";
     try{
       const token=localStorage.getItem("tahadi_teacher_token");
-      const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"student_lesson_stats_data"})});
+      const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"student_lesson_stats_data",student_id:manualStudent.value,delivery_mode:manualMode.value})});
       const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"تعذر تحميل الحصص.");
       const lessons=(data.lessons||[]).filter(x=>String(x.student_id||"")===manualStudent.value&&x.lesson_type==="فردية"&&x.status==="تمت"&&x.delivery_mode===manualMode.value);
       setManualOptions(lessonSelect,"اختاري الحصة الفردية",lessons.map(x=>({value:x.id,label:[x.lesson_date,x.lesson_time,x.subject].filter(Boolean).join(" — ")})));
