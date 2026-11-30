@@ -2290,9 +2290,14 @@ window.addEventListener("unhandledrejection",function(e){
           const storedMonth=[p.subscription_month,p.paid_month,p.payment_month,p.billing_month,p.month].map(v=>String(v??"").trim()).find(v=>v&&v.toLowerCase()!=="default"&&v!=="غير محدد");
           const paymentDate=p.payment_date||p.created_at;
           const paidMonth=storedMonth||(paymentDate?(()=>{const d=new Date(paymentDate);d.setUTCMonth(d.getUTCMonth()+1);return new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric",timeZone:"UTC"}).format(d);})():"غير محدد");
-          return '<div class="payment-student-entry" style="border-top:1px solid #e4ebe2;padding:12px 0"><div class="small">الخدمة: '+escapeHtml(p.service_name||p.service_type||"غير محددة")+'</div>'+(isIndividual?'':'<div class="small">الشهر المدفوع: <b>'+escapeHtml(paidMonth)+'</b></div>')+'<div class="payment-meta"><span>المستحق: <b>'+paymentMoney(p.amount_due)+'</b></span><span>المقبوض: <b>'+paymentMoney(p.amount_paid)+'</b></span></div><div class="payment-date">📅 تاريخ الدفع: '+(p.payment_date||p.created_at?new Intl.DateTimeFormat("ar-DZ",{year:"numeric",month:"long",day:"numeric",timeZone:"Africa/Algiers"}).format(new Date(p.payment_date||p.created_at)):"غير محدد")+'</div><div class="actions-row"><button type="button" class="secondary" data-edit="student_payments" data-id="'+escapeHtml(p.id)+'">✏️ تعديل الدفعة</button><button type="button" class="secondary" data-delete="student_payments" data-id="'+escapeHtml(p.id)+'">🗑️ حذف الدفعة</button></div></div>';
+          const dateLabel=p.payment_date||p.created_at?new Intl.DateTimeFormat("ar-DZ",{year:"numeric",month:"long",day:"numeric",timeZone:"Africa/Algiers"}).format(new Date(p.payment_date||p.created_at)):"غير محدد";
+          const serviceLabel=p.service_name||p.service_type||"غير محددة";
+          return '<details class="payment-student-entry"><summary><span class="payment-history-service">'+escapeHtml(serviceLabel)+'</span><span class="payment-history-amount">'+paymentMoney(p.amount_paid)+'</span><span class="payment-history-date">'+escapeHtml(dateLabel)+'</span></summary><div class="payment-history-details">'+(isIndividual?'':'<div class="small">الشهر المدفوع: <b>'+escapeHtml(paidMonth)+'</b></div>')+'<div class="payment-meta"><span>المستحق: <b>'+paymentMoney(p.amount_due)+'</b></span><span>المقبوض: <b>'+paymentMoney(p.amount_paid)+'</b></span></div><div class="payment-date">📅 تاريخ الدفع: '+escapeHtml(dateLabel)+'</div><div class="actions-row"><button type="button" class="secondary" data-edit="student_payments" data-id="'+escapeHtml(p.id)+'">✏️ تعديل الدفعة</button><button type="button" class="secondary" data-delete="student_payments" data-id="'+escapeHtml(p.id)+'">🗑️ حذف الدفعة</button></div></div></details>';
         }).join("");
-        return '<article class="data-item"><strong>'+escapeHtml(studentName)+'</strong><div class="small">المستوى: '+escapeHtml(student.level||group.payments[0]?.level||"غير محدد")+' · '+modeLabel+' · '+group.payments.length+' دفعة</div><div class="actions-row"><button type="button" class="primary" data-add-payment-from-history data-study-mode="'+escapeHtml(studentMode)+'" data-level="'+escapeHtml(student.level||group.payments[0]?.level||"")+'" data-student-id="'+escapeHtml(student.id||group.payments[0]?.student_id||"")+'" data-service-type="'+escapeHtml(group.payments[0]?.service_type||"monthly_subscription")+'">➕ إضافة دفعة</button></div>'+paymentRows+'</article>';
+        const totalPaid=group.payments.reduce((sum,p)=>sum+(Number(p.amount_paid)||0),0);
+        const totalDue=group.payments.reduce((sum,p)=>sum+(Number(p.amount_due)||0),0);
+        const balance=Math.max(0,totalDue-totalPaid);
+        return '<article class="data-item payment-history-card"><div class="payment-history-heading"><div><strong>'+escapeHtml(studentName)+'</strong><div class="small">المستوى: '+escapeHtml(student.level||group.payments[0]?.level||"غير محدد")+' · '+modeLabel+'</div></div><span class="payment-history-count">'+group.payments.length+' دفعات</span></div><div class="payment-history-totals"><div><span>إجمالي المقبوض</span><b>'+paymentMoney(totalPaid)+'</b></div><div><span>إجمالي المستحق</span><b>'+paymentMoney(totalDue)+'</b></div><div><span>الفرق</span><b>'+paymentMoney(balance)+'</b></div></div><div class="actions-row"><button type="button" class="primary" data-add-payment-from-history data-study-mode="'+escapeHtml(studentMode)+'" data-level="'+escapeHtml(student.level||group.payments[0]?.level||"")+'" data-student-id="'+escapeHtml(student.id||group.payments[0]?.student_id||"")+'" data-service-type="'+escapeHtml(group.payments[0]?.service_type||"monthly_subscription")+'">➕ إضافة دفعة</button></div><div class="payment-history-list">'+paymentRows+'</div></article>';
       }).join(""):'<div class="data-item">لا توجد دفعات في هذا التصنيف.</div>';
       document.querySelectorAll("[data-payment-mode]").forEach(b=>{const active=b.dataset.paymentMode===mode;b.classList.toggle("primary",active);b.classList.toggle("secondary",!active);});
     };
@@ -4816,4 +4821,27 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  box-shadow:0 3px 0 rgba(39,105,58,.14),0 5px 9px rgba(25,70,39,.12)!important;
  border:1px solid #d9e8d5!important;
 }
+
+/* سجل الدفعات: ملخصات مدمجة وتفاصيل قابلة للفتح */
+#paymentsList .payment-history-card{padding:16px!important;border-radius:20px!important;background:linear-gradient(155deg,#fff,#fbfdf8)!important}
+#paymentsList .payment-history-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#paymentsList .payment-history-count{flex:none;padding:6px 10px;border-radius:999px;background:#f4eedb;color:#795b16;border:1px solid #e8d9a7;font-size:.78rem;font-weight:700}
+#paymentsList .payment-history-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0}
+#paymentsList .payment-history-totals>div{min-width:0;padding:9px 7px;border-radius:12px;background:#f1f6ef;border:1px solid #e0e9dc;text-align:center}
+#paymentsList .payment-history-totals span{display:block;font-size:.72rem;color:#657568;line-height:1.5}
+#paymentsList .payment-history-totals b{display:block;margin-top:4px;color:#185a34;font-size:.88rem;overflow-wrap:anywhere}
+#paymentsList .payment-history-card>.actions-row{margin:10px 0 12px}
+#paymentsList .payment-history-card>.actions-row button{width:100%;min-height:45px}
+#paymentsList .payment-student-entry{border-top:1px solid #e4ebe2;padding:0;margin:0}
+#paymentsList .payment-student-entry summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:12px 3px;cursor:pointer;list-style:none}
+#paymentsList .payment-student-entry summary::-webkit-details-marker{display:none}
+#paymentsList .payment-student-entry summary:after{content:'＋';grid-column:2;grid-row:1/3;color:#17643b;font-weight:800}
+#paymentsList .payment-student-entry[open] summary:after{content:'−'}
+#paymentsList .payment-history-service{font-weight:700;color:#244b34;font-size:.9rem}
+#paymentsList .payment-history-amount{grid-column:1;color:#17643b;font-weight:800;font-size:.9rem}
+#paymentsList .payment-history-date{grid-column:1;color:#778078;font-size:.78rem}
+#paymentsList .payment-history-details{padding:0 4px 13px}
+#paymentsList .payment-history-details .actions-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#paymentsList .payment-history-details .actions-row button{min-width:0;padding:8px 5px;font-size:.8rem}
+@media(max-width:380px){#paymentsList .payment-history-totals{gap:5px}#paymentsList .payment-history-totals>div{padding:8px 4px}#paymentsList .payment-history-totals b{font-size:.78rem}}
 </style>
