@@ -1415,6 +1415,26 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 .lesson-roster-panel[data-zoom="true"] .lesson-roster-row label:has([data-present-student]),.lesson-roster-panel[data-zoom="true"] .lesson-roster-head span:nth-child(3){display:none!important}
 .lesson-roster-panel[data-zoom="true"] .lesson-roster-billing{grid-column:2/-1!important}
 </style>
+<style id="lesson-roster-mobile-note-layout">
+/* ملاحظات التلاميذ داخل بطاقة الحصة: منع قواعد flex العامة من دفع خانة الكتابة خارج البطاقة */
+#dailyLessonsView .lesson-roster-panel,
+#dailyLessonsView .lesson-roster-row{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+#dailyLessonsView .lesson-roster-row > label.small{
+  display:block!important;position:static!important;float:none!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:10px 0 0!important;
+  padding:0!important;white-space:normal!important;text-align:right!important;
+  justify-content:initial!important;align-items:initial!important;
+}
+#dailyLessonsView .lesson-roster-row > label.small textarea[data-lesson-teacher-note]{
+  display:block!important;position:static!important;float:none!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  box-sizing:border-box!important;margin:5px 0 0!important;
+  white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+}
+#dailyLessonsView .lesson-roster-row > div{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#dailyLessonsView .lesson-roster-row select{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+</style>
 
 <style id="resource-edit-form-polish">
 /* تحسين استمارة إضافة وتعديل المورد على الهاتف والحاسوب */
