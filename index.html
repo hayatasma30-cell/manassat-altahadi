@@ -1555,6 +1555,10 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 #dailyLessonsView .lesson-deferred-detail{grid-column:1/-1!important;display:flex!important;flex-direction:column!important;gap:6px!important;margin-top:6px!important;padding:12px 14px!important;border:1px solid #e8d9a8!important;border-right:4px solid #c49a35!important;border-radius:12px!important;background:linear-gradient(145deg,#fffaf0,#fff5dc)!important;box-shadow:0 3px 0 #eee0b8,0 5px 10px rgba(116,83,22,.06)!important}
 #dailyLessonsView .lesson-deferred-detail small{color:#806526!important;font-weight:800!important}
 #dailyLessonsView .lesson-deferred-detail strong{color:#5f4a1b!important;line-height:1.7!important;overflow-wrap:anywhere!important}
+</style><style id="payment-student-search-style">
+#paymentHistoryView .payment-student-search{display:block;margin:16px 0 7px;color:#205b39;font-weight:800;font-size:14px}
+#paymentHistoryView #paymentStudentSearch{display:block;width:100%;min-height:50px;box-sizing:border-box;padding:12px 15px;border:1px solid #cbdcc8;border-bottom:4px solid #a9c8a5;border-radius:14px;background:linear-gradient(145deg,#fff,#f1f8ef);color:#244b34;font:inherit;box-shadow:0 4px 10px rgba(23,76,48,.08);outline:none}
+#paymentHistoryView #paymentStudentSearch:focus{border-color:#28764a;box-shadow:0 0 0 3px rgba(40,118,74,.12),0 4px 10px rgba(23,76,48,.08)}
 </style></head>
 <body>
 <div class="topbar"><div class="top-inner"><div class="brand"><img class="brand-logo" src="file_00000000aa0081f484bc7f93b3e54448.png" alt="شعار منصة التحدي"><span class="brand-text">منصة التحدي<small>التعليم • التميز • المتابعة</small></span></div><div class="teacher-chip"><div class="avatar">👩‍🏫</div><span>فضاء الأستاذة</span><button class="logout" id="topLogout" type="button" hidden>خروج ↗</button></div></div></div>
@@ -1911,6 +1915,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 <div class="view-head"><button class="back" data-view="paymentsView" type="button">→ إشعارات الدفع</button><h2>📚 سجل الدفعات</h2></div>
 <div class="panel"><p class="muted">أحدث المدفوعات المسجلة والاشتراكات المرتبطة بها.</p>
 <div id="paymentModeFilters" class="daily-mode-switch" role="group" aria-label="اختيار طريقة الدراسة"><button type="button" class="primary" data-payment-mode="zoom">💻 زووم</button><button type="button" class="secondary" data-payment-mode="in_person">🏫 حضوري</button></div>
+<label class="payment-student-search" for="paymentStudentSearch">🔎 البحث عن تلميذ</label><input id="paymentStudentSearch" type="search" inputmode="search" autocomplete="off" placeholder="اكتبي اسم التلميذ أو رقم هاتفه..." aria-label="البحث عن تلميذ في سجل الدفعات">
 <button type="button" class="secondary" id="refreshPaymentsBtn" style="margin-top:12px">↻ تحديث إشعارات الدفع</button><p id="paymentsRefreshStatus" class="muted" aria-live="polite"></p><div id="paymentsList" class="list" style="margin-top:14px"></div></div>
 </section>
 <section id="unpaidPaymentsView" class="view"><div class="view-head"><button class="back" data-view="paymentsView" type="button">→ إشعارات الدفع</button><h2>📌 الدفعات غير المقبوضة</h2></div><div class="panel"><p class="muted">اختاري طريقة الدراسة لعرض المستحقات الخاصة بها.</p><div id="unpaidPaymentModeFilters" class="daily-mode-switch" role="group" aria-label="اختيار طريقة الدراسة"><button type="button" class="primary" data-unpaid-mode="zoom">💻 زووم</button><button type="button" class="secondary" data-unpaid-mode="in_person">🏫 حضوري</button></div><div id="unpaidPaymentSummary" class="stats"></div><div id="unpaidPaymentsList" class="list"></div></div></section>
@@ -2260,8 +2265,13 @@ window.addEventListener("unhandledrejection",function(e){
     window.tahadiRenderPayments=function(){
       const paymentMoney=value=>(Number(value)||0).toLocaleString("fr-FR",{maximumFractionDigits:2})+" دج";
       const mode=window.tahadiPaymentMode||"all";
-      const rows=payments.filter(p=>mode==="all"||(p.study_mode||p.student?.study_mode||students.find(s=>String(s.id)===String(p.student_id||p.student?.id))?.study_mode||"")===mode)
-        .sort((a,b)=>new Date(b.payment_date||b.created_at||0)-new Date(a.payment_date||a.created_at||0));
+      const search=String(window.tahadiPaymentSearchTerm||"").trim().toLocaleLowerCase("ar").replace(/[إأآا]/g,"ا").replace(/\s+/g," ");
+      const rows=payments.filter(p=>{
+        const student=students.find(s=>String(s.id)===String(p.student_id||p.student?.id||""))||p.student||{};
+        const modeMatch=mode==="all"||(p.study_mode||student.study_mode||"")===mode;
+        const haystack=[student.full_name,p.student_name,student.phone,p.student_phone].filter(Boolean).join(" ").toLocaleLowerCase("ar").replace(/[إأآا]/g,"ا").replace(/\s+/g," ");
+        return modeMatch&&(!search||haystack.includes(search));
+      }).sort((a,b)=>new Date(b.payment_date||b.created_at||0)-new Date(a.payment_date||a.created_at||0));
       const grouped=new Map();
       rows.forEach(p=>{
         const student=students.find(s=>String(s.id)===String(p.student_id||p.student?.id||""))||p.student||{};
@@ -2284,6 +2294,8 @@ window.addEventListener("unhandledrejection",function(e){
       document.querySelectorAll("[data-payment-mode]").forEach(b=>{const active=b.dataset.paymentMode===mode;b.classList.toggle("primary",active);b.classList.toggle("secondary",!active);});
     };
     window.tahadiRenderPayments();
+    const paymentStudentSearch=$("paymentStudentSearch");
+    if(paymentStudentSearch){paymentStudentSearch.value=window.tahadiPaymentSearchTerm||"";paymentStudentSearch.addEventListener("input",()=>{window.tahadiPaymentSearchTerm=paymentStudentSearch.value;if(typeof window.tahadiRenderPayments==="function")window.tahadiRenderPayments();});}
 
     const levelFilters = $("studentLevelFilters");
     let selectedStudentLevel = "all";
