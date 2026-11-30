@@ -2474,12 +2474,21 @@ window.addEventListener("unhandledrejection",function(e){
         if(!grouped.has(key))grouped.set(key,{student:x.student,studentId:x.studentId,level:x.level,mode:x.mode,items:[],total:0});
         const group=grouped.get(key);group.items.push(x);group.total+=x.remaining;
       });
-      $("unpaidPaymentsList").innerHTML=grouped.size?[...grouped.values()].map(group=>{
+      $("unpaidPaymentsList").innerHTML=grouped.size?[...grouped.values()].map((group,index)=>{
+        const detailsId="unpaidStudentDetails_"+index;
+        const totalDue=group.items.reduce((sum,x)=>sum+(Number(x.due)||0),0);
+        const totalPaid=group.items.reduce((sum,x)=>sum+(Number(x.paid)||0),0);
         const itemsHtml=group.items.map(x=>'<div class="payment-student-entry" style="border-top:1px solid #e4ebe2;padding:12px 0"><div class="small">النوع: <b>'+escapeHtml(x.kind)+'</b> · الخدمة: '+escapeHtml(x.service)+'</div><div class="small">الفترة/التاريخ: '+escapeHtml(x.period)+'</div><div class="payment-meta"><span>المستحق: <b>'+formatUnpaidMoney(x.due)+'</b></span><span>المقبوض: <b>'+formatUnpaidMoney(x.paid)+'</b></span><span class="payment-status pending">المتبقي: '+formatUnpaidMoney(x.remaining)+'</span></div>'+(x.subscriptionId?'<div class="actions-row"><button class="primary" type="button" data-unpaid-record-payment="'+escapeHtml(x.subscriptionId)+'" data-remaining="'+escapeHtml(x.remaining)+'" data-student-id="'+escapeHtml(x.studentId||"")+'" data-level="'+escapeHtml(x.level||"")+'" data-mode="'+escapeHtml(x.mode||"")+'" data-service-type="'+escapeHtml(x.serviceType||"monthly_subscription")+'">💳 تسجيل دفعة لهذا المستحق</button></div>':'')+'</div>').join("");
-        return '<article class="data-item"><strong>'+escapeHtml(group.student)+'</strong><div class="small">المستوى: '+escapeHtml(group.level)+' · '+escapeHtml(group.mode)+'</div><div class="small">عدد المستحقات: '+group.items.length+' · إجمالي المتبقي: <b>'+formatUnpaidMoney(group.total)+'</b></div>'+itemsHtml+'</article>';
+        return '<article class="data-item"><strong>'+escapeHtml(group.student)+'</strong><div class="small">المستوى: '+escapeHtml(group.level)+' · '+escapeHtml(group.mode)+'</div><div class="small">عدد المستحقات غير المدفوعة: <b>'+group.items.length+'</b></div><div class="payment-meta"><span>إجمالي المستحق: <b>'+formatUnpaidMoney(totalDue)+'</b></span><span>إجمالي المقبوض: <b>'+formatUnpaidMoney(totalPaid)+'</b></span><span class="payment-status pending">إجمالي المتبقي: '+formatUnpaidMoney(group.total)+'</span></div><div class="actions-row"><button class="secondary" type="button" data-toggle-unpaid-details="'+detailsId+'" aria-expanded="false">📋 عرض تفاصيل الحصص والمستحقات</button></div><div id="'+detailsId+'" hidden>'+itemsHtml+'</div></article>';
       }).join(""):'<div class="data-item">لا توجد دفعات غير مقبوضة مسجلة حاليًا.</div>';
     };
     $("unpaidPaymentsList").addEventListener("click",async event=>{
+      const toggle=event.target.closest("[data-toggle-unpaid-details]");
+      if(toggle){
+        const details=$(toggle.dataset.toggleUnpaidDetails);
+        if(details){details.hidden=!details.hidden;toggle.setAttribute("aria-expanded",String(!details.hidden));toggle.textContent=details.hidden?"📋 عرض تفاصيل الحصص والمستحقات":"إخفاء التفاصيل";}
+        return;
+      }
       const button=event.target.closest("[data-unpaid-record-payment]");if(!button)return;
       const subscriptionId=button.dataset.unpaidRecordPayment,remaining=Number(button.dataset.remaining||0);
       const student=manualStudents().find(x=>String(x.id)===String(button.dataset.studentId));
