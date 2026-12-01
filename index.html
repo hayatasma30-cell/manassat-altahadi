@@ -2310,7 +2310,7 @@ window.addEventListener("unhandledrejection",function(e){
         const totalDue=group.payments.reduce((sum,p)=>sum+(Number(p.amount_due)||0),0);
         const balance=Math.max(0,totalDue-totalPaid);
         return '<article class="data-item payment-history-card"><div class="payment-history-heading"><div><strong>'+escapeHtml(studentName)+'</strong><div class="small">المستوى: '+escapeHtml(student.level||group.payments[0]?.level||"غير محدد")+' · '+modeLabel+'</div></div><span class="payment-history-count">'+group.payments.length+' دفعات</span></div><div class="payment-history-totals"><div><span>إجمالي المقبوض</span><b>'+paymentMoney(totalPaid)+'</b></div><div><span>إجمالي المستحق</span><b>'+paymentMoney(totalDue)+'</b></div><div><span>الفرق</span><b>'+paymentMoney(balance)+'</b></div></div><div class="actions-row"><button type="button" class="primary" data-add-payment-from-history data-study-mode="'+escapeHtml(studentMode)+'" data-level="'+escapeHtml(student.level||group.payments[0]?.level||"")+'" data-student-id="'+escapeHtml(student.id||group.payments[0]?.student_id||"")+'" data-service-type="'+escapeHtml(group.payments[0]?.service_type||"monthly_subscription")+'">➕ إضافة دفعة</button></div><div class="payment-history-list">'+paymentRows+'</div></article>';
-      }).join(""):'<div class="data-item">لا توجد دفعات في هذا التصنيف.</div>';
+      }).join(""):'<div class="data-item">لا توجد دفعات في هذا التصنيف.</div>');
       document.querySelectorAll("[data-payment-mode]").forEach(b=>{const active=b.dataset.paymentMode===mode;b.classList.toggle("primary",active);b.classList.toggle("secondary",!active);});
     };
     $("paymentsList").addEventListener("click",event=>{
