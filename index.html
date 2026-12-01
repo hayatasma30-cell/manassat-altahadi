@@ -2166,16 +2166,18 @@ window.addEventListener("unhandledrejection",function(e){
       event.preventDefault();event.stopImmediatePropagation();
       const token=localStorage.getItem("tahadi_teacher_token");
       if(!token){showView("loginView");showStatus("سجلي الدخول إلى فضاء الأستاذة أولًا.","error");return;}
-      // اعرض صفحة إدارة الحصص فور الضغط، ولا تجعل الانتقال ينتظر تحميل لوحة الأستاذة.
+      // افتحي التقويم مباشرة؛ لا نربط ظهوره بنجاح إعادة تحميل لوحة الأستاذة.
       showView("dailyLessonsView");
-      showStatus("جارٍ تحميل التقويم والحصص المحفوظة…");
+      showStatus("جارٍ فتح التقويم وتحميل الحصص المحفوظة…");
       try{
-        await loadDashboard(token);
-        if(typeof window.tahadiOpenDailyLessons!=="function")throw new Error("لم تكتمل تهيئة التقويم بعد تحميل بيانات الأستاذة.");
+        if(typeof window.tahadiOpenDailyLessons!=="function")throw new Error("لم تكتمل تهيئة التقويم. أعيدي تحميل الصفحة وحاولي مجددًا.");
         await window.tahadiOpenDailyLessons();
+        showStatus("");
+        // تحديث بيانات لوحة الأستاذة في الخلفية دون تعطيل فتح التقويم.
+        loadDashboard(token).catch(err=>console.warn("dashboard background refresh failed",err));
       }catch(err){
         showView("dailyLessonsView");
-        showStatus("تعذر تحميل بيانات إدارة الحصص: "+(err&&err.message?err.message:"خطأ غير معروف"),"error");
+        showStatus("تعذر فتح التقويم: "+(err&&err.message?err.message:"خطأ غير معروف"),"error");
         console.error("dailyLessonsView open failed",err);
       }
       return;
