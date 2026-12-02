@@ -5262,3 +5262,33 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 
 #studentsList:has(.student-card)>.data-item{display:none!important}
 </style>
+
+<script id="income-navigation-emergency-recovery">
+/* مستقل عن سكربت لوحة الأستاذة: يضمن عمل أزرار أقسام المداخيل حتى إذا توقف سكربت آخر */
+(function () {
+  if (window.__tahadiIncomeNavigationRecovery) return;
+  window.__tahadiIncomeNavigationRecovery = true;
+  const pageIds = ["incomeTotalsPage","schoolYearGoalsPage","daily2025Page","daily2026Page","manual2025Page","incomeComparePage","incomeCompareMonthlyPage","incomeCompareDailyPage","incomePaymentsPage","incomeCalendarPage","incomeCalendar2025Page"];
+  function showHome() {
+    const menu = document.getElementById("incomeHomeMenu");
+    if (menu) { menu.hidden = false; menu.style.setProperty("display","block","important"); }
+    pageIds.forEach(id => { const page=document.getElementById(id); if(page){page.hidden=true;page.style.setProperty("display","none","important");page.classList.remove("income-current");} });
+  }
+  function openPage(id) {
+    if (!pageIds.includes(id)) return;
+    if (typeof window.tahadiOpenIncomePage === "function") {
+      try { window.tahadiOpenIncomePage(id); return; } catch (error) { console.error("Income page loader:",error); }
+    }
+    const menu=document.getElementById("incomeHomeMenu");
+    if(menu){menu.hidden=true;menu.style.setProperty("display","none","important");}
+    pageIds.forEach(pid=>{const page=document.getElementById(pid);if(page){const active=pid===id;page.hidden=!active;page.style.setProperty("display",active?"block":"none","important");page.classList.toggle("income-current",active);}});
+  }
+  document.addEventListener("click", function(event) {
+    const target=event.target instanceof Element ? event.target : null;
+    if(!target) return;
+    const button=target.closest("#incomeHomeMenu [data-income-page]");
+    if(button){event.preventDefault();event.stopImmediatePropagation();const id=button.getAttribute("data-income-page");try{history.pushState({tahadiIncome:id},"",location.pathname+location.search+"#income-"+id);}catch(_){}openPage(id);return;}
+    if(target.closest("#incomeView [data-income-calendar-back]")){event.preventDefault();event.stopImmediatePropagation();showHome();}
+  }, true);
+})();
+</script>
