@@ -4468,36 +4468,8 @@ document.querySelectorAll(".category-back-button").forEach(function(button){
       });
       document.querySelectorAll(".platform-sections,.section-category").forEach(item=>item.open=false);
       window.scrollTo({top:0,behavior:"smooth"});
-      return;
     }
-    const platformSummary=target.closest(".platform-sections > summary");
-    if(platformSummary){
-      event.preventDefault();event.stopImmediatePropagation();
-      const details=platformSummary.parentElement;
-      const next=!details.open;
-      details.open=next;
-      if(!next)details.querySelectorAll(".section-category").forEach(item=>item.open=false);
-      platformSummary.setAttribute("aria-expanded",String(next));
-      return;
-    }
-    const back=target.closest(".category-back-button");
-    if(back){
-      event.preventDefault();event.stopImmediatePropagation();
-      const details=back.closest(".section-category");
-      if(details)details.open=false;
-      return;
-    }
-    const categorySummary=target.closest(".section-category > summary");
-    if(categorySummary){
-      event.preventDefault();event.stopImmediatePropagation();
-      const details=categorySummary.parentElement;
-      const next=!details.open;
-      const parent=details.parentElement;
-      if(parent)parent.querySelectorAll(":scope > .section-category").forEach(item=>{if(item!==details)item.open=false;});
-      details.open=next;
-    }
-  },true);
-})();
+  },true);})();
 </script>
 
 
