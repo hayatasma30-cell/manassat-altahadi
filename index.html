@@ -2168,13 +2168,14 @@ window.addEventListener("unhandledrejection",function(e){
       if(!token){showView("loginView");showStatus("سجلي الدخول إلى فضاء الأستاذة أولًا.","error");return;}
       // افتحي التقويم مباشرة؛ لا نربط ظهوره بنجاح إعادة تحميل لوحة الأستاذة.
       showView("dailyLessonsView");
-      showStatus("جارٍ فتح التقويم وتحميل الحصص المحفوظة…");
+      showStatus("جارٍ تهيئة إدارة الحصص وفتح التقويم…");
       try{
-        if(typeof window.tahadiOpenDailyLessons!=="function")throw new Error("لم تكتمل تهيئة التقويم. أعيدي تحميل الصفحة وحاولي مجددًا.");
+        /* تهيئة إدارة الحصص موجودة ضمن دورة تحميل لوحة الأستاذة؛
+           يجب تشغيلها أولًا قبل انتظار دالة فتح التقويم التي تنشئها. */
+        await loadDashboard(token);
+        if(typeof window.tahadiOpenDailyLessons!=="function")throw new Error("اكتمل تحميل اللوحة لكن دالة فتح التقويم غير متاحة.");
         await window.tahadiOpenDailyLessons();
         showStatus("");
-        // تحديث بيانات لوحة الأستاذة في الخلفية دون تعطيل فتح التقويم.
-        loadDashboard(token).catch(err=>console.warn("dashboard background refresh failed",err));
       }catch(err){
         showView("dailyLessonsView");
         const bootErrors=Array.isArray(window.__tahadiBootErrors)?window.__tahadiBootErrors:[];
