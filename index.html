@@ -1701,7 +1701,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 <section id="addStudentView" class="view">
 <div class="view-head"><button class="back" id="backFromAddStudent" type="button">→ قائمة التلاميذ</button><h2>➕ إضافة تلميذ جديد</h2></div>
 <div class="panel">
-<form id="addStudentForm" onsubmit="event.preventDefault();">
+<form id="addStudentForm">
 <label for="newStudentName">الاسم واللقب</label><input id="newStudentName" required maxlength="180" autocomplete="off" placeholder="اسم التلميذ الكامل">
 <label for="newStudentLevel">المستوى الدراسي</label><select id="newStudentLevel" required><option value="">اختاري المستوى</option><option>السنة الأولى متوسط</option><option>السنة الثانية متوسط</option><option>السنة الثالثة متوسط</option><option>السنة الرابعة متوسط</option><option>السنة الأولى ثانوي — جذع مشترك علوم وتكنولوجيا</option><option>السنة الثانية ثانوي — علوم تجريبية</option><option>السنة الثالثة ثانوي — علوم تجريبية</option></select>
 <label for="newStudentMode">طريقة الدراسة</label><select id="newStudentMode" required><option value="zoom">زووم</option><option value="in_person">حضوري</option></select><div id="newStudentRegistrationTypeWrap" hidden><label for="newStudentRegistrationType">نوع التسجيل</label><select id="newStudentRegistrationType"><option value="monthly_subscription">اشتراك شهري</option><option value="course_only">دورة فقط</option></select></div>
@@ -5010,5 +5010,43 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();});
   window.addEventListener("online",refresh);
   window.setInterval(function(){var token="";try{token=localStorage.getItem("tahadi_teacher_token")||"";}catch(_){}if(token!==lastToken||token)refresh();},60000);
+})();
+</script>
+
+
+<script>
+(function () {
+  const form = document.getElementById("addStudentForm");
+  if (!form || form.dataset.tahadiFallbackReady === "1") return;
+  form.dataset.tahadiFallbackReady = "1";
+  const endpoint = "https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
+  const byId = id => document.getElementById(id);
+  const escapeText = value => String(value ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  document.addEventListener("submit", async function (event) {
+    if (event.target !== form) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const button = byId("addStudentSubmit"), status = byId("addStudentStatus"), result = byId("newStudentCodeResult");
+    if (form.dataset.tahadiSaving === "1") return;
+    const mode = byId("newStudentMode").value;
+    const student = {full_name:byId("newStudentName").value.trim(),level:byId("newStudentLevel").value,study_mode:mode,registration_type:mode==="in_person"?byId("newStudentRegistrationType").value:"monthly_subscription",phone:byId("newStudentPhone").value.trim(),registration_date:byId("newStudentDate").value};
+    if (!student.full_name || !student.level || !student.registration_date) { status.textContent = "يرجى ملء الاسم والمستوى وتاريخ التسجيل."; return; }
+    const token = localStorage.getItem("tahadi_teacher_token");
+    if (!token) { status.textContent = "انتهت جلسة الدخول. سجّلي الدخول إلى فضاء الأستاذة ثم أعيدي المحاولة."; return; }
+    form.dataset.tahadiSaving = "1"; button.disabled = true; status.textContent = "جارٍ حفظ بيانات التلميذ في قاعدة البيانات…"; result.hidden = true;
+    try {
+      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"create_student",student})});
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "تعذّر حفظ التلميذ.");
+      const code = String(data.code || "").trim();
+      if (!code) throw new Error("لم يصل كود الدخول؛ لا تعيدي التسجيل قبل مراجعة الملف.");
+      status.textContent = "تم حفظ التلميذ بنجاح في قاعدة البيانات وإنشاء كود فضاء التلميذ.";
+      result.hidden = false;
+      result.innerHTML = '<div class="data-item"><strong>تم حفظ التلميذ بنجاح ✓</strong><p>'+escapeText(data.student?.full_name||student.full_name)+'</p><strong>كود فضاء التلميذ</strong><p dir="ltr" style="font-size:1.25rem;font-weight:800;text-align:center">'+escapeText(code)+'</p><button type="button" class="secondary" id="tahadiFallbackCopy">نسخ الكود</button></div>';
+      byId("tahadiFallbackCopy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(code);this.textContent="تم نسخ الكود ✓";}catch(_){window.prompt("انسخي كود فضاء التلميذ:",code);}});
+      form.reset(); byId("newStudentDate").value = new Date().toISOString().slice(0,10); byId("newStudentRegistrationTypeWrap").hidden = true;
+    } catch (error) { status.textContent = error.message || "حدث خطأ أثناء حفظ التلميذ. لم نؤكد نجاح التسجيل."; }
+    finally { button.disabled = false; form.dataset.tahadiSaving = "0"; }
+  }, true);
 })();
 </script>
