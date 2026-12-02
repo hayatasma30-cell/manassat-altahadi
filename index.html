@@ -2358,9 +2358,13 @@ window.addEventListener("unhandledrejection",function(e){
     const orderedLevels = [...knownLevels, ...studentLevels.filter(level => !knownLevels.includes(level)).sort((a,b) => a.localeCompare(b,"ar"))];
     const getStudentsForSelectedCategory = () => students.filter(s => {
       const mode=s.study_mode||"zoom";
+      if(selectedStudyMode==="all") return true;
       if(selectedStudyMode==="zoom") return mode==="zoom";
-      if(selectedStudyMode==="in_person"&&studentRegistrationFilter==="monthly_subscription") return mode==="in_person"&&(s.registration_type||"monthly_subscription")==="monthly_subscription";
-      if(selectedStudyMode==="in_person"&&studentRegistrationFilter==="course_only") return mode==="in_person"&&s.registration_type==="course_only";
+      if(selectedStudyMode==="in_person"){
+        if(studentRegistrationFilter==="monthly_subscription") return mode==="in_person"&&(s.registration_type||"monthly_subscription")==="monthly_subscription";
+        if(studentRegistrationFilter==="course_only") return mode==="in_person"&&s.registration_type==="course_only";
+        return mode==="in_person";
+      }
       return false;
     });
     const renderStudentFilters = () => {
