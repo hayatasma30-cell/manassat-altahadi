@@ -1512,10 +1512,10 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 }
 </style>
 <style id="lesson-calendar-swipe-navigation">
-/* التنقل بين الأشهر بالسحب بدل أزرار السابق والتالي */
-#dailyLessonsView .lesson-calendar-toolbar{display:flex!important;justify-content:center!important;align-items:center!important;min-height:42px!important}
+/* تنقل شهري واضح بزر واحد لكل شهر؛ تعطيل السحب الذي قد يتجاوز شهرًا بالخطأ */
+#dailyLessonsView .lesson-calendar-toolbar{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;min-height:46px!important}
 #dailyLessonsView #lessonCalendarPrev,
-#dailyLessonsView #lessonCalendarNext{display:none!important}
+#dailyLessonsView #lessonCalendarNext{display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;min-width:76px!important;min-height:40px!important}
 #dailyLessonsView .lesson-calendar-toolbar strong{flex:1;text-align:center}
 #dailyLessonsView #lessonCalendarGrid{touch-action:pan-y!important;overscroll-behavior-x:contain}
 </style>
@@ -3007,23 +3007,7 @@ window.addEventListener("unhandledrejection",function(e){
   }
   $("lessonCalendarPrev").addEventListener("click",()=>shiftLessonCalendar(-1));
   $("lessonCalendarNext").addEventListener("click",()=>shiftLessonCalendar(1));
-  const lessonSwipeSurface=document.getElementById("lessonCalendarGrid");
-  if(lessonSwipeSurface){
-    let lessonSwipeStart=null;
-    lessonSwipeSurface.addEventListener("touchstart",e=>{
-      if(lessonCalendarDayPageOpen||!e.touches||e.touches.length!==1){lessonSwipeStart=null;return;}
-      lessonSwipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
-    },{passive:true});
-    lessonSwipeSurface.addEventListener("touchend",e=>{
-      if(!lessonSwipeStart||!e.changedTouches||!e.changedTouches.length){lessonSwipeStart=null;return;}
-      const dx=e.changedTouches[0].clientX-lessonSwipeStart.x;
-      const dy=e.changedTouches[0].clientY-lessonSwipeStart.y;
-      lessonSwipeStart=null;
-      if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
-      shiftLessonCalendar(dx<0?1:-1);
-    },{passive:true});
-    lessonSwipeSurface.addEventListener("touchcancel",()=>{lessonSwipeStart=null;},{passive:true});
-  }
+  // التنقل بين الأشهر يتم عبر زري السابق والتالي لتجنب تخطي الأشهر على الهاتف.
   document.getElementById("lessonCalendarViewButtons")?.addEventListener("click",e=>{const b=e.target.closest("[data-lesson-calendar-view]");if(!b)return;lessonCalendarView=b.dataset.lessonCalendarView;renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);});
   $("lessonCalendarGrid").addEventListener("click",e=>{const b=e.target.closest("[data-calendar-date]");if(!b)return;e.preventDefault();window.tahadiSelectLessonDate(b.dataset.calendarDate);});
   $("lessonCalendarDayDetails").addEventListener("change",e=>{const select=e.target.closest("[data-billing-type]");if(!select)return;const panel=select.closest(".lesson-roster-panel");if(!panel)return;const hasCourse=Array.from(panel.querySelectorAll("[data-billing-type]")).some(select=>select.value==="course");const wrap=panel.querySelector(".lesson-course-price-wrap");if(wrap)wrap.hidden=!hasCourse;});
