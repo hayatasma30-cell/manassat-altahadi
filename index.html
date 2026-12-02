@@ -3010,9 +3010,10 @@ window.addEventListener("unhandledrejection",function(e){
   // التنقل بين الأشهر يتم عبر زري السابق والتالي لتجنب تخطي الأشهر على الهاتف.
   document.getElementById("lessonCalendarViewButtons")?.addEventListener("click",e=>{const b=e.target.closest("[data-lesson-calendar-view]");if(!b)return;lessonCalendarView=b.dataset.lessonCalendarView;renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);});
   $("lessonCalendarGrid").addEventListener("click",e=>{const b=e.target.closest("[data-calendar-date]");if(!b)return;e.preventDefault();window.tahadiSelectLessonDate(b.dataset.calendarDate);});
-  $("lessonCalendarDayDetails").addEventListener("change",e=>{const select=e.target.closest("[data-billing-type]");if(!select)return;const panel=select.closest(".lesson-roster-panel");if(!panel)return;const hasCourse=Array.from(panel.querySelectorAll("[data-billing-type]")).some(select=>select.value==="course");const wrap=panel.querySelector(".lesson-course-price-wrap");if(wrap)wrap.hidden=!hasCourse;});
-  $("lessonCalendarDayDetails").addEventListener("input",e=>{const search=e.target.closest("[data-roster-search]");if(!search)return;const panel=search.closest(".lesson-roster-panel");if(!panel)return;const term=search.value.trim().toLocaleLowerCase();panel.querySelectorAll(".lesson-roster-row").forEach(row=>{const name=(row.querySelector(".lesson-roster-name")?.textContent||"").toLocaleLowerCase();row.hidden=!!term&&!name.includes(term);});});
-  $("lessonCalendarDayDetails").addEventListener("click",async e=>{
+  $("lessonCalendarDayDetails").ownerDocument.addEventListener("change",e=>{const select=e.target.closest("[data-billing-type]");if(!select)return;const panel=select.closest(".lesson-roster-panel");if(!panel)return;const hasCourse=Array.from(panel.querySelectorAll("[data-billing-type]")).some(select=>select.value==="course");const wrap=panel.querySelector(".lesson-course-price-wrap");if(wrap)wrap.hidden=!hasCourse;});
+  $("lessonCalendarDayDetails").ownerDocument.addEventListener("input",e=>{const search=e.target.closest("[data-roster-search]");if(!search)return;const panel=search.closest(".lesson-roster-panel");if(!panel)return;const term=search.value.trim().toLocaleLowerCase();panel.querySelectorAll(".lesson-roster-row").forEach(row=>{const name=(row.querySelector(".lesson-roster-name")?.textContent||"").toLocaleLowerCase();row.hidden=!!term&&!name.includes(term);});});
+  $("lessonCalendarDayDetails").ownerDocument.addEventListener("click",async e=>{
+    if(!e.target.closest(".lesson-roster-page")&&!e.target.closest("#lessonCalendarDayDetails"))return;
     const actionToggle=e.target.closest("[data-lesson-actions-toggle]");if(actionToggle){const menu=actionToggle.parentElement.querySelector(".calendar-lesson-action-menu");if(menu){menu.hidden=!menu.hidden;actionToggle.setAttribute("aria-expanded",String(!menu.hidden));}return;}
     const backDayPage=e.target.closest("[data-calendar-day-back]");
     if(backDayPage){lessonCalendarDayPageOpen=false;renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);const panel=document.getElementById("lessonsCalendarPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});return;}
@@ -3059,7 +3060,7 @@ window.addEventListener("unhandledrejection",function(e){
       }
       if(isZoom){const heading=panel.querySelector("h4");if(heading)heading.textContent=individual?"تلميذ حصة Zoom":"قائمة تلاميذ حصة Zoom";}
       panel.insertAdjacentHTML("afterbegin",'<div class="lesson-roster-page-head"><button type="button" class="back" data-lesson-action-back>→ العودة إلى التقويم</button><div><h2>إدارة تلاميذ الحصة</h2><p>'+escapeHtml(lesson.level||"")+(lesson.lesson_date?" · "+escapeHtml(lesson.lesson_date):"")+(lesson.lesson_time?" · "+escapeHtml(lesson.lesson_time):"")+'</p></div></div>');
-      box.appendChild(panel);
+      document.body.appendChild(panel);
     }catch(err){lessonMessage(err.message,"error");}})();return;}
     const combinedPanel=e.target.closest(".lesson-roster-panel");
     if(combinedPanel&&e.target.matches("[data-roster-student]")){
@@ -3109,6 +3110,7 @@ window.addEventListener("unhandledrejection",function(e){
       lessonMessage((individual?"تم حفظ التلميذ المرتبط بالحصة.":(isZoom?"تم حفظ قائمة تلاميذ Zoom.":"تم حفظ الحضور بنجاح."))+noteMessage+" جارٍ الرجوع إلى التقويم…");
       if(noteFailures.length)alert("تم حفظ قائمة التلاميذ والحضور، لكن تعذر حفظ ملاحظات بعض التلاميذ. أعيدي فتح الحصة وحاولي حفظها مجددًا.");
       await loadDailyLessons();
+      panel.remove();
       const details=document.getElementById("lessonCalendarDayDetails");
       if(details&&!individual){
         const present=Number(summary.present??presentIds.length),absent=Number(summary.absent??Math.max(0,rosterIds.length-presentIds.length));
@@ -3119,7 +3121,7 @@ window.addEventListener("unhandledrejection",function(e){
       combinedSave.textContent="تم الحفظ";
       lessonMessage(individual?"تم حفظ التلميذ والعودة إلى التقويم.":"تم حفظ قائمة التلاميذ والحضور والغياب والعودة إلى التقويم.");
     }catch(err){lessonMessage(err.message,"error");combinedSave.disabled=false;combinedSave.textContent="إعادة المحاولة";}})();return;}
-    const backPage=e.target.closest("[data-lesson-action-back]");if(backPage){renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);return;}
+    const backPage=e.target.closest("[data-lesson-action-back]");if(backPage){combinedPanel?.remove();renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);return;}
     const done=e.target.closest("[data-calendar-done]");if(done){(async()=>{try{done.disabled=true;await lessonRequest({action:"daily_lessons_update",id:done.dataset.calendarDone,status:"تمت"});await loadDailyLessons();renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);lessonMessage("تم تسجيل إنجاز الحصة. يمكنك الآن فتح قائمة التلاميذ لتسجيل الحضور والملاحظات.");}catch(err){done.disabled=false;lessonMessage(err.message||"تعذر تسجيل إنجاز الحصة.","error");}})();return;}
     const notDone=e.target.closest("[data-calendar-not-done]");if(notDone){const id=notDone.dataset.calendarNotDone,row=(window.tahadiLoadedLessonRows||[]).find(x=>String(x.id)===String(id));if(!row)return;e.currentTarget.innerHTML='<section class="calendar-lessons-day"><div class="view-head"><button type="button" class="back" data-lesson-action-back>→ العودة إلى التقويم</button><h3>الحصة لم تتم</h3></div><div class="note">'+escapeHtml(row.level||"")+' · '+escapeHtml(row.lesson_time||"")+'</div><section class="panel" style="margin-top:14px;display:grid;gap:12px"><strong>حددي حالة الحصة</strong><button type="button" class="secondary" data-calendar-outcome="'+escapeHtml(id)+'" data-outcome="ألغيت">ملغاة</button><button type="button" class="secondary" data-calendar-outcome="'+escapeHtml(id)+'" data-outcome="تمت">تمت من قبل</button><div class="panel"><strong>مؤجلة إلى موعد جديد</strong><label>التاريخ الجديد<input type="date" data-defer-date="'+escapeHtml(id)+'"></label><label>وقت البداية الجديد<input type="time" data-defer-start-time="'+escapeHtml(id)+'"></label><label>وقت النهاية الجديد<input type="time" data-defer-end-time="'+escapeHtml(id)+'"></label><button type="button" class="primary" data-calendar-defer="'+escapeHtml(id)+'">حفظ التأجيل</button></div></section></section>';return;}
     const outcome=e.target.closest("[data-calendar-outcome]");if(outcome){(async()=>{try{outcome.disabled=true;const id=outcome.dataset.calendarOutcome,status=outcome.dataset.outcome;let payload={action:"daily_lessons_update",id,status:status==="تمت"?"تمت من قبل":status};if(status==="ألغيت"){const reason=await window.TahadiDialog.prompt("اكتبي سبب إلغاء الحصة:");if(reason===null){outcome.disabled=false;return;}payload.cancellation_reason=reason.trim()||"لم تُنجز الحصة";}if(status==="تمت"){const current=(window.tahadiLoadedLessonRows||[]).find(x=>String(x.id)===String(id));if(!current)throw Error("تعذر تحديد الحصة الأصلية.");const data=await lessonRequest({action:"daily_replacement_candidates",id});const candidates=data.lessons||[];if(!candidates.length)throw Error("لم نعثر على حصة منجزة مطابقة لربطها بالموعد الأصلي.");candidates.sort((a,b)=>String(b.lesson_date||"").localeCompare(String(a.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));const selected=await window.chooseReplacementLesson(candidates);if(!selected){outcome.disabled=false;return;}payload.replacement_lesson_id=selected.id;}const result=await lessonRequest(payload);await loadDailyLessons();renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);lessonMessage(status==="ألغيت"?"تم حفظ الحصة الملغاة مع تفاصيلها.":status==="تمت من قبل"?(result.message||"تم ربط الموعد المبرمج بسجل الإنجاز مع الاحتفاظ بالسجلين."):"تم تحديث حالة الحصة.");}catch(err){outcome.disabled=false;lessonMessage(err.message,"error");}})();return;}
@@ -5113,20 +5115,20 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 
 
 <style id="lesson-roster-standalone-page">
-#dailyLessonsView .lesson-roster-page{position:fixed!important;inset:0!important;z-index:99990!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:0!important;background:#f5f8f2!important;box-shadow:none!important}
-#dailyLessonsView .lesson-roster-page-head{position:sticky!important;top:calc(-14px - env(safe-area-inset-top,0px))!important;z-index:5!important;margin:calc(-14px - env(safe-area-inset-top,0px)) -14px 14px!important;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 14px!important;background:linear-gradient(135deg,#145a37,#1b7045)!important;color:#fff!important;box-shadow:0 4px 14px #143c2422!important}
-#dailyLessonsView .lesson-roster-page-head .back{min-height:40px!important;margin:0 0 10px!important;padding:7px 12px!important;background:#f2f8ef!important;color:#174b32!important;border:1px solid #d7e7d3!important}
-#dailyLessonsView .lesson-roster-page-head h2{margin:0!important;color:#fff!important;font-size:1.2rem!important}
-#dailyLessonsView .lesson-roster-page-head p{margin:5px 0 0!important;color:#e4f1e5!important;font-size:.86rem!important}
-#dailyLessonsView .lesson-roster-page>h4{margin:8px 0 12px!important;color:#174b32!important;font-size:1.05rem!important}
-#dailyLessonsView .lesson-roster-page .lesson-roster-info{padding:12px!important;border:1px solid #dce8d9!important;border-radius:14px!important;background:#fff!important}
+.lesson-roster-page{position:fixed!important;inset:0!important;z-index:99990!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:0!important;background:#f5f8f2!important;box-shadow:none!important}
+.lesson-roster-page-head{position:sticky!important;top:calc(-14px - env(safe-area-inset-top,0px))!important;z-index:5!important;margin:calc(-14px - env(safe-area-inset-top,0px)) -14px 14px!important;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 14px!important;background:linear-gradient(135deg,#145a37,#1b7045)!important;color:#fff!important;box-shadow:0 4px 14px #143c2422!important}
+.lesson-roster-page-head .back{min-height:40px!important;margin:0 0 10px!important;padding:7px 12px!important;background:#f2f8ef!important;color:#174b32!important;border:1px solid #d7e7d3!important}
+.lesson-roster-page-head h2{margin:0!important;color:#fff!important;font-size:1.2rem!important}
+.lesson-roster-page-head p{margin:5px 0 0!important;color:#e4f1e5!important;font-size:.86rem!important}
+.lesson-roster-page>h4{margin:8px 0 12px!important;color:#174b32!important;font-size:1.05rem!important}
+.lesson-roster-page .lesson-roster-info{padding:12px!important;border:1px solid #dce8d9!important;border-radius:14px!important;background:#fff!important}
 #dailyLessonsView .lesson-roster-tools{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;margin:14px 0!important;padding:12px!important;border:1px solid #dce8d9!important;border-radius:14px!important;background:#fff!important}
 #dailyLessonsView .lesson-roster-search-label{display:grid!important;gap:6px!important;font-weight:800!important;color:#315b3d!important}
 #dailyLessonsView .lesson-roster-search-label input{width:100%!important;min-height:46px!important;padding:10px 12px!important;border:1px solid #cbdcc8!important;border-radius:11px!important;background:#fbfdf9!important;box-sizing:border-box!important;font:inherit!important}
 #dailyLessonsView .lesson-roster-count{font-size:.88rem!important;color:#5c7160!important}
 #dailyLessonsView .lesson-roster-count strong{color:#17643c!important;font-size:1rem!important}
-#dailyLessonsView .lesson-roster-page .lesson-course-price-wrap{border-radius:14px!important}
-#dailyLessonsView .lesson-roster-page .lesson-roster-save{position:sticky!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:6!important;box-shadow:0 4px 12px #174b3225!important}
-#dailyLessonsView .lesson-roster-page .lesson-roster-row[hidden]{display:none!important}
-@media(min-width:760px){#dailyLessonsView .lesson-roster-page{padding-left:max(24px,calc((100vw - 760px)/2))!important;padding-right:max(24px,calc((100vw - 760px)/2))!important}}
+.lesson-roster-page .lesson-course-price-wrap{border-radius:14px!important}
+.lesson-roster-page .lesson-roster-save{position:sticky!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;z-index:6!important;box-shadow:0 4px 12px #174b3225!important}
+.lesson-roster-page .lesson-roster-row[hidden]{display:none!important}
+@media(min-width:760px){.lesson-roster-page{padding-left:max(24px,calc((100vw - 760px)/2))!important;padding-right:max(24px,calc((100vw - 760px)/2))!important}}
 </style>
