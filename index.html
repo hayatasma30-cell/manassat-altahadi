@@ -3055,7 +3055,7 @@ window.addEventListener("unhandledrejection",function(e){
         panel.innerHTML='<h4>قائمة التلاميذ والحضور</h4>'+info+
           '<div class="lesson-course-price-wrap" '+(selectedCourse?'':'hidden')+'><label>سعر الدورة الموحّد (دج)<input type="number" min="1" step="1" data-course-price value="'+(coursePrice||"")+'" placeholder="أدخلي سعر الدورة"></label></div>'+
           '<div class="lesson-roster-head"><span>اسم التلميذ</span><span>في الحصة</span><span>حاضر</span></div>'+
-          '<div class="lesson-roster-tools"><label class="lesson-roster-search-label">ابحثي عن تلميذ<input type="search" data-roster-search placeholder="اكتبي اسم التلميذ…" autocomplete="off"></label><div class="lesson-roster-count" data-roster-count>المحددون: <strong>'+members.size+'</strong> من '+students.length+'</div></div>'+(students.length?students.map(st=>{const id=String(st.id),member=members.has(id),present=saved.get(id)==="present",billing=billingTypes[id]||((st.registration_type==="course_only")?"course":"per_lesson"),savedNote=notesMap.get(id);return '<article class="lesson-roster-row" style="display:block;padding:12px;border:1px solid #dce7d9;border-radius:12px;margin:8px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="lesson-roster-name">'+escapeHtml(st.full_name||"تلميذ بدون اسم")+'</strong><label><input type="checkbox" data-roster-student="'+escapeHtml(id)+'" '+(member?'checked':'')+'> إضافة للحصة</label></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><label>الحضور<select data-present-student="'+escapeHtml(id)+'" '+(member?'':'disabled')+' style="width:100%;padding:9px;border:1px solid #cbd7ca;border-radius:10px"><option value="absent" '+(!present?'selected':'')+'>غائب</option><option value="present" '+(present?'selected':'')+'>حاضر</option></select></label><label class="lesson-roster-billing">طريقة الاحتساب<select data-billing-type="'+escapeHtml(id)+'" style="width:100%;padding:9px;border:1px solid #cbd7ca;border-radius:10px"><option value="per_lesson" '+(billing==="per_lesson"?"selected":"")+' >اشتراك شهري</option><option value="course" '+(billing==="course"?"selected":"")+' >دورة</option></select></label></div><div class="lesson-roster-note-field"><span>ملاحظة الأستاذة في هذه الحصة</span><textarea data-lesson-teacher-note data-student-id="'+escapeHtml(id)+'" data-note-id="'+escapeHtml(savedNote?.id||"")+'" rows="2" maxlength="3000" placeholder="ملاحظة خاصة بهذا التلميذ…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd7ca;border-radius:10px;margin-top:5px;font:inherit">'+escapeHtml(savedNote?.note||"")+'</textarea></div></article>';}).join(""):'<p>لا يوجد تلاميذ نشطون في هذا المستوى.</p>')+
+          '<div class="lesson-roster-tools"><label class="lesson-roster-search-label">ابحثي عن تلميذ<input type="search" data-roster-search placeholder="اكتبي اسم التلميذ…" autocomplete="off"></label><div class="lesson-roster-count" data-roster-count><span>التلاميذ المحددون</span><strong>'+members.size+' / '+students.length+'</strong></div></div>'+(students.length?students.map(st=>{const id=String(st.id),member=members.has(id),present=saved.get(id)==="present",billing=billingTypes[id]||((st.registration_type==="course_only")?"course":"per_lesson"),savedNote=notesMap.get(id);return '<article class="lesson-roster-row" style="display:block;padding:12px;border:1px solid #dce7d9;border-radius:12px;margin:8px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="lesson-roster-name">'+escapeHtml(st.full_name||"تلميذ بدون اسم")+'</strong><label><input type="checkbox" data-roster-student="'+escapeHtml(id)+'" '+(member?'checked':'')+'> إضافة للحصة</label></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><label>الحضور<select data-present-student="'+escapeHtml(id)+'" '+(member?'':'disabled')+' style="width:100%;padding:9px;border:1px solid #cbd7ca;border-radius:10px"><option value="absent" '+(!present?'selected':'')+'>غائب</option><option value="present" '+(present?'selected':'')+'>حاضر</option></select></label><label class="lesson-roster-billing">طريقة الاحتساب<select data-billing-type="'+escapeHtml(id)+'" style="width:100%;padding:9px;border:1px solid #cbd7ca;border-radius:10px"><option value="per_lesson" '+(billing==="per_lesson"?"selected":"")+' >اشتراك شهري</option><option value="course" '+(billing==="course"?"selected":"")+' >دورة</option></select></label></div><div class="lesson-roster-note-field"><span>ملاحظة الأستاذة في هذه الحصة</span><textarea data-lesson-teacher-note data-student-id="'+escapeHtml(id)+'" data-note-id="'+escapeHtml(savedNote?.id||"")+'" rows="2" maxlength="3000" placeholder="ملاحظة خاصة بهذا التلميذ…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd7ca;border-radius:10px;margin-top:5px;font:inherit">'+escapeHtml(savedNote?.note||"")+'</textarea></div></article>';}).join(""):'<p>لا يوجد تلاميذ نشطون في هذا المستوى.</p>')+
           '<button type="button" class="secondary lesson-roster-save" data-combined-save="'+escapeHtml(lessonId)+'">حفظ القائمة والحضور والملاحظات</button>';
       }
       if(isZoom){const heading=panel.querySelector("h4");if(heading)heading.textContent=individual?"تلميذ حصة Zoom":"قائمة تلاميذ حصة Zoom";}
@@ -3066,7 +3066,7 @@ window.addEventListener("unhandledrejection",function(e){
     if(combinedPanel&&e.target.matches("[data-roster-student]")){
       const id=e.target.dataset.rosterStudent,present=combinedPanel.querySelector('[data-present-student="'+CSS.escape(id)+'"]');
       if(present){present.disabled=!e.target.checked;if(!e.target.checked)present.value="absent";}
-      const count=combinedPanel.querySelector("[data-roster-count]");if(count){const total=combinedPanel.querySelectorAll("[data-roster-student]").length,selected=combinedPanel.querySelectorAll("[data-roster-student]:checked").length;count.innerHTML="المحددون: <strong>"+selected+"</strong> من "+total;}
+      const count=combinedPanel.querySelector("[data-roster-count]");if(count){const total=combinedPanel.querySelectorAll("[data-roster-student]").length,selected=combinedPanel.querySelectorAll("[data-roster-student]:checked").length;count.innerHTML="<span>التلاميذ المحددون</span><strong>"+selected+" / "+total+"</strong>";}
       const priceWrap=combinedPanel.querySelector(".lesson-course-price-wrap");
       const hasCourse=Array.from(combinedPanel.querySelectorAll("[data-billing-type]")).some(select=>select.value==="course");
       if(priceWrap)priceWrap.hidden=!hasCourse;
@@ -5231,4 +5231,23 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  .lesson-roster-page .lesson-roster-search-label{flex:1 1 65%!important}
  .lesson-roster-page .lesson-roster-count{width:auto!important;flex:0 0 auto!important}
 }
+
+/* تصحيح موضع زر الحفظ: يبقى بعد جميع البطاقات ولا يغطي أي تلميذ */
+#dailyLessonsView .lesson-roster-page .lesson-roster-save{
+ position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ transform:none!important;z-index:1!important;float:none!important;clear:both!important;
+ display:block!important;width:100%!important;min-height:52px!important;
+ margin:20px 0 calc(26px + env(safe-area-inset-bottom,0px))!important;
+}
+/* عداد مختصر في سطر واحد */
+.lesson-roster-page .lesson-roster-count{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;min-height:42px!important;
+ width:100%!important;box-sizing:border-box!important;
+}
+.lesson-roster-page .lesson-roster-count span{display:inline!important;white-space:nowrap!important}
+.lesson-roster-page .lesson-roster-count strong{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:54px!important;padding:5px 10px!important;border-radius:20px!important;background:#fff!important;
+ font-size:.95rem!important;white-space:nowrap!important}
+
 </style>
