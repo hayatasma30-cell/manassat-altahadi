@@ -2177,8 +2177,13 @@ window.addEventListener("unhandledrejection",function(e){
         loadDashboard(token).catch(err=>console.warn("dashboard background refresh failed",err));
       }catch(err){
         showView("dailyLessonsView");
-        showStatus("تعذر فتح التقويم: "+(err&&err.message?err.message:"خطأ غير معروف"),"error");
-        console.error("dailyLessonsView open failed",err);
+        const bootErrors=Array.isArray(window.__tahadiBootErrors)?window.__tahadiBootErrors:[];
+        const lastBootError=bootErrors.length?bootErrors[bootErrors.length-1]:null;
+        const detail=lastBootError
+          ? " | خطأ التهيئة: "+String(lastBootError.message||"").slice(0,180)+" (السطر "+(lastBootError.line||"?")+")"
+          : "";
+        showStatus("تعذر فتح التقويم: "+(err&&err.message?err.message:"خطأ غير معروف")+detail,"error");
+        console.error("dailyLessonsView open failed",err,"boot errors",bootErrors);
       }
       return;
     }
