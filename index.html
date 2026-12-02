@@ -1701,7 +1701,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 <section id="addStudentView" class="view">
 <div class="view-head"><button class="back" id="backFromAddStudent" type="button">→ قائمة التلاميذ</button><h2>➕ إضافة تلميذ جديد</h2></div>
 <div class="panel">
-<form id="addStudentForm">
+<form id="addStudentForm" onsubmit="event.preventDefault();">
 <label for="newStudentName">الاسم واللقب</label><input id="newStudentName" required maxlength="180" autocomplete="off" placeholder="اسم التلميذ الكامل">
 <label for="newStudentLevel">المستوى الدراسي</label><select id="newStudentLevel" required><option value="">اختاري المستوى</option><option>السنة الأولى متوسط</option><option>السنة الثانية متوسط</option><option>السنة الثالثة متوسط</option><option>السنة الرابعة متوسط</option><option>السنة الأولى ثانوي — جذع مشترك علوم وتكنولوجيا</option><option>السنة الثانية ثانوي — علوم تجريبية</option><option>السنة الثالثة ثانوي — علوم تجريبية</option></select>
 <label for="newStudentMode">طريقة الدراسة</label><select id="newStudentMode" required><option value="zoom">زووم</option><option value="in_person">حضوري</option></select><div id="newStudentRegistrationTypeWrap" hidden><label for="newStudentRegistrationType">نوع التسجيل</label><select id="newStudentRegistrationType"><option value="monthly_subscription">اشتراك شهري</option><option value="course_only">دورة فقط</option></select></div>
