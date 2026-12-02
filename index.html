@@ -4849,3 +4849,60 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 #paymentsList .payment-history-grand-total>div:first-child strong{font-size:1.12rem}
 @media(max-width:380px){#paymentsList .payment-history-grand-total{gap:4px;padding:10px 6px}#paymentsList .payment-history-grand-total span{font-size:.68rem}#paymentsList .payment-history-grand-total strong{font-size:.84rem}}
 </style>
+
+<script id="tahadi-dashboard-navigation-recovery-v1">
+/* استعادة تفاعل لوحة الأستاذة: فتح الأقسام والفئات دون الاعتماد على معالجات أخرى */
+(function(){
+  if(window.__tahadiDashboardNavigationRecovery)return;
+  window.__tahadiDashboardNavigationRecovery=true;
+  window.addEventListener("click",function(event){
+    var target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    var categorySummary=target.closest(".platform-sections .section-category > summary");
+    if(categorySummary){
+      var category=categorySummary.parentElement;
+      if(!category)return;
+      event.preventDefault();
+      var shouldOpen=!category.open;
+      var parent=category.parentElement;
+      if(parent)parent.querySelectorAll(":scope > .section-category").forEach(function(item){
+        item.open=false;
+        item.hidden=shouldOpen && item!==category;
+      });
+      category.hidden=false;
+      category.open=shouldOpen;
+      var arrow=categorySummary.querySelector(".category-arrow");
+      if(arrow)arrow.textContent=shouldOpen?"−":"＋";
+      return;
+    }
+    var platformSummary=target.closest(".platform-sections > .platform-sections-entry");
+    if(platformSummary){
+      var platform=platformSummary.parentElement;
+      if(!platform)return;
+      event.preventDefault();
+      platform.open=!platform.open;
+      if(!platform.open)platform.querySelectorAll(".section-category").forEach(function(item){
+        item.open=false;item.hidden=false;
+        var arrow=item.querySelector(":scope > summary .category-arrow");
+        if(arrow)arrow.textContent="＋";
+      });
+      var entryArrow=platformSummary.querySelector(".entry-arrow");
+      if(entryArrow)entryArrow.textContent=platform.open?"×":"＋";
+      return;
+    }
+    var back=target.closest(".category-back-button");
+    if(back){
+      event.preventDefault();
+      var current=back.closest(".section-category");
+      if(current){
+        current.open=false;
+        current.hidden=false;
+        var a=current.querySelector(":scope > summary .category-arrow");
+        if(a)a.textContent="＋";
+        var parent=current.parentElement;
+        if(parent)parent.querySelectorAll(":scope > .section-category").forEach(function(item){item.hidden=false;});
+      }
+    }
+  },true);
+})();
+</script>
