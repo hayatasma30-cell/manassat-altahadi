@@ -3338,8 +3338,9 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     if(loadStatus){loadStatus.textContent="جار تحميل الحصص المحفوظة…";loadStatus.hidden=false;}
     const cachedRows=Array.isArray(window.tahadiLoadedLessonRows)?window.tahadiLoadedLessonRows:[];
     renderLessonsCalendar(cachedRows);
-    /* التحميل في الخلفية؛ loadDailyLessons يعرض الخطأ داخل التقويم عند فشل الاتصال. */
-    loadDailyLessons();
+    /* انتظري نتيجة تحميل قاعدة البيانات قبل إزالة رسالة الانتظار؛
+       سابقًا كان فتح التقويم ينتهي فورًا بينما طلب الحصص ما زال جاريًا. */
+    await loadDailyLessons();
     return true;
   };
   window.__tahadiRestoreLessonWorkspaceImpl=async function(workspace){
