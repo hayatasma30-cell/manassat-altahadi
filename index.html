@@ -5034,3 +5034,77 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   }, true);
 })();
 </script>
+
+
+<style id="lesson-roster-clean-layout">
+/* بطاقات التلاميذ في قائمة الحضور: ترتيب واضح ومتناسق على الهاتف والحاسوب */
+#dailyLessonsView .lesson-roster-panel{padding:clamp(12px,3vw,20px)!important}
+#dailyLessonsView .lesson-roster-row{
+  display:block!important;width:100%!important;min-width:0!important;
+  margin:12px 0!important;padding:14px!important;
+  border:1px solid #d9e7d8!important;border-radius:16px!important;
+  background:linear-gradient(180deg,#fff 0%,#fbfdf9 100%)!important;
+  box-shadow:0 3px 10px rgba(31,79,45,.045)!important;
+}
+#dailyLessonsView .lesson-roster-row > div:first-child{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;flex-wrap:wrap!important;padding-bottom:10px!important;
+  border-bottom:1px solid #edf2ea!important;
+}
+#dailyLessonsView .lesson-roster-row .lesson-roster-name{
+  display:block!important;flex:1 1 150px!important;min-width:0!important;
+  color:#174b32!important;font-size:1rem!important;font-weight:800!important;line-height:1.6!important;
+}
+#dailyLessonsView .lesson-roster-row > div:first-child label{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:7px!important;white-space:normal!important;font-size:.84rem!important;
+  font-weight:700!important;color:#276341!important;
+}
+#dailyLessonsView .lesson-roster-row > div:first-child input[type="checkbox"]{
+  width:20px!important;height:20px!important;flex:0 0 20px!important;margin:0!important;
+}
+#dailyLessonsView .lesson-roster-row > div:nth-child(2){
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;margin-top:12px!important;
+}
+#dailyLessonsView .lesson-roster-row > div:nth-child(2) label{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  align-content:start!important;justify-content:stretch!important;
+  gap:6px!important;min-width:0!important;white-space:normal!important;
+  font-size:.82rem!important;font-weight:700!important;color:#526b58!important;
+  text-align:right!important;
+}
+#dailyLessonsView .lesson-roster-row > div:nth-child(2) select{
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  min-height:43px!important;padding:8px 10px!important;margin:0!important;
+  border:1px solid #cbdcc8!important;border-radius:11px!important;
+  background:#f9fcf7!important;color:#183d29!important;font:inherit!important;
+  font-size:.9rem!important;box-sizing:border-box!important;
+}
+#dailyLessonsView .lesson-roster-panel[data-zoom="true"] .lesson-roster-row > div:nth-child(2){
+  grid-template-columns:minmax(0,1fr)!important;
+}
+#dailyLessonsView .lesson-roster-panel[data-zoom="true"] .lesson-roster-billing{
+  grid-column:1/-1!important;
+}
+#dailyLessonsView .lesson-roster-note-field{
+  margin-top:13px!important;padding-top:11px!important;
+  border-top:1px solid #edf2ea!important;
+}
+#dailyLessonsView .lesson-roster-note-field > span{
+  color:#315b3d!important;font-size:.84rem!important;font-weight:800!important;
+}
+#dailyLessonsView .lesson-roster-note-field textarea[data-lesson-teacher-note]{
+  min-height:68px!important;padding:11px 12px!important;
+  border:1px solid #d3e0d0!important;border-radius:12px!important;
+  background:#fff!important;font-size:.9rem!important;line-height:1.6!important;
+}
+#dailyLessonsView .lesson-roster-save{
+  display:block!important;width:100%!important;min-height:46px!important;
+  margin-top:14px!important;border-radius:12px!important;font-weight:800!important;
+}
+@media(max-width:380px){
+  #dailyLessonsView .lesson-roster-row{padding:11px!important}
+  #dailyLessonsView .lesson-roster-row > div:nth-child(2){gap:7px!important}
+}
+</style>
