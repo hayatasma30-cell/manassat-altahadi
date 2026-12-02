@@ -4858,6 +4858,21 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   window.addEventListener("click",function(event){
     var target=event.target instanceof Element?event.target:null;
     if(!target)return;
+
+    var viewButton=target.closest("[data-view]");
+    if(viewButton){
+      var viewId=viewButton.getAttribute("data-view");
+      var destination=viewId?document.getElementById(viewId):null;
+      if(destination){
+        document.querySelectorAll(".view").forEach(function(view){
+          var active=view===destination;
+          view.classList.toggle("active",active);
+          view.style.display=active?"block":"none";
+          view.setAttribute("aria-hidden",active?"false":"true");
+        });
+        try{sessionStorage.setItem("tahadi_last_view",viewId);localStorage.setItem("tahadi_last_view_persistent",viewId);}catch(_){}
+      }
+    }
     var categorySummary=target.closest(".platform-sections .section-category > summary");
     if(categorySummary){
       var category=categorySummary.parentElement;
