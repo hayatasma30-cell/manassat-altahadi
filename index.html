@@ -2157,7 +2157,7 @@ window.addEventListener("unhandledrejection",function(e){
       showView("studentsView");
       const filters=$("studentLevelFilters");
       if(filters&&!filters.children.length)filters.innerHTML='<div class="data-item">جارٍ تحميل قائمة التلاميذ من قاعدة البيانات…</div>';
-      try{await loadDashboard(token);showView("studentsView");prefetchStudentLessonStats();}
+      try{await loadDashboard(token);showView("studentsView");if(typeof window.prefetchStudentLessonStats==="function")window.prefetchStudentLessonStats();}
       catch(err){showView("studentsView");showStatus("تعذر تحميل قائمة التلاميذ: "+(err&&err.message?err.message:"خطأ غير معروف")+". حاولي تحديث البيانات مجددًا.","error");if(filters&&!filters.children.length)filters.innerHTML='<div class="data-item">تعذر تحميل المستويات. راجعي رسالة الخطأ أعلى الصفحة ثم حاولي التحديث.</div>';console.error("studentsView load failed",err);}
       return;
     }
@@ -3272,7 +3272,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
       saveTeacherPagePosition();
     }catch(e){console.warn("Student detail checkpoint:",e);}
   }
-  function prefetchStudentLessonStats(){if(studentLessonStatsCache||studentLessonStatsPrefetch)return;studentLessonStatsPrefetch=loadStudentLessonStats().finally(()=>{studentLessonStatsPrefetch=null;});}
+  window.prefetchStudentLessonStats=function(){if(studentLessonStatsCache||studentLessonStatsPrefetch)return;studentLessonStatsPrefetch=loadStudentLessonStats().finally(()=>{studentLessonStatsPrefetch=null;});};
   $("openStudentLessonStats")?.addEventListener("click",async()=>{studentStatsReturnState={chooser:$("studentModeChooser").hidden,content:$("studentModeContent").hidden};$("studentModeChooser").hidden=true;$("studentModeContent").hidden=true;$("studentLessonStatsPanel").hidden=false;if(studentLessonStatsPrefetch)await studentLessonStatsPrefetch;else await loadStudentLessonStats();});
   $("closeStudentLessonStats").addEventListener("click",()=>{$("studentLessonStatsPanel").hidden=true;$("studentStatsDetailPage").hidden=true;$("studentStatsListPage").hidden=false;$("studentModeChooser").hidden=studentStatsReturnState.chooser;$("studentModeContent").hidden=studentStatsReturnState.content;});
   $("refreshStudentLessonStats").addEventListener("click",()=>loadStudentLessonStats(true));
