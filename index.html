@@ -4011,7 +4011,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
    tick();if(window.tahadiNextTeacherLessonTicker)clearInterval(window.tahadiNextTeacherLessonTicker);window.tahadiNextTeacherLessonTicker=setInterval(tick,60000);
   }catch(error){titleEl.textContent="تعذر تحميل الحصة القادمة";dayEl.textContent="—";timeEl.textContent="—";modeEl.textContent="—";countEl.textContent="—";if(statusEl)statusEl.textContent="سبب التعذر: "+String(error&&error.message||error||"خطأ غير معروف");console.warn("next teacher lesson",error);}
  }
- loadNextTeacherLesson();setInterval(loadNextTeacherLesson,60000);
+ // تم نقل تحميل الحصة القادمة إلى معالج مستقل أسفل الصفحة لضمان عمله بعد تهيئة لوحة الأستاذة.
 })();
 </script>
 <script>
@@ -4924,5 +4924,85 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
       }
     }
   },true);
+})();
+</script>
+
+
+<script id="teacher-dashboard-lesson-recovery-v2">
+(function(){
+  if(window.__teacherDashboardLessonRecoveryV2)return;
+  window.__teacherDashboardLessonRecoveryV2=true;
+  var endpoint="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
+  var busy=false,lastToken="";
+  function el(id){return document.getElementById(id);}
+  function setText(id,value){var node=el(id);if(node)node.textContent=value;}
+  function parseLesson(row){
+    var date=String(row.lesson_date||"").slice(0,10),time=String(row.lesson_time||"");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+    var match=time.match(/(\d{1,2}):(\d{2})/);if(!match)return null;
+    var hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return null;
+    var parts=date.split("-").map(Number),start=new Date(parts[0],parts[1]-1,parts[2],hour,minute,0,0);
+    if(!Number.isFinite(start.getTime()))return null;
+    var endMatch=time.match(/[–—-]\s*(\d{1,2}):(\d{2})/),end=null;
+    if(endMatch){var eh=Number(endMatch[1]),em=Number(endMatch[2]);if(eh>23||em>59)return null;end=new Date(parts[0],parts[1]-1,parts[2],eh,em,0,0);if(end<=start)end.setDate(end.getDate()+1);}
+    return Object.assign({},row,{_start:start,_end:end});
+  }
+  function tick(row){
+    var node=el("teacherNextLessonCountdown");if(!node)return;
+    var now=Date.now(),target=row._start.getTime()<=now&&row._end?row._end.getTime():row._start.getTime(),remaining=target-now;
+    if(remaining<=0){node.textContent=row._end?"انتهت الحصة":"حان موعد الحصة";return;}
+    var total=Math.ceil(remaining/60000),days=Math.floor(total/1440),hours=Math.floor(total%1440/60),minutes=total%60,parts=[];
+    if(days)parts.push(days+" أيام");if(hours)parts.push(hours+" ساعة");if(minutes||!parts.length)parts.push(minutes+" دقيقة");
+    node.textContent=parts.join(" · ");
+  }
+  function showEmpty(message){
+    setText("teacherNextLessonTitle",message);setText("teacherNextLessonDay","—");setText("teacherNextLessonTime","—");
+    setText("teacherNextLessonMode","—");setText("teacherNextLessonCountdown","—");setText("teacherNextLessonStatus","");
+    window.tahadiNextTeacherLesson=null;
+  }
+  async function load(){
+    if(!el("teacherNextLessonTitle")||busy)return;
+    var token="";try{token=localStorage.getItem("tahadi_teacher_token")||"";}catch(_){}
+    if(!token){showEmpty("سجّلي الدخول لعرض الحصة القادمة");return;}
+    if(!navigator.onLine){setText("teacherNextLessonStatus","لا يوجد اتصال بالإنترنت حاليًا.");return;}
+    busy=true;var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},18000);
+    try{
+      var response=await fetch(endpoint,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"daily_lessons_list",scope:"scheduled",delivery_mode:"all"}),signal:controller.signal});
+      var data=await response.json();if(!response.ok||!data||!data.ok)throw new Error(data&&data.error?data.error:"تعذر تحميل الحصص المجدولة.");
+      var now=new Date();
+      var rows=(Array.isArray(data.lessons)?data.lessons:[])
+        .filter(function(x){return !["ألغيت","ملغاة","ملغي","cancelled","canceled"].includes(String(x.status||"").trim().toLowerCase());})
+        .map(parseLesson).filter(function(x){return x&&(x._end?x._end>now:x._start>now);})
+        .sort(function(a,b){var ta=a._start<=now&&a._end?a._end:a._start,tb=b._start<=now&&b._end?b._end:b._start;return ta-tb;});
+      if(!rows.length){showEmpty("لا توجد حصة قادمة");return;}
+      var row=rows[0];window.tahadiNextTeacherLesson=row;
+      var format=function(date,options){return new Intl.DateTimeFormat("ar-DZ",Object.assign({timeZone:"Africa/Algiers"},options)).format(date);};
+      setText("teacherNextLessonTitle",(row.lesson_type==="فردية"?"حصة فردية":row.lesson_category==="دورة مراجعة"?"دورة مراجعة":"حصة جماعية")+(row.level?" — "+row.level:""));
+      setText("teacherNextLessonDay",format(row._start,{weekday:"long",day:"numeric",month:"long"}));
+      setText("teacherNextLessonTime",format(row._start,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}));
+      setText("teacherNextLessonMode",row.delivery_mode==="in_person"?"حضوري":"زووم");setText("teacherNextLessonStatus","");
+      tick(row);if(window.tahadiNextTeacherLessonTicker)clearInterval(window.tahadiNextTeacherLessonTicker);
+      window.tahadiNextTeacherLessonTicker=setInterval(function(){tick(row);},60000);
+      var card=el("teacherNextLessonCard");
+      if(card&&!card.dataset.dashboardLessonBound){
+        card.dataset.dashboardLessonBound="1";
+        var open=function(){var current=window.tahadiNextTeacherLesson;if(!current)return;try{sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(current));}catch(_){}location.href="lesson-details.html?id="+encodeURIComponent(current.id||"");};
+        card.addEventListener("click",open);
+        card.addEventListener("keydown",function(event){if(event.target===card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();open();}});
+      }
+      lastToken=token;
+    }catch(error){
+      var message=error&&error.name==="AbortError"?"انتهت مهلة تحميل الحصة. أعيدي المحاولة بعد قليل.":String(error&&error.message||"تعذر تحميل الحصة القادمة.");
+      setText("teacherNextLessonTitle","تعذر تحميل الحصة القادمة");setText("teacherNextLessonDay","—");setText("teacherNextLessonTime","—");
+      setText("teacherNextLessonMode","—");setText("teacherNextLessonCountdown","—");setText("teacherNextLessonStatus",message);
+      console.warn("teacher dashboard lesson recovery",error);
+    }finally{clearTimeout(timeout);busy=false;}
+  }
+  function refresh(){load();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refresh,{once:true});else refresh();
+  window.addEventListener("tahadi:dashboard-ready",refresh);window.addEventListener("focus",refresh);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();});
+  window.addEventListener("online",refresh);
+  window.setInterval(function(){var token="";try{token=localStorage.getItem("tahadi_teacher_token")||"";}catch(_){}if(token!==lastToken||token)refresh();},60000);
 })();
 </script>
