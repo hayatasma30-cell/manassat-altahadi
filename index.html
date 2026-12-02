@@ -3043,7 +3043,9 @@ window.addEventListener("unhandledrejection",function(e){
       }
       const info='<div class="lesson-roster-info" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px"><div><small>التاريخ</small><strong>'+escapeHtml(lesson.lesson_date||"—")+'</strong></div><div><small>رقم الحصة</small><strong>'+escapeHtml(lessonNumber)+'</strong></div><div style="grid-column:1/-1"><small>المستوى</small><strong>'+escapeHtml(lesson.level||"—")+'</strong></div></div>';
       const panel=document.createElement("div");panel.className="lesson-roster-panel lesson-roster-page data-item";panel.dataset.zoom=isZoom?"true":"false";
-      if(individual){
+      if(individual&&(roster.inactive_student_ids||[]).length){
+        panel.innerHTML='<h4>بيانات الحصة الفردية</h4>'+info+'<p class="muted" style="padding:12px;border-radius:12px;background:#f5f2e8">هذا التلميذ غير نشط حاليًا. تم الاحتفاظ بسجل الحصة السابق، ولا يمكن تسجيل حضور جديد أو تعديل القائمة.</p>';
+      }else if(individual){
         const selected=Array.from(members)[0]||"";
         const selectedNote=notesMap.get(String(selected));
         panel.innerHTML='<h4>بيانات الحصة الفردية</h4>'+info+
@@ -3216,7 +3218,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     try{
       const response=await lessonRequest({action:"student_lesson_stats_data"});
       const lessons=response.lessons||[];
-      const students=Array.isArray(window.tahadiDailyStudents)?window.tahadiDailyStudents:[];
+      const students=Array.isArray(window.tahadiStudentsData)?window.tahadiStudentsData:(Array.isArray(window.tahadiDailyStudents)?window.tahadiDailyStudents:[]);
       const byId=new Map(students.map(st=>[String(st.id),{student:st,present:0,absent:0,zoom:0,inPerson:0,group:0,individual:0,details:[]}]));
       for(const lesson of lessons){
         if(lesson.lesson_type==="فردية"){
