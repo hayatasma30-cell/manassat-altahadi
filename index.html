@@ -3641,15 +3641,16 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
       const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"تعذرت إضافة التلميذ.");
       const portalCode=String(data.code||"").trim();
       if(!portalCode)throw new Error("تم استلام ملف التلميذ دون كود الدخول. أوقفي المحاولة وأرسلي هذه الرسالة للأستاذة.");
-      result.hidden=false;
-      result.innerHTML='<div class="data-item"><strong>✅ تم حفظ '+escapeHtml(data.student.full_name)+' وإنشاء كود فضاء التلميذ بنجاح</strong><p>طريقة الدراسة: '+(data.student.study_mode==="in_person"?"حضوري":"زووم")+(data.student.study_mode==="in_person"?" — "+(data.student.registration_type==="course_only"?"دورة فقط":"اشتراك شهري"):"")+'</p><p style="font-weight:800;font-size:1.2rem;direction:ltr;text-align:center;letter-spacing:1px" id="createdStudentPortalCode">'+escapeHtml(portalCode)+'</p><button type="button" class="secondary" id="copyCreatedStudentPortalCode">نسخ كود الدخول</button><p class="muted">احتفظي بهذا الكود وأرسليه للتلميذ. الكود محفوظ في ملفه.</p><button type="button" class="primary" id="returnToStudentListAfterCreate">العودة إلى قائمة التلاميذ</button></div>';
-      $("copyCreatedStudentPortalCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(portalCode);$("copyCreatedStudentPortalCode").textContent="تم نسخ الكود ✓";}catch(_){await window.TahadiDialog.prompt("انسخي كود دخول فضاء التلميذ:",portalCode);}});
-      $("returnToStudentListAfterCreate").addEventListener("click",()=>showView("studentsView"));
-      status.textContent="تم حفظ التلميذ وإنشاء كود الدخول بنجاح.";
+      result.hidden=true;
       $("addStudentForm").reset();$("newStudentDate").value=new Date().toISOString().slice(0,10);
+      status.textContent="تم حفظ التلميذ في قائمة التلاميذ بنجاح، وإنشاء كود فضاء التلميذ.";
       await refresh();
-      showView("addStudentView");
-      result.scrollIntoView({behavior:"smooth",block:"center"});
+      const savedStudent=(window.tahadiStudentsData||[]).find(x=>String(x.id)===String(data.student.id))||data.student;
+      $("studentDetailsTitle").textContent="👤 ملف التلميذ: "+(savedStudent.full_name||data.student.full_name);
+      $("studentDetailsBody").innerHTML='<div class="data-item"><strong>✅ تم حفظ التلميذ في قائمة التلاميذ بنجاح</strong><div class="small">الاسم واللقب: '+escapeHtml(savedStudent.full_name||data.student.full_name)+'</div><div class="small">المستوى الدراسي: '+escapeHtml(savedStudent.level||data.student.level||"غير محدد")+'</div><div class="small">طريقة الدراسة: '+((savedStudent.study_mode||data.student.study_mode)==="in_person"?"حضوري":"زووم")+'</div>'+((savedStudent.study_mode||data.student.study_mode)==="in_person"?'<div class="small">نوع التسجيل: '+((savedStudent.registration_type||data.student.registration_type)==="course_only"?"دورة فقط":"اشتراك شهري")+'</div>':'')+'<div class="small">رقم الهاتف: '+escapeHtml(savedStudent.phone||data.student.phone||"غير مسجل")+'</div><div class="small">تاريخ التسجيل: '+escapeHtml(savedStudent.registration_date||data.student.registration_date||"")+'</div><hr><strong>🔐 كود الدخول إلى فضاء التلميذ</strong><p style="font-weight:800;font-size:1.3rem;direction:ltr;text-align:center;letter-spacing:1px" id="createdStudentPortalCode">'+escapeHtml(portalCode)+'</p><button type="button" class="secondary" id="copyCreatedStudentPortalCode">نسخ كود الدخول</button><p class="muted">احتفظي بهذا الكود وأرسليه للتلميذ. الكود محفوظ في ملفه.</p></div>';
+      $("copyCreatedStudentPortalCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(portalCode);$("copyCreatedStudentPortalCode").textContent="تم نسخ الكود ✓";}catch(_){await window.TahadiDialog.prompt("انسخي كود دخول فضاء التلميذ:",portalCode);}});
+      showView("studentProfileView");
+      $("studentDetailsBody").scrollIntoView({behavior:"smooth",block:"center"});
     }catch(err){status.textContent=err.message||"حدث خطأ أثناء الحفظ.";}finally{button.disabled=false;}
   });
   async function refresh() {
