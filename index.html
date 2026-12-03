@@ -2839,7 +2839,10 @@ window.addEventListener("unhandledrejection",function(e){
     let incomeCalendarRows=[],incomeCalendarSelected="",incomeCalendarLoadWarning="";
     const calendarMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR");
     const calendarCellMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR").replace(/\u202f/g," ");
+    let incomeCalendarLoading=false;
     async function loadIncomeCalendar(){
+      if(incomeCalendarLoading)return;
+      incomeCalendarLoading=true;
       const grid=$("incomeCalendarGrid"),summary=$("incomeCalendarSummary");
       if(grid)grid.innerHTML='<p class="muted">جارٍ تحميل التقويم…</p>';
       if(summary)summary.textContent="جارٍ تحميل التقويم…";
@@ -2864,6 +2867,18 @@ window.addEventListener("unhandledrejection",function(e){
         if(grid)grid.innerHTML='<p class="error">تعذر تحميل التقويم: '+escapeHtml(error.message||"خطأ غير معروف")+'</p>';
         if(summary)summary.textContent="تعذر تحميل التقويم: "+(error.message||"خطأ غير معروف");
       }
+      finally{incomeCalendarLoading=false;}
+    }
+    // إذا عُرضت صفحة التقويم باستعادة الحالة القديمة دون المرور بمسار الفتح المعتاد، حمّلي بياناتها تلقائيًا.
+    const incomeCalendarPageNode=$("incomeCalendarPage");
+    if(incomeCalendarPageNode&&"MutationObserver" in window){
+      const incomeCalendarVisibilityObserver=new MutationObserver(()=>{
+        const visible=!incomeCalendarPageNode.hidden&&getComputedStyle(incomeCalendarPageNode).display!=="none";
+        const summary=$("incomeCalendarSummary");
+        if(visible&&summary&&summary.textContent.includes("جارٍ تحميل التقويم")&&!incomeCalendarLoading)loadIncomeCalendar();
+      });
+      incomeCalendarVisibilityObserver.observe(incomeCalendarPageNode,{attributes:true,attributeFilter:["hidden","class","style"]});
+      if(!incomeCalendarPageNode.hidden&&getComputedStyle(incomeCalendarPageNode).display!=="none")setTimeout(()=>{const summary=$("incomeCalendarSummary");if(summary&&summary.textContent.includes("جارٍ تحميل التقويم"))loadIncomeCalendar();},0);
     }
     $("incomeCalendarMonth").addEventListener("change",()=>{incomeCalendarSelected="";renderIncomeCalendar();});
     function shiftIncomeMonth(delta){
