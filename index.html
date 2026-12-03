@@ -3215,7 +3215,7 @@ window.addEventListener("unhandledrejection",function(e){
     }
     const combinedSave=e.target.closest("[data-combined-save]");
     if(combinedSave){(async()=>{try{
-      const panel=combinedSave.closest(".lesson-roster-panel"),lessonId=combinedSave.dataset.combinedSave,currentLesson=(window.tahadiLoadedLessonRows||[]).find(x=>String(x.id)===String(lessonId))||{},isZoom=currentLesson.delivery_mode==="zoom",isInPerson=currentLesson.delivery_mode==="in_person";
+      const panel=combinedSave.closest(".lesson-roster-panel"),lessonId=combinedSave.dataset.combinedSave,currentLesson=(window.tahadiLoadedLessonRows||[]).find(x=>String(x.id)===String(lessonId))||{},isZoom=currentLesson.delivery_mode==="zoom",isInPerson=currentLesson.delivery_mode==="in_person",isCourseLesson=isInPerson&&currentLesson.lesson_category==="دورة مراجعة";
       let rosterIds=[],presentIds=[],coursePrice=0;
       if(combinedSave.dataset.individual==="1"){
         const id=panel.querySelector("[data-individual-student]").value;
