@@ -2858,8 +2858,8 @@ window.addEventListener("unhandledrejection",function(e){
           const courseCount=individual?0:Number(count.course||0);
           const unitPrice=Number(x.unit_price)||0,coursePrice=Number(count.coursePrice??x.course_price)||0;
           return {id:x.id,date:String(x.lesson_date||"").slice(0,10),lessonId:x.id,title:(individual?"حصة فردية":"حصة جماعية")+" — "+(x.student_name||x.level||"حصة"),kind:"مستحق حصة",amount:(unitPrice>0?unitPrice*regularCount:0)+(coursePrice>0?coursePrice*courseCount:0)};
-        }).filter(x=>/^2026-\\d{2}-\\d{2}$/.test(x.date));
-        const manualRows=(data.entries||[]).map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\\d{2}-\\d{2}$/.test(x.date));
+        }).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
+        const manualRows=(data.entries||[]).map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
         incomeCalendarRows=[...lessonRows,...manualRows];
         renderIncomeCalendar();
         if(summary&&incomeCalendarLoadWarning)summary.textContent+=" · "+incomeCalendarLoadWarning;
