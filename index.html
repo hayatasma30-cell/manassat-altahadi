@@ -2364,7 +2364,7 @@ window.addEventListener("unhandledrejection",function(e){
       if(studentRegistrationFilter==="monthly_subscription" && type!=="monthly_subscription") return false;
       if(selectedStudyMode==="zoom") return mode==="zoom" && type==="monthly_subscription";
       if(selectedStudyMode==="in_person") return mode==="in_person" && type==="monthly_subscription";
-      return studentRegistrationFilter==="all" ? type!=="individual_only" : true;
+      return true;
     });
     const renderStudentFilters = () => {
       const categoryStudents=getStudentsForSelectedCategory();
