@@ -2692,39 +2692,36 @@ window.addEventListener("unhandledrejection",function(e){
     $("saveDailyWork25Btn").addEventListener("click",async()=>{const status=$("dailyWork25Status"),btn=$("saveDailyWork25Btn");const ok=await saveDailyIncomeEntry(2025,{work_date:$("dailyWork25Date").value,description:$("dailyWork25Description").value.trim(),amount:Number($("dailyWork25Amount").value),notes:$("dailyWork25Notes").value.trim()},status,btn);if(ok){$("dailyWork25Description").value="";$("dailyWork25Amount").value="";$("dailyWork25Notes").value="";}});
     $("dailyWorkDate").addEventListener("change",()=>{if($("dailyGroupDate"))$("dailyGroupDate").value=$("dailyWorkDate").value;});
 
-    // معالج مركزي وحيد للتنقل المالي: يعمل في مرحلة الالتقاط قبل أي معالج قديم.
-    if(!window.__tahadiIncomeNavigationV2){
-      window.__tahadiIncomeNavigationV2=true;
-      document.addEventListener("click",event=>{
-        const target=event.target instanceof Element?event.target:null;
-        if(!target)return;
-        const incomeEntry=target.closest('[data-view="incomeView"]');
-        const pageButton=target.closest("[data-income-page]");
-        const backButton=target.closest("[data-income-calendar-back]");
-        const compareButton=target.closest("[data-compare-open]");
-        const compareBack=target.closest("[data-compare-back]");
-        if(!incomeEntry&&!pageButton&&!backButton&&!compareButton&&!compareBack)return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if(incomeEntry){
-          showView("incomeView");
-          showIncomeHome();
-          history.pushState({...history.state,tahadiView:"incomeView",tahadiIncome:"home"},"",location.pathname+location.search+"#income");
-          return;
-        }
-        if(pageButton){
-          const id=pageButton.dataset.incomePage;
-          if(!incomePageIds.includes(id))return;
+    // مسار تنقل مباشر وواضح لقسم المداخيل دون اعتراض النقرات على مستوى المستند.
+    incomePageIds.forEach(id=>{
+      document.querySelectorAll('[data-income-page="'+id+'"]').forEach(button=>{
+        button.addEventListener("click",event=>{
+          event.preventDefault();
           history.pushState({...history.state,tahadiView:"incomeView",tahadiIncome:id},"",location.pathname+location.search+"#income-"+id);
           showView("incomeView",{preserveScroll:true});
           openIncomePage(id);
-          return;
-        }
-        if(backButton){showIncomeHome();history.pushState({...history.state,tahadiView:"incomeView",tahadiIncome:"home"},"",location.pathname+location.search+"#income");return;}
-        if(compareButton){openIncomePage(compareButton.dataset.compareOpen);return;}
-        if(compareBack){openIncomePage("incomeComparePage");}
-      },true);
-    }
+        });
+      });
+    });
+    document.querySelectorAll("[data-income-calendar-back]").forEach(button=>{
+      button.addEventListener("click",event=>{
+        event.preventDefault();
+        showIncomeHome();
+        history.pushState({...history.state,tahadiView:"incomeView",tahadiIncome:"home"},"",location.pathname+location.search+"#income");
+      });
+    });
+    document.querySelectorAll("[data-compare-open]").forEach(button=>{
+      button.addEventListener("click",event=>{
+        event.preventDefault();
+        openIncomePage(button.dataset.compareOpen);
+      });
+    });
+    document.querySelectorAll("[data-compare-back]").forEach(button=>{
+      button.addEventListener("click",event=>{
+        event.preventDefault();
+        openIncomePage("incomeComparePage");
+      });
+    });
     let incomeCalendar2025Entries=[],incomeCalendar2025Selected="";
     function renderIncomeCalendar2025(){
       const input=$("incomeCalendar2025Month"),grid=$("incomeCalendar2025Grid");if(!input||!grid)return;
