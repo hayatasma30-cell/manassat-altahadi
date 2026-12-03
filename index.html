@@ -2606,7 +2606,7 @@ window.addEventListener("unhandledrejection",function(e){
           }else{
             const attendanceData=await lessonRequest({action:"lesson_attendance_list",lesson_id:lesson.id});
             const attendanceRows=attendanceData.attendance||[];
-            const presentIds=new Set(attendanceRows.filter(a=>a.status==="present"&&a.is_chargeable===true&&a.billing_type!=="course").map(a=>String(a.student_id)));
+            const presentIds=new Set(attendanceRows.filter(a=>a.status==="present"&&a.is_chargeable!==false&&a.billing_type!=="course").map(a=>String(a.student_id)));
             const courseIds=new Set(attendanceRows.filter(a=>a.status==="present"&&a.billing_type==="course").map(a=>String(a.student_id)));
             // كل حاضر يُحتسب مرة واحدة حسب استحقاقه ونوع الفوترة المسجل في هذه الحصة.
             presentCount=presentIds.size;
@@ -2972,7 +2972,7 @@ window.addEventListener("unhandledrejection",function(e){
             const data=await lessonRequest({action:"lesson_attendance_list",lesson_id:lesson.id});
             const attendance=data.attendance||[];
             const presentRows=attendance.filter(a=>a.status==="present");
-            const regularCount=new Set(presentRows.filter(a=>a.is_chargeable===true&&a.billing_type!=="course").map(a=>String(a.student_id))).size;
+            const regularCount=new Set(presentRows.filter(a=>a.is_chargeable!==false&&a.billing_type!=="course").map(a=>String(a.student_id))).size;
             const courseIds=new Set(presentRows.filter(a=>a.billing_type==="course").map(a=>String(a.student_id)));
             const courseAmount=Math.max(0,Number(data.course_price)||0)*courseIds.size;
             amountLabel=(price*regularCount+courseAmount).toLocaleString("fr-FR")+" دج";
