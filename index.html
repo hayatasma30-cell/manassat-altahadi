@@ -5416,6 +5416,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
     }
     var id=pageButton.getAttribute("data-income-page");
     if(typeof window.tahadiOpenIncomePage==="function")window.tahadiOpenIncomePage(id);
+    else if(id==="incomeCalendarPage"&&typeof window.tahadiIncomeCalendarFallbackOpen==="function")window.tahadiIncomeCalendarFallbackOpen();
     else{
       var menu=document.getElementById("incomeHomeMenu");
       if(menu){menu.hidden=true;menu.style.display="none";}
@@ -5425,5 +5426,29 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
     }
     history.pushState({...history.state,tahadiView:"incomeView",tahadiIncome:id},"",location.pathname+location.search+"#income-"+id);
   },true);
+})();
+</script>
+
+<script id="income-calendar-independent-recovery">
+(function(){
+if(window.__incomeCalendarRecovery)return;window.__incomeCalendarRecovery=true;
+var url="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access",busy=false,rows=[],month="2026-11",day="";
+var $=function(id){return document.getElementById(id)},money=function(v){return Math.round(Number(v)||0).toLocaleString("fr-FR")};
+function render(){
+var g=$("incomeCalendarGrid"),s=$("incomeCalendarSummary"),l=$("incomeCalendarMonthLabel");if(!g||!s)return;
+var p=month.split("-").map(Number),first=new Date(p[0],p[1]-1,1),n=new Date(p[0],p[1],0).getDate(),tot={},details={};
+rows.forEach(function(x){if(!String(x.date).startsWith(month))return;tot[x.date]=(tot[x.date]||0)+(Number(x.amount)||0);(details[x.date]||(details[x.date]=[])).push(x)});
+s.textContent="إجمالي مستحقات الحصص والمداخيل اليدوية المسجلة: "+money(Object.values(tot).reduce(function(a,b){return a+b},0))+" دج";
+if(l)l.textContent=new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(first);
+var names=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],h=names.map(function(x){return '<div class="lesson-calendar-dayname">'+x+'</div>'}).join("");
+for(var i=0;i<first.getDay();i++)h+='<div class="lesson-calendar-day empty"></div>';
+for(var d=1;d<=n;d++){var k=month+"-"+String(d).padStart(2,"0"),v=tot[k]||0;h+='<button type="button" class="lesson-calendar-day '+(v?'has-lessons ':'')+(day===k?'selected':'')+'" data-income-calendar-day="'+k+'"><span>'+d+'</span>'+(v?'<span class="lesson-calendar-count"><span class="income-money-number">'+money(v)+'</span><span class="income-money-currency">دج</span></span>':'')+'</button>'}
+g.className="lesson-calendar-grid view-month";g.innerHTML=h;
+var t=$("incomeCalendarDayTitle"),q=$("incomeCalendarDayDetails");
+if(day&&details[day]){if(t){t.textContent="تفاصيل يوم "+day+" — "+money(tot[day])+" دج";t.style.display="block"}if(q){q.innerHTML=details[day].map(function(x){return '<article class="data-item"><strong>'+String(x.title||"مبلغ مسجل").replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+'</strong><b>'+money(x.amount)+' دج</b></article>'}).join("");q.style.display="grid"}}else{if(t)t.style.display="none";if(q)q.style.display="none"}
+}
+async function load(){if(busy)return;busy=true;var s=$("incomeCalendarSummary"),g=$("incomeCalendarGrid");if(s)s.textContent="جارٍ تحميل التقويم…";try{var token=localStorage.getItem("tahadi_teacher_token");if(!token)throw Error("انتهت جلسة الدخول. سجّلي الدخول مجددًا.");var r=await fetch(url,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"daily_income_calendar_data",year:2026})}),d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"تعذر تحميل البيانات.");var counts=d.counts||{},lessons=(d.lessons||[]).filter(function(x){return x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-")}).map(function(x){var c=counts[String(x.id)]||{},ind=x.lesson_type==="فردية",a=ind?(x.student_id?1:0):Number(c.chargeable||0),b=ind?0:Number(c.course||0);return {date:String(x.lesson_date).slice(0,10),title:(ind?"حصة فردية":"حصة جماعية")+" — "+(x.student_name||x.level||""),amount:(Number(x.unit_price)||0)*a+(Number(c.coursePrice??x.course_price)||0)*b}}),manual=(d.entries||[]).map(function(x){return {date:String(x.work_date).slice(0,10),title:x.description||"مبلغ مسجل",amount:Number(x.amount)||0}});rows=lessons.concat(manual);render()}catch(e){if(s)s.textContent="تعذر تحميل التقويم: "+String(e.message||e);if(g)g.innerHTML='<p class="error">تعذر تحميل التقويم: '+String(e.message||e)+'</p>'}finally{busy=false}}
+window.tahadiIncomeCalendarFallbackOpen=function(){var p=$("incomeCalendarPage"),m=$("incomeHomeMenu");if(m){m.hidden=true;m.style.display="none"}if(p){p.hidden=false;p.style.display="block";p.classList.add("income-current")}day="";load()};
+document.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;var d=t.closest("#incomeCalendarGrid [data-income-calendar-day]");if(d){day=d.getAttribute("data-income-calendar-day");render();var a=$("incomeCalendarMainContent"),b=$("incomeCalendarDayPage");if(a)a.hidden=true;if(b)b.hidden=false}if(t.closest("#incomeCalendarDayBack")){day="";var a=$("incomeCalendarMainContent"),b=$("incomeCalendarDayPage");if(a)a.hidden=false;if(b)b.hidden=true;render()}if(t.closest("#incomeMonthPrev")||t.closest("#incomeMonthNext")){var n=Number(month.slice(5))+(t.closest("#incomeMonthPrev")?-1:1);if(n>0&&n<13){month="2026-"+String(n).padStart(2,"0");day="";render()}}},true);
 })();
 </script>
