@@ -2643,9 +2643,14 @@ window.addEventListener("unhandledrejection",function(e){
     async function dailyIncomeRequest(action,payload={}){
       const token=localStorage.getItem("tahadi_teacher_token");
       if(!token)throw Error("انتهت جلسة الدخول. سجّلي الدخول من جديد.");
-      const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action,...payload})});
-      const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||"تعذر تنفيذ العملية.");
-      return data;
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+      try{
+        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action,...payload}),signal:controller.signal});
+        let data;try{data=await response.json();}catch(_){throw Error("استجابة غير صالحة من سجل المداخيل.");}
+        if(!response.ok||!data.ok)throw Error(data.error||"تعذر تنفيذ العملية.");
+        return data;
+      }catch(error){if(error.name==="AbortError")throw Error("انتهت مهلة تحميل سجل المداخيل. أعيدي المحاولة.");throw error;}
+      finally{clearTimeout(timer);}
     }
     function renderDailyIncome(year){
       const rows=dailyIncomeEntries[year]||[],listIds=year===2025?["dailyWorkList","dailyWork25List"]:["dailyWork26List"],totalIds=year===2025?["dailyWorkTotal","dailyWork25Total"]:["dailyWork26Total"];
@@ -2795,18 +2800,23 @@ window.addEventListener("unhandledrejection",function(e){
       }catch(e){box.textContent="تعذر تحميل المقارنة: "+e.message;}
     }
     function academicMonthsOptions(){return [9,10,11,12,1,2,3,4,5].map(m=>'<option value="'+m+'">'+({9:"سبتمبر",10:"أكتوبر",11:"نوفمبر",12:"ديسمبر",1:"جانفي",2:"فيفري",3:"مارس",4:"أفريل",5:"ماي"}[m])+'</option>').join("");}
-    let incomeCalendarRows=[],incomeCalendarSelected="";
+    let incomeCalendarRows=[],incomeCalendarSelected="",incomeCalendarLoadWarning="";
     const calendarMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR");
     const calendarCellMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR").replace(/\u202f/g," ");
     async function loadIncomeCalendar(){
       const grid=$("incomeCalendarGrid"),summary=$("incomeCalendarSummary");
       if(grid)grid.innerHTML='<p class="muted">جارٍ تحميل التقويم…</p>';
       if(summary)summary.textContent="جارٍ تحميل التقويم…";
+      incomeCalendarLoadWarning="";
       try{
-        const [lessonData,manualData]=await Promise.all([
+        const [lessonResult,manualResult]=await Promise.allSettled([
           lessonRequest({action:"daily_lessons_list",scope:"library",delivery_mode:"all"}),
           dailyIncomeRequest("daily_income_data",{year:2026})
         ]);
+        if(lessonResult.status!=="fulfilled")throw lessonResult.reason||new Error("تعذر تحميل الحصص المنجزة.");
+        const lessonData=lessonResult.value;
+        const manualData=manualResult.status==="fulfilled"?manualResult.value:{entries:[]};
+        incomeCalendarLoadWarning=manualResult.status==="rejected"?"تعذر تحميل المداخيل اليدوية: "+(manualResult.reason?.message||"خطأ غير معروف"):"";
         const lessons=(lessonData.lessons||[]).filter(x=>x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-"));
         const ids=lessons.map(x=>x.id).filter(Boolean);
         let counts={};
@@ -2816,14 +2826,15 @@ window.addEventListener("unhandledrejection",function(e){
         }
         const lessonRows=lessons.map(x=>{
           const individual=x.lesson_type==="فردية";
-          const count=individual?(x.student_id?1:0):Number(counts[x.id]?.chargeable||0);
-          const unitPrice=Number(x.unit_price)||0;
-          return {id:x.id,date:String(x.lesson_date||"").slice(0,10),lessonId:x.id,title:(individual?"حصة فردية":"حصة جماعية")+" — "+(x.student_name||x.level||"حصة"),kind:"مستحق حصة",amount:unitPrice>0&&count>0?unitPrice*count:0};
+          const regularCount=individual?(x.student_id?1:0):Number(counts[x.id]?.chargeable||0);
+          const courseCount=individual?0:Number(counts[x.id]?.course||0);
+          const unitPrice=Number(x.unit_price)||0,coursePrice=Number(x.course_price)||0;
+          return {id:x.id,date:String(x.lesson_date||"").slice(0,10),lessonId:x.id,title:(individual?"حصة فردية":"حصة جماعية")+" — "+(x.student_name||x.level||"حصة"),kind:"مستحق حصة",amount:(unitPrice>0?unitPrice*regularCount:0)+(coursePrice>0?coursePrice*courseCount:0)};
         }).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
         const manualRows=(manualData.entries||[]).map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
         incomeCalendarRows=[...lessonRows,...manualRows];
         renderIncomeCalendar();
-        if(summary)summary.textContent="إجمالي مستحقات الحصص المنجزة والمداخيل اليدوية المسجلة: "+calendarMoney(incomeCalendarRows.filter(x=>x.date.startsWith($("incomeCalendarMonth").value||"2026-11")).reduce((n,x)=>n+(Number(x.amount)||0),0))+" دج";
+        if(summary&&incomeCalendarLoadWarning)summary.textContent+=" · "+incomeCalendarLoadWarning;
       }catch(error){
         if(grid)grid.innerHTML='<p class="error">تعذر تحميل التقويم: '+escapeHtml(error.message||"خطأ غير معروف")+'</p>';
         if(summary)summary.textContent="تعذر تحميل التقويم: "+(error.message||"خطأ غير معروف");
@@ -2895,7 +2906,7 @@ window.addEventListener("unhandledrejection",function(e){
       const byDay={};incomeCalendarRows.forEach(row=>{const d=String(row.date||"");if(!d.startsWith(selected))return;(byDay[d]||(byDay[d]=[])).push(row);});
       const totals=Object.fromEntries(Object.entries(byDay).map(([d,rows])=>[d,rows.filter(x=>x.kind!=="مبلغ مقبوض").reduce((n,x)=>n+(Number(x.amount)||0),0)]));
       const total=Object.values(totals).reduce((a,b)=>a+b,0);
-      summary.textContent="إجمالي مستحقات الحصص المنجزة فقط: "+calendarMoney(total)+" دج";
+      summary.textContent="إجمالي مستحقات الحصص والمداخيل اليدوية المسجلة: "+calendarMoney(total)+" دج"+(incomeCalendarLoadWarning?" · "+incomeCalendarLoadWarning:"");
       if(label)label.textContent=new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(first);
       const names=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
       const now=new Date(),today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
