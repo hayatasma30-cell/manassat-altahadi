@@ -3574,7 +3574,7 @@ async function openDailyLessonEditor(lessonId,duplicate=false){
     const isRecurring=!!(x.recurrence_group_id||row.recurrence?.enabled);
     let scopeChoice="1";
     if(!duplicate&&isRecurring){
-      scopeChoice=await window.TahadiDialog.prompt("هذه الحصة مرتبطة بتكرار أسبوعي. اختاري نطاق التعديل:\\n1 = هذه الحصة فقط\\n2 = هذه الحصة والحصص المكررة بعدها\\n3 = كامل الحصص المكررة","1");
+      scopeChoice=await window.TahadiDialog.prompt("هذه الحصة مرتبطة بتكرار أسبوعي. اختاري نطاق التعديل:\n1 = هذه الحصة فقط\n2 = هذه الحصة والحصص المكررة بعدها\n3 = كامل الحصص المكررة","1");
       if(scopeChoice===null)return;
     }
     const scopeMap={"1":"this","2":"future","3":"all"};
