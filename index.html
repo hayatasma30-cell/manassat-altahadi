@@ -2846,56 +2846,18 @@ window.addEventListener("unhandledrejection",function(e){
       if(summary)summary.textContent="جارٍ تحميل التقويم…";
       incomeCalendarLoadWarning="";
       try{
-        const [lessonResult,manualResult]=await Promise.allSettled([
-          lessonRequest({action:"daily_lessons_list",scope:"library",delivery_mode:"all"}),
-          dailyIncomeRequest("daily_income_data",{year:2026})
-        ]);
-        if(lessonResult.status!=="fulfilled")throw lessonResult.reason||new Error("تعذر تحميل الحصص المنجزة.");
-        const lessonData=lessonResult.value;
-        const manualData=manualResult.status==="fulfilled"?manualResult.value:{entries:[]};
-        incomeCalendarLoadWarning=manualResult.status==="rejected"?"تعذر تحميل المداخيل اليدوية: "+(manualResult.reason?.message||"خطأ غير معروف"):"";
-        const lessons=(lessonData.lessons||[]).filter(x=>x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-"));
-        const ids=lessons.map(x=>x.id).filter(Boolean);
-        let counts={},attendanceCountWarnings=0;
-        if(ids.length){
-          const countOneLesson=async lesson=>{
-            if(lesson.lesson_type==="فردية"){
-              counts[lesson.id]={chargeable:lesson.student_id?1:0,course:0};
-              return;
-            }
-            if(lesson.delivery_mode==="zoom"){
-              const roster=await lessonRequest({action:"lesson_roster_list",lesson_id:lesson.id});
-              counts[lesson.id]={chargeable:new Set((roster.student_ids||[]).map(String)).size,course:0};
-              return;
-            }
-            const [attendanceData,roster]=await Promise.all([
-              lessonRequest({action:"lesson_attendance_list",lesson_id:lesson.id}),
-              lessonRequest({action:"lesson_roster_list",lesson_id:lesson.id})
-            ]);
-            const allowed=new Set((roster.student_ids||[]).map(String)),billing=roster.billing_types||{};
-            const rows=attendanceData.attendance||[];
-            const regularIds=new Set(rows.filter(a=>a.status==="present"&&allowed.has(String(a.student_id))&&(billing[String(a.student_id)]||a.billing_type||"per_lesson")!=="course").map(a=>String(a.student_id)));
-            const courseIds=new Set(rows.filter(a=>a.status==="present"&&allowed.has(String(a.student_id))&&(billing[String(a.student_id)]||a.billing_type)==="course").map(a=>String(a.student_id)));
-            counts[lesson.id]={chargeable:regularIds.size,course:courseIds.size};
-            counts[lesson.id].coursePrice=Math.max(0,Number(roster.course_price??attendanceData.course_price)||0);
-          };
-          // تحميل سجلات الحضور على دفعات متوازية بدل انتظار كل حصة منفردة.
-          for(let i=0;i<lessons.length;i+=8){
-            const batch=lessons.slice(i,i+8);
-            const results=await Promise.allSettled(batch.map(countOneLesson));
-            attendanceCountWarnings+=results.filter(x=>x.status==="rejected").length;
-            if(summary)summary.textContent="جارٍ تجهيز التقويم… "+Math.min(i+batch.length,lessons.length)+" / "+lessons.length;
-          }
-        }
-        if(attendanceCountWarnings)incomeCalendarLoadWarning+=(incomeCalendarLoadWarning?" · ":"")+"تعذر احتساب حضور "+attendanceCountWarnings+" حصة؛ راجعي سجل الحضور.";
+        // Fetch all calendar inputs in one authenticated request instead of N+1 lesson requests.
+        const data=await dailyIncomeRequest("daily_income_calendar_data",{year:2026});
+        const lessons=(data.lessons||[]).filter(x=>x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-"));
+        const counts=data.counts||{};
         const lessonRows=lessons.map(x=>{
-          const individual=x.lesson_type==="فردية";
-          const regularCount=individual?(x.student_id?1:0):Number(counts[x.id]?.chargeable||0);
-          const courseCount=individual?0:Number(counts[x.id]?.course||0);
-          const unitPrice=Number(x.unit_price)||0,coursePrice=Number(counts[x.id]?.coursePrice??x.course_price)||0;
+          const individual=x.lesson_type==="فردية",count=counts[String(x.id)]||{};
+          const regularCount=individual?(x.student_id?1:0):Number(count.chargeable||0);
+          const courseCount=individual?0:Number(count.course||0);
+          const unitPrice=Number(x.unit_price)||0,coursePrice=Number(count.coursePrice??x.course_price)||0;
           return {id:x.id,date:String(x.lesson_date||"").slice(0,10),lessonId:x.id,title:(individual?"حصة فردية":"حصة جماعية")+" — "+(x.student_name||x.level||"حصة"),kind:"مستحق حصة",amount:(unitPrice>0?unitPrice*regularCount:0)+(coursePrice>0?coursePrice*courseCount:0)};
-        }).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
-        const manualRows=(manualData.entries||[]).map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
+        }).filter(x=>/^2026-\\d{2}-\\d{2}$/.test(x.date));
+        const manualRows=(data.entries||[]).map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\\d{2}-\\d{2}$/.test(x.date));
         incomeCalendarRows=[...lessonRows,...manualRows];
         renderIncomeCalendar();
         if(summary&&incomeCalendarLoadWarning)summary.textContent+=" · "+incomeCalendarLoadWarning;
