@@ -2146,7 +2146,7 @@ window.addEventListener("unhandledrejection",function(e){
     const destination=event.state&&event.state.tahadiView;
     if(destination&&destination!==activeView)showView(destination,{fromHistory:true});
   });
-  $("schoolYearGoalsShortcut")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();showView("incomeView");if(typeof window.tahadiOpenIncomePage==="function"){window.tahadiOpenIncomePage("schoolYearGoalsPage");}else{const note=$("schoolYearGoalSummary");if(note)note.textContent="تهيئة صفحة الأهداف لم تكتمل بعد. أعيدي المحاولة بعد لحظات.";}});
+  $("schoolYearGoalsShortcut")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();history.pushState({...history.state,tahadiView:"incomeView",tahadiIncome:"schoolYearGoalsPage"},"",location.pathname+location.search+"#income-schoolYearGoalsPage");setTimeout(()=>{showView("incomeView",{preserveScroll:true,skipHistory:true});if(typeof window.tahadiOpenIncomePage==="function"){window.tahadiOpenIncomePage("schoolYearGoalsPage");}else{const note=$("schoolYearGoalSummary");if(note)note.textContent="تعذر تهيئة صفحة الأهداف. أعيدي المحاولة بعد تحديث الصفحة."; }},0);});
   // معالجان موحدان للقسمين: منع تكرار المعالجات القديمة وضمان فتح الصفحة وتحميل بياناتها.
   document.addEventListener("click",async function(event){
     const studentsButton=event.target.closest('[data-view="studentsView"]');
