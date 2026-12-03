@@ -3442,6 +3442,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     $("lessonWizardNext").hidden=lessonWizardStep===3;
     $("saveLessonBtn").hidden=lessonWizardStep!==3;
   }
+  window.updateLessonWizard=updateLessonWizard;
   function validateLessonWizardStep(){
     if(lessonWizardStep===0){if(!$("lessonDate").value||!$("lessonTime").value||!$("lessonEndTime").value){lessonMessage("أكملي تاريخ الحصة ووقت البداية والنهاية.","error");return false;}if($("lessonEndTime").value<=$("lessonTime").value){lessonMessage("وقت النهاية يجب أن يكون بعد وقت البداية.","error");return false;}if(selectedLessonMode==="zoom"){const raw=String($("lessonZoomLink").value||"").trim();let valid=false;try{const u=new URL(raw);valid=u.protocol==="https:"&&(u.hostname==="zoom.us"||u.hostname.endsWith(".zoom.us"));}catch(_){}if(!valid){lessonMessage("أضيفي رابط Zoom صحيحًا يبدأ بـ https:// ويخص موقع zoom.us.","error");return false;}}}
     if(lessonWizardStep===1){updateDailyLessonFields();if(!$("lessonLevel").value){lessonMessage("اختاري المستوى الدراسي.","error");return false;}if($("lessonType").value==="فردية"&&!$("lessonStudent").value){lessonMessage("اختاري التلميذ من القائمة المنسدلة للحصة الفردية.","error");return false;}}
@@ -3618,7 +3619,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
     $("lessonRepeatEnd").value=duplicate?date:(recurrence.end||date);
     window.tahadiEditingLessonId=duplicate?"":String(x.id);
     $("saveLessonBtn").textContent=duplicate?"حفظ الحصة الجديدة":"حفظ التعديلات";
-    lessonWizardStep=0;updateLessonWizard();
+    lessonWizardStep=0;window.updateLessonWizard();
     setLessonPage("add");
     const editor=$("lessonAddPanel"),list=$("lessonListPanel"),calendar=$("lessonsCalendarPanel");
     if(editor){editor.hidden=false;editor.style.setProperty("display","block","important");}
