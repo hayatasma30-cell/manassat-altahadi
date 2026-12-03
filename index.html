@@ -3325,6 +3325,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     setLessonSubpage(page,false);
     if(shouldLoad)loadDailyLessons();
   }
+  window.setLessonPage=setLessonPage;
   function setLessonHome(){
     showView("dailyLessonsView");
     setLessonPage("calendar");
@@ -3620,7 +3621,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
     window.tahadiEditingLessonId=duplicate?"":String(x.id);
     $("saveLessonBtn").textContent=duplicate?"حفظ الحصة الجديدة":"حفظ التعديلات";
     lessonWizardStep=0;window.updateLessonWizard();
-    setLessonPage("add");
+    window.setLessonPage("add");
     const editor=$("lessonAddPanel"),list=$("lessonListPanel"),calendar=$("lessonsCalendarPanel");
     if(editor){editor.hidden=false;editor.style.setProperty("display","block","important");}
     if(list){list.hidden=true;list.style.setProperty("display","none","important");}
