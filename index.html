@@ -5264,31 +5264,89 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 </style>
 
 <script id="income-navigation-emergency-recovery">
-/* مستقل عن سكربت لوحة الأستاذة: يضمن عمل أزرار أقسام المداخيل حتى إذا توقف سكربت آخر */
+/* إصلاح مستقل للتنقل وتحميل تقويم المداخيل */
 (function () {
-  if (window.__tahadiIncomeNavigationRecovery) return;
-  window.__tahadiIncomeNavigationRecovery = true;
-  const pageIds = ["incomeTotalsPage","schoolYearGoalsPage","daily2025Page","daily2026Page","manual2025Page","incomeComparePage","incomeCompareMonthlyPage","incomeCompareDailyPage","incomePaymentsPage","incomeCalendarPage","incomeCalendar2025Page"];
-  function showHome() {
-    const menu = document.getElementById("incomeHomeMenu");
-    if (menu) { menu.hidden = false; menu.style.setProperty("display","block","important"); }
-    pageIds.forEach(id => { const page=document.getElementById(id); if(page){page.hidden=true;page.style.setProperty("display","none","important");page.classList.remove("income-current");} });
+  if (window.__tahadiIncomeNavigationRecoveryV2) return;
+  window.__tahadiIncomeNavigationRecoveryV2 = true;
+  const endpoint="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
+  const pageIds=["incomeTotalsPage","schoolYearGoalsPage","daily2025Page","daily2026Page","manual2025Page","incomeComparePage","incomeCompareMonthlyPage","incomeCompareDailyPage","incomePaymentsPage","incomeCalendarPage","incomeCalendar2025Page"];
+  let calendarRows=[];
+  const $=id=>document.getElementById(id);
+  const money=value=>(Number(value)||0).toLocaleString("fr-FR",{maximumFractionDigits:0});
+  async function request(payload){
+    const token=localStorage.getItem("tahadi_teacher_token");
+    if(!token)throw Error("انتهت جلسة الدخول. سجّلي الدخول من جديد.");
+    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
+    let data;try{data=await response.json();}catch(_){throw Error("استجابة غير صالحة من خدمة المنصة.");}
+    if(!response.ok||!data.ok)throw Error(data.error||("تعذر تحميل البيانات (HTTP "+response.status+")."));
+    return data;
   }
-  function openPage(id) {
-    if (!pageIds.includes(id)) return;
-    if (typeof window.tahadiOpenIncomePage === "function") {
-      try { window.tahadiOpenIncomePage(id); return; } catch (error) { console.error("Income page loader:",error); }
+  function renderCalendar(){
+    const input=$("incomeCalendarMonth"),grid=$("incomeCalendarGrid"),summary=$("incomeCalendarSummary"),label=$("incomeCalendarMonthLabel");
+    if(!input||!grid||!summary)return;
+    const month=input.value||"2026-11",parts=month.split("-").map(Number),year=parts[0],m=parts[1];
+    if(year!==2026||!m){summary.textContent="اختاري شهرًا من سنة 2026.";return;}
+    const first=new Date(year,m-1,1),days=new Date(year,m,0).getDate(),offset=first.getDay(),byDay={};
+    calendarRows.forEach(row=>{if(row.date.startsWith(month))(byDay[row.date]||(byDay[row.date]=[])).push(row);});
+    const total=Object.values(byDay).flat().reduce((sum,row)=>sum+(Number(row.amount)||0),0);
+    summary.textContent="إجمالي مستحقات الحصص المنجزة والمداخيل اليدوية المسجلة: "+money(total)+" دج";
+    if(label)label.textContent=new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(first);
+    const names=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+    let html=names.map(name=>'<div class="lesson-calendar-dayname">'+name+'</div>').join("");
+    for(let n=0;n<offset;n++)html+='<div class="lesson-calendar-day empty" aria-hidden="true"></div>';
+    for(let day=1;day<=days;day++){
+      const key=month+"-"+String(day).padStart(2,"0"),rows=byDay[key]||[],amount=rows.reduce((sum,row)=>sum+(Number(row.amount)||0),0);
+      html+='<button type="button" class="lesson-calendar-day '+(amount>0?"has-lessons ":"")+'" data-income-calendar-day="'+key+'"><span>'+day+'</span>'+(amount>0?'<span class="lesson-calendar-count"><span>'+money(amount)+'</span><span> دج</span></span>':'')+'</button>';
     }
-    const menu=document.getElementById("incomeHomeMenu");
-    if(menu){menu.hidden=true;menu.style.setProperty("display","none","important");}
-    pageIds.forEach(pid=>{const page=document.getElementById(pid);if(page){const active=pid===id;page.hidden=!active;page.style.setProperty("display",active?"block":"none","important");page.classList.toggle("income-current",active);}});
+    grid.className="lesson-calendar-grid view-month";grid.innerHTML=html;
   }
-  document.addEventListener("click", function(event) {
-    const target=event.target instanceof Element ? event.target : null;
-    if(!target) return;
+  async function loadCalendar(){
+    const grid=$("incomeCalendarGrid"),summary=$("incomeCalendarSummary");
+    if(grid)grid.innerHTML='<p class="muted">جارٍ تحميل التقويم…</p>';
+    if(summary)summary.textContent="جارٍ تحميل التقويم…";
+    try{
+      const results=await Promise.all([request({action:"daily_lessons_list",scope:"library",delivery_mode:"all"}),request({action:"daily_income_data",year:2026})]);
+      const lessons=(results[0].lessons||[]).filter(x=>x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-"));
+      const ids=lessons.map(x=>x.id).filter(Boolean);
+      let counts={};
+      if(ids.length){const countData=await request({action:"lesson_attendance_counts",lesson_ids:ids});counts=countData.counts||{};}
+      const lessonRows=lessons.map(x=>{
+        const individual=x.lesson_type==="فردية",count=individual?(x.student_id?1:0):Number(counts[x.id]?.chargeable||0);
+        const price=Number(x.unit_price)||0;
+        return {date:String(x.lesson_date||"").slice(0,10),amount:price>0&&count>0?price*count:0};
+      }).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
+      const manualRows=(results[1].entries||[]).map(x=>({date:String(x.work_date||"").slice(0,10),amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
+      calendarRows=lessonRows.concat(manualRows);
+      renderCalendar();
+      if(!calendarRows.length)summary.textContent="تم تحميل التقويم، ولا توجد مداخيل أو حصص منجزة مسجلة في سنة 2026.";
+    }catch(error){
+      if(grid)grid.innerHTML='<p class="error">تعذر تحميل البيانات: '+String(error.message||error).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]))+'</p>';
+      if(summary)summary.textContent="فشل تحميل بيانات التقويم.";
+      console.error("Income calendar recovery:",error);
+    }
+  }
+  function showHome(){
+    const menu=$("incomeHomeMenu");if(menu){menu.hidden=false;menu.style.setProperty("display","block","important");}
+    pageIds.forEach(id=>{const page=$(id);if(page){page.hidden=true;page.style.setProperty("display","none","important");page.classList.remove("income-current");}});
+  }
+  function openPage(id){
+    if(!pageIds.includes(id))return;
+    const menu=$("incomeHomeMenu");if(menu){menu.hidden=true;menu.style.setProperty("display","none","important");}
+    pageIds.forEach(pid=>{const page=$(pid);if(page){const active=pid===id;page.hidden=!active;page.style.setProperty("display",active?"block":"none","important");page.classList.toggle("income-current",active);}});
+    if(id==="incomeCalendarPage"){const main=$("incomeCalendarMainContent"),day=$("incomeCalendarDayPage");if(main)main.hidden=false;if(day)day.hidden=true;loadCalendar();}
+    else if(typeof window.tahadiOpenIncomePage==="function"){try{window.tahadiOpenIncomePage(id);}catch(error){console.error("Income navigation:",error);}}
+  }
+  document.addEventListener("click",function(event){
+    const target=event.target instanceof Element?event.target:null;if(!target)return;
     const button=target.closest("#incomeHomeMenu [data-income-page]");
     if(button){event.preventDefault();event.stopImmediatePropagation();const id=button.getAttribute("data-income-page");try{history.pushState({tahadiIncome:id},"",location.pathname+location.search+"#income-"+id);}catch(_){}openPage(id);return;}
-    if(target.closest("#incomeView [data-income-calendar-back]")){event.preventDefault();event.stopImmediatePropagation();showHome();}
-  }, true);
+    if(target.closest("#incomeView [data-income-calendar-back]")){event.preventDefault();event.stopImmediatePropagation();showHome();return;}
+    const prev=target.closest("#incomeMonthPrev"),next=target.closest("#incomeMonthNext");
+    if(prev||next){event.preventDefault();event.stopImmediatePropagation();const input=$("incomeCalendarMonth");if(input){const m=Number((input.value||"2026-11").slice(5,7))+(prev?-1:1);if(m>=1&&m<=12){input.value="2026-"+String(m).padStart(2,"0");renderCalendar();}}return;}
+    const day=target.closest("#incomeCalendarGrid [data-income-calendar-day]");
+    if(day){const key=day.getAttribute("data-income-calendar-day"),rows=calendarRows.filter(x=>x.date===key),title=$("incomeCalendarDayTitle"),details=$("incomeCalendarDayDetails"),main=$("incomeCalendarMainContent"),page=$("incomeCalendarDayPage");if(title)title.textContent="تفاصيل يوم "+key+" — "+money(rows.reduce((s,x)=>s+x.amount,0))+" دج";if(details)details.innerHTML=rows.length?'<p>عدد السجلات: '+rows.length+'</p>':'<p class="muted">لا توجد تفاصيل لهذا اليوم.</p>';if(main)main.hidden=true;if(page)page.hidden=false;return;}
+    if(target.closest("#incomeCalendarDayBack")){const page=$("incomeCalendarDayPage"),main=$("incomeCalendarMainContent");if(page)page.hidden=true;if(main)main.hidden=false;}
+  },true);
+  window.addEventListener("pageshow",function(){const page=$("incomeCalendarPage");if(page&&!page.hidden&&page.style.display!=="none")loadCalendar();});
 })();
 </script>
