@@ -5269,5 +5269,26 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 
 #studentsList:has(.student-card)>.data-item{display:none!important}
 </style>
+<script id="calendar-lesson-actions-click-fix">
+/* معالج مستقل لزر إدارة الحصة */
+(function(){
+  if(window.__calendarLessonActionsClickFix)return;
+  window.__calendarLessonActionsClickFix=true;
+  document.addEventListener("click",function(event){
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const button=target.closest("#lessonCalendarDayDetails [data-lesson-actions-toggle]");
+    if(!button)return;
+    const actions=button.closest(".calendar-lesson-actions");
+    const menu=actions&&actions.querySelector(".calendar-lesson-action-menu");
+    if(!menu)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    menu.hidden=!menu.hidden;
+    button.setAttribute("aria-expanded",String(!menu.hidden));
+  },true);
+})();
+</script>
+
 
 
