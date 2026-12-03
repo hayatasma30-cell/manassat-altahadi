@@ -2798,7 +2798,7 @@ window.addEventListener("unhandledrejection",function(e){
     let incomeCalendarRows=[],incomeCalendarSelected="";
     const calendarMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR");
     const calendarCellMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR").replace(/\u202f/g," ");
-    async async async function loadIncomeCalendar(){
+    async function loadIncomeCalendar(){
       const grid=$("incomeCalendarGrid"),summary=$("incomeCalendarSummary");
       if(grid)grid.innerHTML='<p class="muted">جارٍ تحميل التقويم…</p>';
       if(summary)summary.textContent="جارٍ تحميل التقويم…";
