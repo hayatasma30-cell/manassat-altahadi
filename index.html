@@ -5455,7 +5455,10 @@ var $=function(id){return document.getElementById(id)},money=function(v){return 
 function render(){
 var g=$("incomeCalendarGrid"),s=$("incomeCalendarSummary"),l=$("incomeCalendarMonthLabel");if(!g||!s)return;
 var p=month.split("-").map(Number),first=new Date(p[0],p[1]-1,1),n=new Date(p[0],p[1],0).getDate(),tot={},details={};
-rows.forEach(function(x){if(!String(x.date).startsWith(month))return;tot[x.date]=(tot[x.date]||0)+(Number(x.amount)||0);(details[x.date]||(details[x.date]=[])).push(x)});
+/* Use the main calendar's already-rendered source rows for both the month totals and day details. The recovery loader is only a fallback and can be stale or incomplete. */
+var primaryRows=(typeof incomeCalendarRows!=="undefined"&&Array.isArray(incomeCalendarRows)&&incomeCalendarRows.length)?incomeCalendarRows:rows;
+var detailRows=primaryRows.map(function(x){var linked=x.lessonId?rows.find(function(y){return String(y.lessonId)===String(x.lessonId)}):null;return Object.assign({},x,{kind:x.lessonId?"lesson":"manual",studentIds:x.studentIds||(linked?linked.studentIds:(x.lessonId?null:[]))})});
+detailRows.forEach(function(x){if(!String(x.date).startsWith(month))return;tot[x.date]=(tot[x.date]||0)+(Number(x.amount)||0);(details[x.date]||(details[x.date]=[])).push(x)});
 s.textContent="إجمالي مستحقات الحصص والمداخيل اليدوية المسجلة: "+money(Object.values(tot).reduce(function(a,b){return a+b},0))+" دج";
 if(l)l.textContent=new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(first);
 var names=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],h=names.map(function(x){return '<div class="lesson-calendar-dayname">'+x+'</div>'}).join("");
