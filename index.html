@@ -2064,7 +2064,7 @@ window.addEventListener("unhandledrejection",function(e){
   }
   function showStatus(message, kind) { status.textContent = message; status.className = "status show " + kind; }
   const teacherPagePositionKey="tahadi_teacher_page_position_v2";
-  function saveTeacherPagePosition(){try{if(window.__tahadiRestoringTeacherPage||window.__tahadiLoggingOut)return;const statsPanel=document.getElementById("studentLessonStatsPanel"),statsDetail=document.getElementById("studentStatsDetailPage"),challengePanel=document.getElementById("dailyChallengeEmbedded"),challengeFrame=document.getElementById("dailyChallengeFrame"),testPanel=document.querySelector("#electronicTestsView .electronic-test-panel:not([hidden])");let frameHash="",challengeY=0;if(challengeFrame&&challengeFrame.src&&challengeFrame.src!=="about:blank"){try{frameHash=challengeFrame.contentWindow.location.hash.replace("#","")||new URL(challengeFrame.src,location.href).hash.replace("#","");challengeY=challengeFrame.contentWindow.scrollY||challengeFrame.contentWindow.document.documentElement.scrollTop||0;}catch(_){frameHash=new URL(challengeFrame.src,location.href).hash.replace("#","");}}const previous=JSON.parse(sessionStorage.getItem(teacherPagePositionKey)||localStorage.getItem(teacherPagePositionKey)||"{}");const visibleView=document.querySelector(".view.active");const currentView=visibleView&&visibleView.id?visibleView.id:(activeView||localStorage.getItem("tahadi_last_view_persistent")||"homeView");const y=challengePanel&&!challengePanel.hidden&&window.scrollY===0&&Number(previous.y)>0?Number(previous.y):(window.scrollY||0);const state=JSON.stringify({view:currentView,y,challengeY,lessonPage:typeof selectedLessonPage!=="undefined"?selectedLessonPage:null,lessonSubpage:typeof selectedLessonSubpage!=="undefined"?selectedLessonSubpage:null,lessonMode:typeof selectedLessonMode!=="undefined"?selectedLessonMode:null,lessonWorkspace:typeof window.tahadiGetLessonWorkspaceState==="function"?window.tahadiGetLessonWorkspaceState():null,challengePage:challengePanel&&!challengePanel.hidden?(frameHash||"editor"):"",testPage:testPanel?.dataset.testPanel||"",testLevel:typeof selectedElectronicTestLevel!=="undefined"?selectedElectronicTestLevel:"",quizManageId:testPanel?.dataset.testPanel==="manage"?(activeManagedQuizId||""):"",incomePage:document.querySelector("#incomeView .income-current")?.id||"",studentStats:{open:!!(statsPanel&&!statsPanel.hidden),detail:statsPanel&&!statsPanel.hidden&&statsDetail&&!statsDetail.hidden?(window.__tahadiSelectedStudentStatsId||""):"",query:document.getElementById("studentLessonStatsSearch")?.value||"",level:document.getElementById("studentLessonStatsLevel")?.value||"",mode:document.getElementById("studentLessonStatsMode")?.value||"",filtersOpen:!!(document.getElementById("studentStatsFilters")&&!document.getElementById("studentStatsFilters").hidden)}});sessionStorage.setItem(teacherPagePositionKey,state);localStorage.setItem(teacherPagePositionKey,state);}catch(_){}}
+  function saveTeacherPagePosition(){try{if(window.__tahadiRestoringTeacherPage||window.__tahadiKeepScrollRestoring||window.__tahadiLoggingOut)return;const statsPanel=document.getElementById("studentLessonStatsPanel"),statsDetail=document.getElementById("studentStatsDetailPage"),challengePanel=document.getElementById("dailyChallengeEmbedded"),challengeFrame=document.getElementById("dailyChallengeFrame"),testPanel=document.querySelector("#electronicTestsView .electronic-test-panel:not([hidden])");let frameHash="",challengeY=0;if(challengeFrame&&challengeFrame.src&&challengeFrame.src!=="about:blank"){try{frameHash=challengeFrame.contentWindow.location.hash.replace("#","")||new URL(challengeFrame.src,location.href).hash.replace("#","");challengeY=challengeFrame.contentWindow.scrollY||challengeFrame.contentWindow.document.documentElement.scrollTop||0;}catch(_){frameHash=new URL(challengeFrame.src,location.href).hash.replace("#","");}}const previous=JSON.parse(sessionStorage.getItem(teacherPagePositionKey)||localStorage.getItem(teacherPagePositionKey)||"{}");const visibleView=document.querySelector(".view.active");const currentView=visibleView&&visibleView.id?visibleView.id:(activeView||localStorage.getItem("tahadi_last_view_persistent")||"homeView");const y=challengePanel&&!challengePanel.hidden&&window.scrollY===0&&Number(previous.y)>0?Number(previous.y):(window.scrollY||0);const state=JSON.stringify({view:currentView,y,challengeY,lessonPage:typeof selectedLessonPage!=="undefined"?selectedLessonPage:null,lessonSubpage:typeof selectedLessonSubpage!=="undefined"?selectedLessonSubpage:null,lessonMode:typeof selectedLessonMode!=="undefined"?selectedLessonMode:null,lessonWorkspace:typeof window.tahadiGetLessonWorkspaceState==="function"?window.tahadiGetLessonWorkspaceState():null,challengePage:challengePanel&&!challengePanel.hidden?(frameHash||"editor"):"",testPage:testPanel?.dataset.testPanel||"",testLevel:typeof selectedElectronicTestLevel!=="undefined"?selectedElectronicTestLevel:"",quizManageId:testPanel?.dataset.testPanel==="manage"?(activeManagedQuizId||""):"",incomePage:document.querySelector("#incomeView .income-current")?.id||"",studentStats:{open:!!(statsPanel&&!statsPanel.hidden),detail:statsPanel&&!statsPanel.hidden&&statsDetail&&!statsDetail.hidden?(window.__tahadiSelectedStudentStatsId||""):"",query:document.getElementById("studentLessonStatsSearch")?.value||"",level:document.getElementById("studentLessonStatsLevel")?.value||"",mode:document.getElementById("studentLessonStatsMode")?.value||"",filtersOpen:!!(document.getElementById("studentStatsFilters")&&!document.getElementById("studentStatsFilters").hidden)}});sessionStorage.setItem(teacherPagePositionKey,state);localStorage.setItem(teacherPagePositionKey,state);}catch(_){}}
   async function restoreStudentStatsPosition(saved){
     let checkpoint=null;
     try{checkpoint=JSON.parse(sessionStorage.getItem("tahadi_student_stats_detail_checkpoint")||localStorage.getItem("tahadi_student_stats_detail_checkpoint")||"null");}catch(_){}
@@ -2091,7 +2091,7 @@ window.addEventListener("unhandledrejection",function(e){
   // حفظ القسم المفتوح لحظيًا قبل أي تحديث أو مغادرة للصفحة.
   function persistExactTeacherView(){
     try{
-      if(window.__tahadiLoggingOut||window.__tahadiRestoringTeacherPage)return;
+      if(window.__tahadiLoggingOut||window.__tahadiRestoringTeacherPage||window.__tahadiKeepScrollRestoring)return;
       const visible=document.querySelector(".view.active")||Array.from(document.querySelectorAll(".view")).find(v=>v.style.display==="block"&&v.getAttribute("aria-hidden")!=="true");
       const current=visible?.id||activeView||localStorage.getItem("tahadi_last_view_persistent")||"homeView";
       if(current==="loginView")return;
@@ -5587,53 +5587,73 @@ document.addEventListener("click",function(e){var t=e.target instanceof Element?
 #lessonAddPanel #lessonCourseFields[hidden]{display:none!important}
 #lessonAddPanel #lessonCourseFields:not([hidden]){display:block!important}
 </style>
-<script id="tahadi-refresh-scroll-anchor-v1">
+<script id="tahadi-refresh-scroll-anchor-v2">
 (function(){
-  if(window.__tahadiRefreshScrollAnchorV1)return;
-  window.__tahadiRefreshScrollAnchorV1=true;
-  var key="tahadi_teacher_page_position_v2",saveQueued=false,restoring=false,observer=null,userMoved=false,targetY=0;
-  function currentView(){
-    var v=document.querySelector(".view.active")||Array.from(document.querySelectorAll(".view")).find(function(x){return x.style.display==="block"&&x.getAttribute("aria-hidden")!=="true";});
-    return v&&v.id||localStorage.getItem("tahadi_last_view_persistent")||"homeView";
+ if(window.__tahadiRefreshScrollAnchorV2)return;
+ window.__tahadiRefreshScrollAnchorV2=true;
+ var KEY="tahadi_teacher_page_position_v2", SNAP="tahadi_refresh_scroll_snapshot_v2";
+ var restoring=false, stopped=false, timer=null, resizeObserver=null;
+ function read(key){try{return JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"null")}catch(_){return null}}
+ function write(key,value){try{var v=JSON.stringify(value);sessionStorage.setItem(key,v);localStorage.setItem(key,v)}catch(_){}}
+ function viewId(){var v=document.querySelector(".view.active")||Array.from(document.querySelectorAll(".view")).find(function(e){return e.style.display==="block"&&e.getAttribute("aria-hidden")!=="true"});return v&&v.id||localStorage.getItem("tahadi_last_view_persistent")||"homeView"}
+ function scrollY(){var e=document.scrollingElement;return Math.max(0,window.scrollY||e&&e.scrollTop||document.documentElement.scrollTop||document.body.scrollTop||0)}
+ function scrollables(){
+  var out=[];
+  document.querySelectorAll("body *").forEach(function(e){
+   if(e.clientHeight<80||e.scrollHeight<=e.clientHeight+12)return;
+   var cs=getComputedStyle(e);
+   if(/auto|scroll|overlay/.test(cs.overflowY))out.push({id:e.id||"",cls:typeof e.className==="string"?e.className.split(/\s+/).slice(0,3).join(" "):"",top:e.scrollTop});
+  });
+  return out.slice(0,30);
+ }
+ function save(){
+  if(restoring||window.__tahadiLoggingOut||viewId()==="loginView")return;
+  var old=read(KEY)||{},y=scrollY();
+  var state=Object.assign({},old,{view:viewId(),y:y,savedAt:Date.now()});
+  write(KEY,state);write(SNAP,{view:state.view,y:y,scrollables:scrollables(),savedAt:Date.now()});
+ }
+ var pending=false;
+ function queueSave(){if(restoring||pending)return;pending=true;requestAnimationFrame(function(){pending=false;save()})}
+ window.addEventListener("scroll",queueSave,{passive:true});
+ window.addEventListener("pagehide",save,{capture:true});
+ window.addEventListener("beforeunload",save,{capture:true});
+ document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")save()});
+ function apply(snap){
+  if(stopped||!snap)return;
+  window.__tahadiKeepScrollRestoring=true;
+  var root=document.scrollingElement;
+  if(root)root.scrollTop=Math.max(0,Number(snap.y)||0);
+  window.scrollTo(0,Math.max(0,Number(snap.y)||0));
+  (snap.scrollables||[]).forEach(function(item){
+   var el=item.id?document.getElementById(item.id):null;
+   if(!el&&item.cls)el=document.querySelector("."+item.cls.trim().split(/\s+/).join("."));
+   if(el)el.scrollTop=Math.max(0,Number(item.top)||0);
+  });
+  if(Math.abs(scrollY()-(Number(snap.y)||0))<5){
+   if(resizeObserver){resizeObserver.disconnect();resizeObserver=null}
+   restoring=false;window.__tahadiKeepScrollRestoring=false;
   }
-  function read(){try{return JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"{}")}catch(_){return {}}}
-  function write(){
-    if(restoring||window.__tahadiLoggingOut)return;
-    try{
-      var old=read(),view=currentView();
-      if(view==="loginView")return;
-      var state=Object.assign({},old,{view:view,y:Math.max(0,window.scrollY||0),savedAt:Date.now()});
-      var value=JSON.stringify(state);sessionStorage.setItem(key,value);localStorage.setItem(key,value);
-    }catch(_){}
-  }
-  function queueSave(){if(saveQueued||restoring)return;saveQueued=true;requestAnimationFrame(function(){saveQueued=false;write();});}
-  window.addEventListener("scroll",queueSave,{passive:true});
-  window.addEventListener("pagehide",write,{capture:true});
-  window.addEventListener("beforeunload",write,{capture:true});
-  function stop(){if(observer){observer.disconnect();observer=null;}restoring=false;}
-  function restore(){
-    var state=read();
-    if(!state||!state.view||state.view==="loginView")return;
-    targetY=Math.max(0,Number(state.y)||0);
-    if(!targetY)return;
-    restoring=true;userMoved=false;
-    var view=document.getElementById(state.view)||document.querySelector(".view.active")||document.body;
-    function apply(){
-      if(userMoved){stop();return;}
-      window.scrollTo({top:targetY,behavior:"auto"});
-      if(Math.abs((window.scrollY||0)-targetY)<=3){
-        if(observer){observer.disconnect();observer=null;}
-        restoring=false;
-      }
-    }
-    if("ResizeObserver" in window){observer=new ResizeObserver(function(){if(restoring)apply();});observer.observe(view);}
-    [0,80,180,350,650,1000,1600,2400].forEach(function(ms){setTimeout(function(){if(restoring)apply();},ms);});
-    window.addEventListener("wheel",function(){userMoved=true;stop();},{once:true,passive:true});
-    window.addEventListener("touchstart",function(){userMoved=true;stop();},{once:true,passive:true});
-    window.addEventListener("pointerdown",function(){if(restoring){userMoved=true;stop();}},{once:true,passive:true});
-  }
-  if(window.__tahadiDashboardReady){setTimeout(restore,0);}
-  window.addEventListener("tahadi:dashboard-ready",function(){setTimeout(restore,60);},{once:true});
-  window.addEventListener("pageshow",function(event){if(event.persisted)setTimeout(restore,60);});
+ }
+ function restore(){
+  var snap=read(SNAP),main=read(KEY);
+  if(!snap&&main)snap={view:main.view,y:main.y,scrollables:[]};
+  if(!snap||!snap.view||snap.view==="loginView")return;
+  if(Date.now()-Number(snap.savedAt||0)>7*24*60*60*1000)return;
+  restoring=true;stopped=false;
+  var target=document.getElementById(snap.view);
+  function attempt(){if(!restoring||stopped)return;apply(snap)}
+  if(target&&"ResizeObserver"in window){resizeObserver=new ResizeObserver(attempt);resizeObserver.observe(target)}
+  [0,100,250,500,900,1400,2200,3200,4500,6000].forEach(function(ms){setTimeout(attempt,ms)});
+  if(timer)clearTimeout(timer);
+  timer=setTimeout(function(){restoring=false;window.__tahadiKeepScrollRestoring=false;if(resizeObserver)resizeObserver.disconnect()},7000);
+  function userStop(){if(!restoring)return;stopped=true;restoring=false;window.__tahadiKeepScrollRestoring=false;if(resizeObserver)resizeObserver.disconnect();if(timer)clearTimeout(timer)}
+  window.addEventListener("wheel",userStop,{once:true,passive:true});
+  window.addEventListener("touchstart",userStop,{once:true,passive:true});
+  window.addEventListener("pointerdown",userStop,{once:true,passive:true});
+ }
+ function begin(){setTimeout(restore,120)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",begin,{once:true});else begin();
+ window.addEventListener("tahadi:dashboard-ready",function(){setTimeout(restore,180)});
+ window.addEventListener("pageshow",function(e){if(e.persisted)begin()});
 })();
 </script>
