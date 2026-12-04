@@ -5587,3 +5587,53 @@ document.addEventListener("click",function(e){var t=e.target instanceof Element?
 #lessonAddPanel #lessonCourseFields[hidden]{display:none!important}
 #lessonAddPanel #lessonCourseFields:not([hidden]){display:block!important}
 </style>
+<script id="tahadi-refresh-scroll-anchor-v1">
+(function(){
+  if(window.__tahadiRefreshScrollAnchorV1)return;
+  window.__tahadiRefreshScrollAnchorV1=true;
+  var key="tahadi_teacher_page_position_v2",saveQueued=false,restoring=false,observer=null,userMoved=false,targetY=0;
+  function currentView(){
+    var v=document.querySelector(".view.active")||Array.from(document.querySelectorAll(".view")).find(function(x){return x.style.display==="block"&&x.getAttribute("aria-hidden")!=="true";});
+    return v&&v.id||localStorage.getItem("tahadi_last_view_persistent")||"homeView";
+  }
+  function read(){try{return JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"{}")}catch(_){return {}}}
+  function write(){
+    if(restoring||window.__tahadiLoggingOut)return;
+    try{
+      var old=read(),view=currentView();
+      if(view==="loginView")return;
+      var state=Object.assign({},old,{view:view,y:Math.max(0,window.scrollY||0),savedAt:Date.now()});
+      var value=JSON.stringify(state);sessionStorage.setItem(key,value);localStorage.setItem(key,value);
+    }catch(_){}
+  }
+  function queueSave(){if(saveQueued||restoring)return;saveQueued=true;requestAnimationFrame(function(){saveQueued=false;write();});}
+  window.addEventListener("scroll",queueSave,{passive:true});
+  window.addEventListener("pagehide",write,{capture:true});
+  window.addEventListener("beforeunload",write,{capture:true});
+  function stop(){if(observer){observer.disconnect();observer=null;}restoring=false;}
+  function restore(){
+    var state=read();
+    if(!state||!state.view||state.view==="loginView")return;
+    targetY=Math.max(0,Number(state.y)||0);
+    if(!targetY)return;
+    restoring=true;userMoved=false;
+    var view=document.getElementById(state.view)||document.querySelector(".view.active")||document.body;
+    function apply(){
+      if(userMoved){stop();return;}
+      window.scrollTo({top:targetY,behavior:"auto"});
+      if(Math.abs((window.scrollY||0)-targetY)<=3){
+        if(observer){observer.disconnect();observer=null;}
+        restoring=false;
+      }
+    }
+    if("ResizeObserver" in window){observer=new ResizeObserver(function(){if(restoring)apply();});observer.observe(view);}
+    [0,80,180,350,650,1000,1600,2400].forEach(function(ms){setTimeout(function(){if(restoring)apply();},ms);});
+    window.addEventListener("wheel",function(){userMoved=true;stop();},{once:true,passive:true});
+    window.addEventListener("touchstart",function(){userMoved=true;stop();},{once:true,passive:true});
+    window.addEventListener("pointerdown",function(){if(restoring){userMoved=true;stop();}},{once:true,passive:true});
+  }
+  if(window.__tahadiDashboardReady){setTimeout(restore,0);}
+  window.addEventListener("tahadi:dashboard-ready",function(){setTimeout(restore,60);},{once:true});
+  window.addEventListener("pageshow",function(event){if(event.persisted)setTimeout(restore,60);});
+})();
+</script>
