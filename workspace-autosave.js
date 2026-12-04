@@ -87,6 +87,14 @@
         else if(el.tagName==="SELECT"&&Number.isInteger(item.selectedIndex)&&item.selectedIndex>=0&&item.selectedIndex<el.options.length)el.selectedIndex=item.selectedIndex;
         else if("value" in el)el.value=item.value??"";
       });
+      /* Restoring select.value does not fire change handlers. Re-run the lesson form's dependent-field logic after every saved value is restored. */
+      const isTeacherMainApp=!!document.getElementById("homeView")&&!!document.getElementById("electronicTestsView")&&!!document.getElementById("loginView");
+      if(isTeacherMainApp){
+        ["lessonCategory","lessonType","lessonLevel"].forEach(id=>{
+          const control=document.getElementById(id);
+          if(control)control.dispatchEvent(new Event("change",{bubbles:true}));
+        });
+      }
       (state.activeControls||[]).forEach(item=>{const el=item.id?document.getElementById(item.id):item.name?document.querySelector('[name="'+CSS.escape(item.name)+'"]'):null;if(el)el.setAttribute(item.value==="selected"?"aria-selected":"aria-pressed","true")});
       (state.details||[]).forEach(id=>{
         const el=id.startsWith("@")?document.querySelectorAll("details")[Number(id.slice(1))]:document.getElementById(id);
