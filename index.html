@@ -3668,7 +3668,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
   const manualStatus=$("manualPaymentStatus"),manualSave=$("saveManualInPersonPayment");
   let existingSubscriptionPaymentId=null;
   const manualMoney=(v)=>Number(v||0).toLocaleString("fr-FR",{maximumFractionDigits:2})+" دج";
-  const manualStudents=()=>Array.isArray(window.tahadiDailyStudents)?window.tahadiDailyStudents:[];
+  const manualStudents=()=>Array.isArray(window.tahadiStudentsData)?window.tahadiStudentsData:(Array.isArray(window.tahadiDailyStudents)?window.tahadiDailyStudents:[]);
   const setManualOptions=(el,placeholder,items)=>{el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+String(x.value).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(x.label).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>').join("");};
   const resetManualAfterMode=()=>{setManualOptions(manualLevel,"اختاري طريقة الدراسة أولًا",[]);manualLevel.disabled=!manualMode.value;setManualOptions(manualService,"اختاري نوع الخدمة",[]);manualService.disabled=true;setManualOptions(manualStudent,"اختاري المستوى أولًا",[]);manualStudent.disabled=true;manualIndividualWrap.hidden=true;manualMonthsWrap.hidden=false;};
   manualMode.addEventListener("change",()=>{
