@@ -2272,7 +2272,7 @@ window.addEventListener("unhandledrejection",function(e){
     for(const s of students)window.tahadiRecordCache["students:"+s.id]=s;
 
     const subscriptions = Array.isArray(d.subscriptions) ? d.subscriptions : [];
-    window.tahadiStudentsData=students;
+    window.tahadiStudentsData=students;if(typeof window.tahadiRefreshManualPaymentLevels==="function")window.tahadiRefreshManualPaymentLevels();
     window.tahadiSubscriptionsData=subscriptions;
     for(const x of subscriptions)window.tahadiRecordCache["student_subscriptions:"+x.id]=x;
 
@@ -3671,10 +3671,18 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
   const manualStudents=()=>Array.isArray(window.tahadiStudentsData)?window.tahadiStudentsData:(Array.isArray(window.tahadiDailyStudents)?window.tahadiDailyStudents:[]);
   const setManualOptions=(el,placeholder,items)=>{el.innerHTML='<option value="">'+placeholder+'</option>'+items.map(x=>'<option value="'+String(x.value).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(x.label).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>').join("");};
   const resetManualAfterMode=()=>{setManualOptions(manualLevel,"اختاري طريقة الدراسة أولًا",[]);manualLevel.disabled=!manualMode.value;setManualOptions(manualService,"اختاري نوع الخدمة",[]);manualService.disabled=true;setManualOptions(manualStudent,"اختاري المستوى أولًا",[]);manualStudent.disabled=true;manualIndividualWrap.hidden=true;manualMonthsWrap.hidden=false;};
-  manualMode.addEventListener("change",()=>{
-    const levels=[...new Set(manualStudents().filter(x=>(x.study_mode||"zoom")===manualMode.value).map(x=>String(x.level||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const manualKnownLevels=["السنة الأولى متوسط","السنة الثانية متوسط","السنة الثالثة متوسط","السنة الرابعة متوسط","السنة الأولى ثانوي — جذع مشترك علوم وتكنولوجيا","السنة الثانية ثانوي — علوم تجريبية","السنة الثالثة ثانوي — علوم تجريبية"];
+  const refreshManualPaymentLevels=()=>{
+    const current=String(manualLevel.value||"");
+    const levels=[...new Set([...manualKnownLevels,...manualStudents().map(x=>String(x.level||"").trim()).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"ar"));
     setManualOptions(manualLevel,"اختاري المستوى الدراسي",levels.map(x=>({value:x,label:x})));
-    manualLevel.disabled=!manualMode.value;setManualOptions(manualService,"اختاري نوع الخدمة",[]);manualService.disabled=true;
+    manualLevel.disabled=!manualMode.value;
+    if(current&&levels.includes(current))manualLevel.value=current;
+  };
+  window.tahadiRefreshManualPaymentLevels=refreshManualPaymentLevels;
+  manualMode.addEventListener("change",()=>{
+    refreshManualPaymentLevels();
+    setManualOptions(manualService,"اختاري نوع الخدمة",[]);manualService.disabled=true;
     setManualOptions(manualStudent,"اختاري المستوى أولًا",[]);manualStudent.disabled=true;manualIndividualWrap.hidden=true;manualMonthsWrap.hidden=false;
     manualStatus.textContent="";
   });
