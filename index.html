@@ -5594,6 +5594,7 @@ document.addEventListener("click",function(e){var t=e.target instanceof Element?
  var KEY="tahadi_teacher_page_position_v2", SNAP="tahadi_refresh_scroll_snapshot_v2";
  var restoring=false, stopped=false, timer=null, resizeObserver=null;
  function read(key){try{return JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"null")}catch(_){return null}}
+ var bootSnapshot=read(SNAP);if(bootSnapshot&&bootSnapshot.view&&Date.now()-Number(bootSnapshot.savedAt||0)<7*24*60*60*1000)restoring=true;
  function write(key,value){try{var v=JSON.stringify(value);sessionStorage.setItem(key,v);localStorage.setItem(key,v)}catch(_){}}
  function viewId(){var v=document.querySelector(".view.active")||Array.from(document.querySelectorAll(".view")).find(function(e){return e.style.display==="block"&&e.getAttribute("aria-hidden")!=="true"});return v&&v.id||localStorage.getItem("tahadi_last_view_persistent")||"homeView"}
  function scrollY(){var e=document.scrollingElement;return Math.max(0,window.scrollY||e&&e.scrollTop||document.documentElement.scrollTop||document.body.scrollTop||0)}
