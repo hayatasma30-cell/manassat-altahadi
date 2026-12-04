@@ -1700,15 +1700,21 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 </section>
 <section id="addStudentView" class="view">
 <div class="view-head"><button class="back" id="backFromAddStudent" type="button">→ قائمة التلاميذ</button><h2>➕ إضافة تلميذ جديد</h2></div>
-<div class="panel">
-<form id="addStudentForm">
-<label for="newStudentName">الاسم واللقب</label><input id="newStudentName" required maxlength="180" autocomplete="off" placeholder="اسم التلميذ الكامل">
-<label for="newStudentLevel">المستوى الدراسي</label><select id="newStudentLevel" required><option value="">اختاري المستوى</option><option>السنة الأولى متوسط</option><option>السنة الثانية متوسط</option><option>السنة الثالثة متوسط</option><option>السنة الرابعة متوسط</option><option>السنة الأولى ثانوي — جذع مشترك علوم وتكنولوجيا</option><option>السنة الثانية ثانوي — علوم تجريبية</option><option>السنة الثالثة ثانوي — علوم تجريبية</option></select>
-<label for="newStudentMode">طريقة الدراسة</label><select id="newStudentMode" required><option value="zoom">زووم</option><option value="in_person">حضوري</option></select><div id="newStudentRegistrationTypeWrap" hidden><label for="newStudentRegistrationType">نوع التسجيل</label><select id="newStudentRegistrationType"><option value="monthly_subscription">اشتراك شهري جماعي</option><option value="course_only">دورة فقط</option><option value="individual_only">حصص فردية فقط</option></select></div>
-<label for="newStudentPhone">رقم الهاتف (اختياري)</label><input id="newStudentPhone" maxlength="40" inputmode="tel" placeholder="رقم الهاتف">
-<label for="newStudentDate">تاريخ التسجيل</label><input id="newStudentDate" type="date" required>
-<button class="primary" type="submit" id="addStudentSubmit">حفظ التلميذ</button>
-<p id="addStudentStatus" class="muted" role="status"></p><div id="newStudentCodeResult" hidden></div>
+<div class="panel add-student-panel">
+<form id="addStudentForm" class="add-student-form">
+<div class="add-student-section-title"><span>👤</span><div><strong>بيانات التلميذ</strong><small>أدخلي المعلومات الأساسية بدقة</small></div></div>
+<div class="add-student-field add-student-full"><label for="newStudentName">الاسم واللقب <span class="required-mark">*</span></label><input id="newStudentName" required maxlength="180" autocomplete="off" placeholder="اكتبي الاسم الكامل للتلميذ"></div>
+<div class="add-student-grid">
+<div class="add-student-field"><label for="newStudentLevel">المستوى الدراسي <span class="required-mark">*</span></label><select id="newStudentLevel" required><option value="">اختاري المستوى</option><option>السنة الأولى متوسط</option><option>السنة الثانية متوسط</option><option>السنة الثالثة متوسط</option><option>السنة الرابعة متوسط</option><option>السنة الأولى ثانوي — جذع مشترك علوم وتكنولوجيا</option><option>السنة الثانية ثانوي — علوم تجريبية</option><option>السنة الثالثة ثانوي — علوم تجريبية</option></select></div>
+<div class="add-student-field"><label for="newStudentMode">طريقة الدراسة <span class="required-mark">*</span></label><select id="newStudentMode" required><option value="zoom">💻 زووم</option><option value="in_person">🏫 حضوري</option></select></div>
+</div>
+<div id="newStudentRegistrationTypeWrap" class="add-student-field add-student-full"><label for="newStudentRegistrationType">نوع التسجيل <span class="required-mark">*</span></label><select id="newStudentRegistrationType" required><option value="monthly_subscription">اشتراك شهري جماعي</option><option value="course_only">دورة فقط</option><option value="individual_only">حصص فردية فقط</option></select><small class="add-student-hint">اختاري «حصص فردية فقط» إذا كان التلميذ لا يتابع الاشتراك الجماعي.</small></div>
+<div class="add-student-grid">
+<div class="add-student-field"><label for="newStudentPhone">رقم الهاتف <span class="optional-mark">(اختياري)</span></label><input id="newStudentPhone" maxlength="40" inputmode="tel" placeholder="رقم الهاتف"></div>
+<div class="add-student-field"><label for="newStudentDate">تاريخ التسجيل <span class="required-mark">*</span></label><input id="newStudentDate" type="date" required></div>
+</div>
+<button class="primary add-student-submit" type="submit" id="addStudentSubmit">💾 حفظ التلميذ</button>
+<p id="addStudentStatus" class="muted" role="status" aria-live="polite"></p><div id="newStudentCodeResult" hidden></div>
 </form></div>
 </section>
 <section id="studentLevelView" class="view">
@@ -5452,3 +5458,22 @@ window.tahadiIncomeCalendarFallbackOpen=function(){var p=$("incomeCalendarPage")
 document.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;var d=t.closest("#incomeCalendarGrid [data-income-calendar-day]");if(d){day=d.getAttribute("data-income-calendar-day");render();var a=$("incomeCalendarMainContent"),b=$("incomeCalendarDayPage");if(a)a.hidden=true;if(b)b.hidden=false}if(t.closest("#incomeCalendarDayBack")){day="";var a=$("incomeCalendarMainContent"),b=$("incomeCalendarDayPage");if(a)a.hidden=false;if(b)b.hidden=true;render()}if(t.closest("#incomeMonthPrev")||t.closest("#incomeMonthNext")){var n=Number(month.slice(5))+(t.closest("#incomeMonthPrev")?-1:1);if(n>0&&n<13){month="2026-"+String(n).padStart(2,"0");day="";render()}}},true);
 })();
 </script>
+<style id="add-student-refined-layout">
+#addStudentView .add-student-panel{max-width:820px;margin:0 auto;padding:clamp(16px,3.5vw,28px)!important;border:1px solid #dce8dc;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fbfdf9 100%);box-shadow:0 8px 24px rgba(25,75,43,.07)}
+#addStudentView .add-student-form{display:grid;gap:18px;direction:rtl}
+#addStudentView .add-student-section-title{display:flex;align-items:center;gap:12px;padding:0 0 14px;border-bottom:1px solid #e7eee5;color:#175b36}
+#addStudentView .add-student-section-title>span{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#edf6eb;font-size:21px}
+#addStudentView .add-student-section-title strong{display:block;font-size:1.08rem;font-weight:850}
+#addStudentView .add-student-section-title small{display:block;margin-top:3px;color:#778579;font-size:.82rem}
+#addStudentView .add-student-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#addStudentView .add-student-field{display:grid;gap:8px;min-width:0}
+#addStudentView .add-student-field label{margin:0;color:#254b34;font-weight:750;font-size:.94rem}
+#addStudentView .add-student-field input,#addStudentView .add-student-field select{width:100%;min-width:0;min-height:52px;box-sizing:border-box;border:1px solid #d4dfd4;border-radius:13px;background:#fff;color:#203b2a;padding:12px 14px;font:inherit;outline:none;transition:border-color .18s,box-shadow .18s}
+#addStudentView .add-student-field input:focus,#addStudentView .add-student-field select:focus{border-color:#21804b;box-shadow:0 0 0 3px rgba(33,128,75,.12)}
+#addStudentView .required-mark{color:#c66b25;font-weight:900}
+#addStudentView .optional-mark{color:#879187;font-size:.8rem;font-weight:500}
+#addStudentView .add-student-hint{color:#78877b;font-size:.78rem;line-height:1.6}
+#addStudentView .add-student-submit{width:100%;min-height:56px;margin-top:4px;border-radius:14px;font-size:1.05rem;font-weight:850;box-shadow:0 5px 0 rgba(16,83,46,.2)}
+#addStudentView #addStudentStatus{margin:0;text-align:center;line-height:1.7}
+@media(max-width:520px){#addStudentView .add-student-grid{grid-template-columns:1fr;gap:16px}#addStudentView .add-student-form{gap:16px}#addStudentView .add-student-panel{padding:15px!important}}
+</style>
