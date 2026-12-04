@@ -3476,6 +3476,8 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
       else if(el.tagName==="SELECT"&&Number.isInteger(item.selectedIndex)&&item.selectedIndex>=0&&item.selectedIndex<el.options.length)el.selectedIndex=item.selectedIndex;
       else if("value" in el)el.value=item.value??"";
     });
+    /* Refresh dependent fields after restoring saved form values; assigning .value does not fire change events. */
+    if(document.getElementById("lessonType")){updateDailyLessonFields();updateLessonCourseFields();}
     if(state.editingLessonId)window.tahadiEditingLessonId=state.editingLessonId;
     const title=$("lessonListTitle");if(title&&state.lessonTitle)title.textContent=state.lessonTitle;
     if(state.lessonPage==="add"){
@@ -5570,4 +5572,12 @@ document.addEventListener("click",function(e){var t=e.target instanceof Element?
 #incomeView .income-day-detail-item strong{font-size:.9rem;line-height:1.5}
 #incomeView .income-day-detail-item b{white-space:nowrap;color:#17683a;font-size:1rem}
 @media(max-width:360px){#incomeView .income-day-metrics{gap:7px}#incomeView .income-day-metrics span{font-size:.7rem}}
+</style><style id="lesson-conditional-fields-final-fix">
+#lessonAddPanel .lesson-form-grid #lessonCourseFields[hidden],
+#lessonAddPanel #lessonCourseFields[hidden],
+#lessonAddPanel #lessonStudentWrap #lessonIndividualStudentBox[hidden],
+#lessonAddPanel #lessonStudentWrap #lessonGroupStudentBox[hidden],
+#lessonAddPanel #lessonDurationWrap[hidden]{display:none!important}
+#lessonAddPanel #lessonStudentWrap #lessonIndividualStudentBox:not([hidden]),
+#lessonAddPanel #lessonStudentWrap #lessonGroupStudentBox:not([hidden]){display:block!important}
 </style>
