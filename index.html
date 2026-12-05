@@ -2877,7 +2877,7 @@ window.addEventListener("unhandledrejection",function(e){
         const manualRows=data.entries.map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
         incomeCalendarRows=[...lessonRows,...manualRows];
         renderIncomeCalendar();
-        if(summary)summary.textContent="تم تحميل التقويم بنجاح · "+lessons.length+" حصة · "+manualRows.length+" مدخول يدوي";
+        // renderIncomeCalendar writes the monthly financial total into the summary; keep that value visible.
       }catch(error){
         if(sequence!==incomeCalendarLoadSequence)return;
         const message=String(error?.message||"خطأ غير معروف");
