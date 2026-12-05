@@ -5674,7 +5674,6 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
     }
     var id=pageButton.getAttribute("data-income-page");
     if(typeof window.tahadiOpenIncomePage==="function")window.tahadiOpenIncomePage(id);
-    else if(id==="incomeCalendarPage"&&typeof window.tahadiIncomeCalendarFallbackOpen==="function")window.tahadiIncomeCalendarFallbackOpen();
     else{
       var menu=document.getElementById("incomeHomeMenu");
       if(menu){menu.hidden=true;menu.style.display="none";}
