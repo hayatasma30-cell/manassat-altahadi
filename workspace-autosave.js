@@ -100,8 +100,7 @@
         const el=id.startsWith("@")?document.querySelectorAll("details")[Number(id.slice(1))]:document.getElementById(id);
         if(el&&el.tagName==="DETAILS")el.open=true;
       });
-      // index.html and student-space.html have dedicated restorers; avoid competing with them.
-      const isTeacherMainApp=!!document.getElementById("homeView")&&!!document.getElementById("electronicTestsView")&&!!document.getElementById("loginView");
+      // index.html and student-space.html have dedicated restorers; reuse isTeacherMainApp declared above.
       const isStudentApp=path.endsWith("/student-space.html");
       // صفحة أسئلة الأستاذة لها مستعيد متخصص يحفظ تبويب القائمة والسؤال المفتوح؛
       // لا تسمح للمستعيد العام بتغيير الصفحة بعد استعادتها.
