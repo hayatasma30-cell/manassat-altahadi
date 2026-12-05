@@ -2850,18 +2850,22 @@ window.addEventListener("unhandledrejection",function(e){
     let incomeCalendarRows=[],incomeCalendarSelected="",incomeCalendarLoadWarning="";
     const calendarMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR");
     const calendarCellMoney=v=>Math.round(Number(v)||0).toLocaleString("fr-FR").replace(/\u202f/g," ");
-    let incomeCalendarLoading=false;
+    let incomeCalendarLoading=false, incomeCalendarLoadingSince=0, incomeCalendarLoadSequence=0;
     async function loadIncomeCalendar(){
-      if(incomeCalendarLoading)return;
-      incomeCalendarLoading=true;
+      const now=Date.now();
+      // Recover from a stale loading lock left by an interrupted mobile request.
+      if(incomeCalendarLoading && now-incomeCalendarLoadingSince<20000)return;
+      incomeCalendarLoading=true;incomeCalendarLoadingSince=now;
+      const sequence=++incomeCalendarLoadSequence;
       const grid=$("incomeCalendarGrid"),summary=$("incomeCalendarSummary");
       if(grid)grid.innerHTML='<p class="muted">جارٍ تحميل التقويم…</p>';
       if(summary)summary.textContent="جارٍ تحميل التقويم…";
       incomeCalendarLoadWarning="";
       try{
-        // Fetch all calendar inputs in one authenticated request instead of N+1 lesson requests.
         const data=await dailyIncomeRequest("daily_income_calendar_data",{year:2026});
-        const lessons=(data.lessons||[]).filter(x=>x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-"));
+        if(sequence!==incomeCalendarLoadSequence)return;
+        if(!data||data.ok!==true||!Array.isArray(data.lessons)||!data.counts||!Array.isArray(data.entries))throw Error("وصلت استجابة غير مكتملة من قاعدة البيانات.");
+        const lessons=data.lessons.filter(x=>x.status==="تمت"&&!x.replacement_lesson_id&&String(x.lesson_date||"").startsWith("2026-"));
         const counts=data.counts||{};
         const lessonRows=lessons.map(x=>{
           const individual=x.lesson_type==="فردية",count=counts[String(x.id)]||{};
@@ -2870,16 +2874,20 @@ window.addEventListener("unhandledrejection",function(e){
           const unitPrice=Number(x.unit_price)||0,coursePrice=Number(count.coursePrice??x.course_price)||0;
           return {id:x.id,date:String(x.lesson_date||"").slice(0,10),lessonId:x.id,title:(individual?"حصة فردية":"حصة جماعية")+" — "+(x.student_name||x.level||"حصة"),kind:"مستحق حصة",amount:(unitPrice>0?unitPrice*regularCount:0)+(coursePrice>0?coursePrice*courseCount:0)};
         }).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
-        const manualRows=(data.entries||[]).map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
+        const manualRows=data.entries.map(x=>({id:x.id,date:String(x.work_date||"").slice(0,10),title:x.description||"مبلغ مسجل",kind:"مداخيل يدوية",amount:Number(x.amount)||0})).filter(x=>/^2026-\d{2}-\d{2}$/.test(x.date));
         incomeCalendarRows=[...lessonRows,...manualRows];
         renderIncomeCalendar();
-        if(summary&&incomeCalendarLoadWarning)summary.textContent+=" · "+incomeCalendarLoadWarning;
+        if(summary)summary.textContent="تم تحميل التقويم بنجاح · "+lessons.length+" حصة · "+manualRows.length+" مدخول يدوي";
       }catch(error){
-        if(grid)grid.innerHTML='<p class="error">تعذر تحميل التقويم: '+escapeHtml(error.message||"خطأ غير معروف")+'</p>';
-        if(summary)summary.textContent="تعذر تحميل التقويم: "+(error.message||"خطأ غير معروف");
+        if(sequence!==incomeCalendarLoadSequence)return;
+        const message=String(error?.message||"خطأ غير معروف");
+        if(grid)grid.innerHTML='<div class="error" style="padding:14px;text-align:center">تعذر تحميل التقويم: '+escapeHtml(message)+'<button type="button" class="secondary" data-income-calendar-retry style="display:block;width:100%;margin-top:12px">↻ إعادة المحاولة</button></div>';
+        if(summary)summary.textContent="تعذر تحميل تقويم المداخيل: "+message;
+      }finally{
+        if(sequence===incomeCalendarLoadSequence){incomeCalendarLoading=false;incomeCalendarLoadingSince=0;}
       }
-      finally{incomeCalendarLoading=false;}
     }
+
   
   // Monthly student attendance report: four printable level sheets, with one count per attended lesson.
   (function installMonthlyStudentAttendanceReport(){
@@ -2989,6 +2997,7 @@ window.addEventListener("unhandledrejection",function(e){
       incomeCalendarVisibilityObserver.observe(incomeCalendarPageNode,{attributes:true,attributeFilter:["hidden","class","style"]});
       if(!incomeCalendarPageNode.hidden&&getComputedStyle(incomeCalendarPageNode).display!=="none")setTimeout(()=>{const summary=$("incomeCalendarSummary");if(summary&&summary.textContent.includes("جارٍ تحميل التقويم"))loadIncomeCalendar();},0);
     }
+    $("incomeCalendarGrid")?.addEventListener("click",e=>{if(e.target.closest("[data-income-calendar-retry]"))loadIncomeCalendar();});
     $("incomeCalendarMonth").addEventListener("change",()=>{incomeCalendarSelected="";renderIncomeCalendar();});
     function shiftIncomeMonth(delta){
       const input=$("incomeCalendarMonth");if(!input)return;
