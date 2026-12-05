@@ -3170,7 +3170,7 @@ window.addEventListener("unhandledrejection",function(e){
       document.body.appendChild(report);document.body.classList.add("tahadi-print-daily-report");
       const cleanup=()=>{document.body.classList.remove("tahadi-print-daily-report");report.remove();window.removeEventListener("afterprint",cleanup);};
       window.addEventListener("afterprint",cleanup,{once:true});
-      window.print();setTimeout(cleanup,1200);return;
+      window.print();setTimeout(cleanup,60000);return;
     }
     const actionToggle=e.target.closest("[data-lesson-actions-toggle]");if(actionToggle){const menu=actionToggle.parentElement.querySelector(".calendar-lesson-action-menu");if(menu){menu.hidden=!menu.hidden;actionToggle.setAttribute("aria-expanded",String(!menu.hidden));}return;}
     const backDayPage=e.target.closest("[data-calendar-day-back]");
