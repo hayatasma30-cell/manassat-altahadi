@@ -3233,11 +3233,30 @@ window.addEventListener("unhandledrejection",function(e){
       }).join("");
       const report=document.createElement("section");report.id="tahadiDailyPrintReport";report.dir="rtl";
       report.innerHTML='<header><h1>تحدي 20/20 في العلوم الطبيعية</h1><h2>'+escapeHtml(dateLabel)+'</h2><p>تقرير الحصص والمداخيل اليومية</p></header><div class="report-summary"><div><span>عدد الحصص</span><strong>'+currentRows.length+'</strong></div><div><span>إجمالي المبلغ المحتسب</span><strong>'+escapeHtml(totalLabel)+'</strong></div><div><span>الحصص المنجزة</span><strong>'+currentRows.filter(x=>x.status==="تمت").length+'</strong></div><div><span>الحصص غير المنجزة / المجدولة</span><strong>'+currentRows.filter(x=>x.status!=="تمت").length+'</strong></div></div><table><thead><tr><th>#</th><th>التوقيت</th><th>المستوى</th><th>طريقة التدريس</th><th>عدد التلاميذ</th><th>الحالة</th><th>المبلغ المحتسب</th></tr></thead><tbody>'+(lessonCards||'<tr><td colspan="7">لا توجد حصص في هذا اليوم</td></tr>')+'</tbody></table><footer>تم إعداد التقرير من تقويم المداخيل — منصة تحدي 20/20</footer>';
-      document.getElementById("tahadiDailyPrintReport")?.remove();
-      document.body.appendChild(report);document.body.classList.add("tahadi-print-daily-report");
-      const cleanup=()=>{document.body.classList.remove("tahadi-print-daily-report");report.remove();window.removeEventListener("afterprint",cleanup);};
-      window.addEventListener("afterprint",cleanup,{once:true});
-      window.print();setTimeout(cleanup,60000);return;
+      const printCss=`@page{size:A4 portrait;margin:14mm}
+        *{box-sizing:border-box}
+        body{margin:0;padding:18px;background:#fff;color:#1c3525;font-family:Arial,sans-serif;direction:rtl}
+        header{text-align:center;border-bottom:2px solid #267a49;padding-bottom:12px;margin-bottom:16px}
+        h1{font-size:19pt;margin:0 0 8px;color:#185b35}
+        h2{font-size:15pt;margin:5px 0}
+        header p{margin:5px 0;color:#637568}
+        .report-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:15px 0}
+        .report-summary>div{border:1px solid #cbdccc;border-radius:8px;padding:10px;background:#f4f8f1}
+        .report-summary span{display:block;font-size:9pt;color:#617266;margin-bottom:5px}
+        .report-summary strong{font-size:13pt;color:#185b35}
+        table{width:100%;border-collapse:collapse;font-size:9pt}
+        th,td{border:1px solid #d5dfd4;padding:8px 5px;text-align:center;vertical-align:middle}
+        th{background:#eaf4e7;color:#174a2e}
+        .report-breakdown td{text-align:right;white-space:pre-line;color:#5e705f;font-size:8pt}
+        footer{margin-top:22px;padding-top:9px;border-top:1px solid #d5dfd4;text-align:center;font-size:8pt;color:#738174}
+        @media print{body{padding:0}}`;
+      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script></body></html>';
+      const reportBlob=new Blob([reportHtml],{type:"text/html;charset=utf-8"});
+      const reportUrl=URL.createObjectURL(reportBlob);
+      const reportWindow=window.open(reportUrl,"_blank");
+      if(!reportWindow){URL.revokeObjectURL(reportUrl);alert("يرجى السماح بالنوافذ المنبثقة للمنصة.");return;}
+      reportWindow.addEventListener("afterprint",()=>URL.revokeObjectURL(reportUrl),{once:true});
+      return;
     }
     const actionToggle=e.target.closest("[data-lesson-actions-toggle]");if(actionToggle){const menu=actionToggle.parentElement.querySelector(".calendar-lesson-action-menu");if(menu){menu.hidden=!menu.hidden;actionToggle.setAttribute("aria-expanded",String(!menu.hidden));}return;}
     const backDayPage=e.target.closest("[data-calendar-day-back]");
