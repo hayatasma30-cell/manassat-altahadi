@@ -3018,8 +3018,12 @@ window.addEventListener("unhandledrejection",function(e){
             courseCount=new Set(presentRows.filter(a=>(billing[String(a.student_id)]||a.billing_type)==="course").map(a=>String(a.student_id))).size;
           }
           const presentCount=regularCount+courseCount,unitPrice=Math.max(0,Number(lesson.unit_price)||0),coursePrice=lesson.delivery_mode==="in_person"?Math.max(0,Number(rosterInfo.course_price)||0):0;
-          if(countNode)countNode.textContent=presentCount+" حاضر(ة)"+(lesson.delivery_mode==="in_person"?" — "+regularCount+" حصة عادية، "+courseCount+" دورة":"");
-          if(pricingNode)pricingNode.textContent=lesson.delivery_mode==="in_person"?(unitPrice.toLocaleString("fr-FR")+" دج للحصة العادية"+(courseCount?" · "+coursePrice.toLocaleString("fr-FR")+" دج للدورة":"")):(unitPrice.toLocaleString("fr-FR")+" دج للحصة — Zoom");
+          if(countNode)countNode.innerHTML=lesson.delivery_mode==="in_person"
+            ?'<span class="calendar-detail-primary">'+presentCount+' حاضر(ة)</span><span class="calendar-detail-subline">'+regularCount+' حصة عادية</span><span class="calendar-detail-subline">'+courseCount+' دورة</span>'
+            :'<span class="calendar-detail-primary">'+presentCount+' حاضر(ة)</span>';
+          if(pricingNode)pricingNode.innerHTML=lesson.delivery_mode==="in_person"
+            ?'<span class="calendar-detail-subline">الحصة العادية: <b>'+unitPrice.toLocaleString("fr-FR")+' دج</b></span>'+(courseCount?'<span class="calendar-detail-subline">الدورة: <b>'+coursePrice.toLocaleString("fr-FR")+' دج</b></span>':'')
+            :'<span class="calendar-detail-primary">'+unitPrice.toLocaleString("fr-FR")+' دج</span><span class="calendar-detail-subline">للحصة — Zoom</span>';
           const breakdownNode=document.querySelector('#lessonCalendarDayDetails [data-lesson-breakdown="'+CSS.escape(String(lesson.id))+'"]');
           if(breakdownNode){
             const moneyText=value=>Math.max(0,Number(value)||0).toLocaleString("fr-FR")+" دج";
@@ -5703,5 +5707,17 @@ document.addEventListener("click",function(e){var t=e.target instanceof Element?
  #lessonCalendarDayDetails .calendar-breakdown-item{min-height:108px;padding:10px}
  #lessonCalendarDayDetails .calendar-breakdown-item>span{font-size:.8rem}
  #lessonCalendarDayDetails .calendar-breakdown-item>b{font-size:.98rem}
+}
+</style>
+
+<style id="calendar-day-count-price-layout-20261205">
+#lessonCalendarDayDetails [data-lesson-student-count],
+#lessonCalendarDayDetails [data-lesson-pricing]{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.55}
+#lessonCalendarDayDetails .calendar-detail-primary{font-size:.96rem;font-weight:850;color:#205b38}
+#lessonCalendarDayDetails .calendar-detail-subline{display:block;font-size:.82rem;font-weight:650;color:#526b58;white-space:normal}
+#lessonCalendarDayDetails .calendar-detail-subline b{color:#205b38;font-weight:850}
+@media(max-width:420px){
+ #lessonCalendarDayDetails .calendar-detail-primary{font-size:.84rem}
+ #lessonCalendarDayDetails .calendar-detail-subline{font-size:.75rem}
 }
 </style>
