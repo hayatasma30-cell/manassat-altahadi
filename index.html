@@ -2967,7 +2967,19 @@ window.addEventListener("unhandledrejection",function(e){
         printWindow.document.open();
         printWindow.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير المداخيل اليومي</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'</body></html>');
         printWindow.document.close();
-        printWindow.onload=()=>{printWindow.focus();setTimeout(()=>printWindow.print(),350);};
+        // Assigning onload after document.close() can miss the load event on Android Chrome.
+        // Print after the independent document has had time to parse and lay out.
+        setTimeout(()=>{
+          try{
+            printWindow.focus();
+            if(!printWindow.document.body||!printWindow.document.body.textContent.trim()){
+              printWindow.document.body.innerHTML=report.innerHTML;
+            }
+            printWindow.print();
+          }catch(printError){
+            alert("تعذر فتح معاينة الطباعة. أعيدي المحاولة بعد السماح بالنوافذ المنبثقة.");
+          }
+        },800);
         return;
       }
       const day=target.closest("#incomeCalendarGrid [data-income-calendar-day]");
