@@ -5975,3 +5975,46 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 <style id="income-calendar-print-button-visible">
 #incomeCalendarDayDetails button[data-income-day-print]{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:48px;margin:0 0 14px;padding:12px;border:1px solid #b9d5b8;border-radius:14px;background:#f1f8ee;color:#185b35;font-weight:800;position:relative;z-index:2}
 </style>
+<script id="income-calendar-final-watchdog">
+(function(){
+  if(window.__incomeCalendarFinalWatchdog)return;
+  window.__incomeCalendarFinalWatchdog=true;
+  function install(){
+    const page=document.getElementById("incomeCalendarPage");
+    const summary=document.getElementById("incomeCalendarSummary");
+    const grid=document.getElementById("incomeCalendarGrid");
+    if(!page||!summary||!grid)return;
+    let retrying=false,attempt=0,timer=0;
+    function visible(){return !page.hidden&&getComputedStyle(page).display!=="none";}
+    function retry(){
+      if(!visible()||!summary.textContent.includes("جار")||retrying)return;
+      retrying=true;attempt++;
+      if(typeof window.tahadiOpenIncomePage==="function"){
+        window.tahadiOpenIncomePage("incomeCalendarPage");
+      }else{
+        const errors=window.__tahadiBootErrors||[];
+        const detail=errors.length?String(errors[errors.length-1].message||"خطأ JavaScript"):"تعذر تشغيل وحدة تقويم المداخيل";
+        summary.textContent="تعذر بدء تقويم المداخيل: "+detail;
+        grid.innerHTML='<button type="button" class="secondary" id="incomeCalendarWatchRetry" style="width:100%;min-height:48px">إعادة المحاولة</button>';
+      }
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        retrying=false;
+        if(visible()&&summary.textContent.includes("جار")){
+          summary.textContent="لم يكتمل تحميل التقويم رغم اتصال قاعدة البيانات. اضغطي إعادة المحاولة.";
+          grid.innerHTML='<button type="button" class="secondary" id="incomeCalendarWatchRetry" style="width:100%;min-height:48px">↻ إعادة المحاولة</button>';
+        }
+      },18000);
+    }
+    document.addEventListener("click",function(e){
+      if(e.target&&e.target.closest("#incomeCalendarWatchRetry")){
+        retrying=false;summary.textContent="جارٍ إعادة تحميل التقويم…";retry();
+      }
+    });
+    const observer=new MutationObserver(function(){if(visible()&&summary.textContent.includes("جار")){clearTimeout(timer);timer=setTimeout(retry,4500);}});
+    observer.observe(page,{attributes:true,subtree:true,childList:true,attributeFilter:["hidden","class","style"]});
+    if(visible()&&summary.textContent.includes("جار"))timer=setTimeout(retry,4500);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
+</script>
