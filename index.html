@@ -5680,6 +5680,8 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 
 <script id="income-calendar-independent-recovery">
 (function(){
+/* المسار الأساسي لتقويم المداخيل موجود في showIncomePage/loadIncomeCalendar؛ لا تشغّلي نسخة الاسترداد القديمة معه حتى لا تتكرر طلبات Supabase ومعالجات النقر. */
+if(typeof window.tahadiOpenIncomePage==="function")return;
 if(window.__incomeCalendarRecovery)return;window.__incomeCalendarRecovery=true;
 var url="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access",busy=false,rows=[],month="2026-11",day="";
 var $=function(id){return document.getElementById(id)},money=function(v){return Math.round(Number(v)||0).toLocaleString("fr-FR")};
