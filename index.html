@@ -2909,9 +2909,9 @@ window.addEventListener("unhandledrejection",function(e){
       const sheets=levels.map((level,index)=>{
         const rows=Array.from(groups[level.key].values()).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
         const total=rows.reduce((n,x)=>n+x.total,0);
-        const sessionCells=st=>Array.from({length:4},(_,n)=>{const item=st.sessions[n];return '<td class="session-cell">'+(item?'<b class="'+(item.status==="present"?"is-present":"is-absent")+'">'+(item.status==="present"?"✓ حاضر":"غائب")+'</b><small>'+safeText(item.date)+'</small>':'<span class="not-scheduled">—</span>')+'</td>';}).join("");
+        const sessionCells=st=>Array.from({length:4},(_,n)=>{const item=st.sessions.slice().sort((a,b)=>a.date.localeCompare(b.date))[n];return '<td class="session-cell">'+(item?'<b class="'+(item.status==="present"?"is-present":"is-absent")+'">'+(item.status==="present"?"✓ حاضر":"غائب")+'</b><small>'+safeText(item.date)+'</small>':'<span class="not-scheduled">—</span>')+'</td>';}).join("");
         const rowHtml=rows.length?rows.map((st,i)=>'<tr><td>'+(i+1)+'</td><td class="student-name">'+safeText(st.name)+'</td>'+sessionCells(st)+'<td class="total">'+st.total+'</td></tr>').join(""):'<tr><td colspan="7" class="empty">لا توجد تسجيلات حضور لهذا المستوى في الشهر المحدد.</td></tr>';
-        const mobileRows=rows.length?rows.map((st,i)=>'<article class="student-card"><div class="student-card-head"><b>'+(i+1)+'. '+safeText(st.name)+'</b><strong>'+st.total+' / 4 حصص</strong></div><div class="student-card-grid">'+st.sessions.slice(0,4).map((item,n)=>'<div><span>الحصة '+(n+1)+' · '+safeText(item.date)+'</span><b class="'+(item.status==="present"?"is-present":"is-absent")+'">'+(item.status==="present"?"✓ حاضر":"غائب")+'</b></div>').join("")+'</div></article>').join(""):'<div class="empty mobile-empty">لا توجد تسجيلات حضور لهذا المستوى في الشهر المحدد.</div>';
+        const mobileRows=rows.length?rows.map((st,i)=>'<article class="student-card"><div class="student-card-head"><b>'+(i+1)+'. '+safeText(st.name)+'</b><strong>'+st.total+' / 4 حصص</strong></div><div class="student-card-grid">'+st.sessions.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map((item,n)=>'<div><span>الحصة '+(n+1)+' · '+safeText(item.date)+'</span><b class="'+(item.status==="present"?"is-present":"is-absent")+'">'+(item.status==="present"?"✓ حاضر":"غائب")+'</b></div>').join("")+'</div></article>').join(""):'<div class="empty mobile-empty">لا توجد تسجيلات حضور لهذا المستوى في الشهر المحدد.</div>';
         return '<section class="level-sheet"><header><div class="brand">تحدي 20/20 في العلوم الطبيعية</div><h1>كشف حضور التلاميذ — '+level.title+'</h1><h2>'+safeText(title)+'</h2></header><div class="stats"><div><span>عدد التلاميذ</span><strong>'+rows.length+'</strong></div><div><span>إجمالي مرات الحضور</span><strong>'+total+'</strong></div><div><span>حصص جماعية</span><strong>'+rows.reduce((n,x)=>n+x.groupInPerson+x.groupZoom,0)+'</strong></div><div><span>حصص فردية</span><strong>'+rows.reduce((n,x)=>n+x.individualInPerson+x.individualZoom,0)+'</strong></div></div><div class="mobile-student-list">'+mobileRows+'</div><table class="desktop-student-table"><thead><tr><th>#</th><th>اسم التلميذ</th><th>الحصة 1</th><th>الحصة 2</th><th>الحصة 3</th><th>الحصة 4</th><th>مجموع الحضور</th></tr></thead><tbody>'+rowHtml+'</tbody></table><footer>منصة التحدي التعليمية · '+safeText(title)+' · '+level.title+'</footer></section>';
       }).join("");
       return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كشف الحضور الشهري — '+safeText(title)+'</title><style>'+
@@ -2941,29 +2941,32 @@ window.addEventListener("unhandledrejection",function(e){
               const rosterStudents=roster.students||[],attendanceStudents=attendance.students||[];
               const allStudents=[...rosterStudents,...attendanceStudents];
               const byId=new Map(allStudents.map(st=>[studentId(st),st]).filter(x=>x[0]));
-              let attended=[];
+              let lessonStudents=[];
               if(individual){
                 const id=String(lesson.student_id||roster.student_ids?.[0]||"");
                 const st=byId.get(id)||rosterStudents[0]||{id,full_name:lesson.student_name||"تلميذ دون اسم",level:lesson.level};
-                attended=[st];
+                lessonStudents=[{student:st,status:"present"}];
               }else if(zoom){
                 const ids=Array.from(new Set((roster.student_ids||[]).map(String)));
-                attended=ids.map(id=>byId.get(id)||{id,full_name:"تلميذ "+id,level:lesson.level});
+                lessonStudents=ids.map(id=>({student:byId.get(id)||{id,full_name:"تلميذ "+id,level:lesson.level},status:"present"}));
               }else{
                 const allowed=new Set((roster.student_ids||[]).map(String));
-                const ids=Array.from(new Set((attendance.attendance||[]).filter(a=>a.status==="present"&&allowed.has(String(a.student_id))).map(a=>String(a.student_id))));
-                attended=ids.map(id=>byId.get(id)||{id,full_name:"تلميذ "+id,level:lesson.level});
+                const statusById=new Map((attendance.attendance||[]).filter(a=>allowed.has(String(a.student_id))).map(a=>[String(a.student_id),a.status==="present"?"present":"absent"]));
+                lessonStudents=Array.from(allowed).map(id=>({student:byId.get(id)||{id,full_name:"تلميذ "+id,level:lesson.level},status:statusById.get(id)||"absent"}));
               }
               const date=String(lesson.lesson_date||"").slice(0,10);
-              attended.forEach(st=>{
+              lessonStudents.forEach(({student:st,status})=>{
                 const id=studentId(st)||"name:"+studentName(st);
                 const levelKey=normalizeLevel(studentLevel(st,lesson));
                 if(!levelKey){unclassified++;return;}
                 const map=groups[levelKey];
                 if(!map.has(id))map.set(id,{name:studentName(st),total:0,groupInPerson:0,groupZoom:0,individualInPerson:0,individualZoom:0,details:[],sessions:[]});
-                const row=map.get(id);row.sessions.push({date,status:"present",lessonId:String(lesson.id||"")});row.total++;
-                const col=individual?(zoom?"individualZoom":"individualInPerson"):(zoom?"groupZoom":"groupInPerson");
-                row[col]++;row.details.push(date+" · "+(individual?"فردية":"جماعية")+" · "+(zoom?"Zoom":"حضوري"));
+                const row=map.get(id);row.sessions.push({date,status,lessonId:String(lesson.id||"")});
+                if(status==="present"){
+                  row.total++;
+                  const col=individual?(zoom?"individualZoom":"individualInPerson"):(zoom?"groupZoom":"groupInPerson");
+                  row[col]++;row.details.push(date+" · "+(individual?"فردية":"جماعية")+" · "+(zoom?"Zoom":"حضوري"));
+                }
               });
             }catch(error){failed++;console.warn("Monthly attendance report failed for lesson",lesson.id,error);}
           }));
