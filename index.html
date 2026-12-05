@@ -2998,7 +2998,7 @@ window.addEventListener("unhandledrejection",function(e){
       if(!incomeCalendarPageNode.hidden&&getComputedStyle(incomeCalendarPageNode).display!=="none")setTimeout(()=>{const summary=$("incomeCalendarSummary");if(summary&&summary.textContent.includes("جارٍ تحميل التقويم"))loadIncomeCalendar();},0);
     }
     $("incomeCalendarGrid")?.addEventListener("click",e=>{if(e.target.closest("[data-income-calendar-retry]"))loadIncomeCalendar();});
-    $("incomeCalendarMonth").addEventListener("change",()=>{incomeCalendarSelected="";renderIncomeCalendar();});
+    document.addEventListener("change",event=>{if(event.target&&event.target.id==="incomeCalendarMonth"){incomeCalendarSelected="";renderIncomeCalendar();}});
     function shiftIncomeMonth(delta){
       const input=$("incomeCalendarMonth");if(!input)return;
       const parts=(input.value||"2026-11").split("-").map(Number);
