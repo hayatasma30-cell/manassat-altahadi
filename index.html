@@ -5673,3 +5673,35 @@ document.addEventListener("click",function(e){var t=e.target instanceof Element?
  window.addEventListener("pageshow",function(e){if(e.persisted)begin()});
 })();
 </script>
+
+<style id="calendar-day-mobile-polish-20261205">
+/* تحسين بصري فقط: لا يغيّر بيانات الحصص أو الأسعار أو طريقة الحساب */
+#lessonCalendarDayDetails .calendar-lessons-day{max-width:760px;margin:0 auto;padding:10px 0 22px}
+#lessonCalendarDayDetails .calendar-lessons-day>h3{margin:10px 0 7px;padding:15px 16px;border:1px solid #dce9d8;border-right:4px solid #267a49;border-radius:16px;background:linear-gradient(120deg,#f5faf2,#fff);color:#194b30;box-shadow:0 4px 12px rgba(25,75,43,.05)}
+#lessonCalendarDayDetails .calendar-lessons-day>p{margin:8px 0 15px;padding:8px 14px;background:#edf7e9;border-color:#d5e7d0;color:#185c37;box-shadow:inset 0 1px 0 #fff}
+#lessonCalendarDayDetails .calendar-lesson-entry{margin:12px 0;border-radius:18px!important;box-shadow:0 5px 15px rgba(22,69,39,.07)}
+#lessonCalendarDayDetails .calendar-lesson-entry[open]{box-shadow:0 8px 20px rgba(22,85,44,.11)}
+#lessonCalendarDayDetails .calendar-lesson-entry summary{min-width:0}
+#lessonCalendarDayDetails .calendar-lesson-time{font-weight:850;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+#lessonCalendarDayDetails .calendar-lesson-content{padding:13px;background:linear-gradient(180deg,#fcfefb,#f3f8f0)}
+#lessonCalendarDayDetails .calendar-lesson-info{overflow:hidden;border-radius:14px;background:#fff}
+#lessonCalendarDayDetails .calendar-lesson-info-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+#lessonCalendarDayDetails .calendar-lesson-info-row span{flex:0 1 44%;line-height:1.5}
+#lessonCalendarDayDetails .calendar-lesson-info-row strong{flex:1 1 56%;min-width:0;text-align:left;line-height:1.55;overflow-wrap:anywhere}
+#lessonCalendarDayDetails .calendar-lesson-income-row{padding-top:12px;padding-bottom:12px}
+#lessonCalendarDayDetails .calendar-lesson-breakdown{margin-top:11px;gap:9px}
+#lessonCalendarDayDetails .calendar-breakdown-item{min-height:112px;align-content:start;padding:13px;border-radius:15px;box-shadow:0 3px 8px rgba(25,75,43,.045)}
+#lessonCalendarDayDetails .calendar-breakdown-item>b{margin-top:3px;font-size:1.08rem}
+#lessonCalendarDayDetails .calendar-lesson-actions>[data-lesson-actions-toggle]{box-shadow:0 4px 0 rgba(23,91,52,.16),0 7px 12px rgba(23,91,52,.08)}
+@media(max-width:420px){
+ #lessonCalendarDayDetails .calendar-lessons-day>h3{font-size:1.02rem;padding:12px}
+ #lessonCalendarDayDetails .calendar-lesson-content{padding:10px}
+ #lessonCalendarDayDetails .calendar-lesson-info-row{gap:8px;padding:9px}
+ #lessonCalendarDayDetails .calendar-lesson-info-row span{flex-basis:40%;font-size:.75rem}
+ #lessonCalendarDayDetails .calendar-lesson-info-row strong{flex-basis:60%;font-size:.78rem}
+ #lessonCalendarDayDetails .calendar-lesson-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lessonCalendarDayDetails .calendar-breakdown-item{min-height:108px;padding:10px}
+ #lessonCalendarDayDetails .calendar-breakdown-item>span{font-size:.8rem}
+ #lessonCalendarDayDetails .calendar-breakdown-item>b{font-size:.98rem}
+}
+</style>
