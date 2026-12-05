@@ -3018,9 +3018,7 @@ window.addEventListener("unhandledrejection",function(e){
             courseCount=new Set(presentRows.filter(a=>(billing[String(a.student_id)]||a.billing_type)==="course").map(a=>String(a.student_id))).size;
           }
           const presentCount=regularCount+courseCount,unitPrice=Math.max(0,Number(lesson.unit_price)||0),coursePrice=lesson.delivery_mode==="in_person"?Math.max(0,Number(rosterInfo.course_price)||0):0;
-          if(countNode)countNode.innerHTML=lesson.delivery_mode==="in_person"
-            ?'<span class="calendar-detail-primary">'+presentCount+' حاضر(ة)</span><span class="calendar-detail-subline">'+regularCount+' حصة عادية</span><span class="calendar-detail-subline">'+courseCount+' دورة</span>'
-            :'<span class="calendar-detail-primary">'+presentCount+' حاضر(ة)</span>';
+          if(countNode)countNode.textContent=presentCount+" تلاميذ";
           if(pricingNode)pricingNode.innerHTML=lesson.delivery_mode==="in_person"
             ?'<span class="calendar-detail-subline">الحصة العادية: <b>'+unitPrice.toLocaleString("fr-FR")+' دج</b></span>'+(courseCount?'<span class="calendar-detail-subline">الدورة: <b>'+coursePrice.toLocaleString("fr-FR")+' دج</b></span>':'')
             :'<span class="calendar-detail-primary">'+unitPrice.toLocaleString("fr-FR")+' دج</span><span class="calendar-detail-subline">للحصة — Zoom</span>';
