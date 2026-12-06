@@ -133,7 +133,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    ];
    const fullFields=[
     ["نوع الحصة",typeText(x)],["المستوى",x.level],["التاريخ",dateText(x.lesson_date)],["التوقيت",x.lesson_time],
-    ["طريقة التدريس",modeText(x.delivery_mode)],["حالة الحصة",statusText(x)],["التلميذ",x.student_name],
+    ["طريقة التدريس",modeText(x.delivery_mode)],["حالة الحصة",statusText(x.status)],["التلميذ",x.student_name],
     ["المادة",x.subject],["التصنيف",x.lesson_category],["سعر الحصة",money(x.unit_price)],
     ["سعر الدورة",x.course_price!=null?money(x.course_price):null],["نوع الدورة",[x.course_kind,x.course_number,x.course_term].filter(Boolean).join(" · ")],
     ["رابط Zoom",x.zoom_link],["تاريخ التأجيل",x.deferred_to_date?dateText(x.deferred_to_date):null],
@@ -180,6 +180,18 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
     rosterBox.innerHTML='<section class="subpanel"><h2>التلاميذ والحضور والملاحظات</h2><div class="stats"><span>القائمة: '+ids.size+'</span><span>حاضر: '+counts.present+'</span><span>غائب: '+counts.absent+'</span><span>متأخر: '+counts.late+'</span><span>مبرر: '+counts.excused+'</span><span>قابل للاحتساب: '+counts.chargeable+'</span></div>'+(rows.length?rows.join(""):'<p class="muted">لا توجد قائمة تلاميذ محفوظة لهذه الحصة.</p>')+(notes.length?'<h3>ملاحظات الأستاذة</h3>'+notes.map(n=>'<p>'+esc(names.get(String(n.student_id))||"تلميذ")+' — '+esc(n.note)+'</p>').join(""):"")+'</section>';
    }catch(e){rosterBox.innerHTML='<section class="subpanel"><h2>التلاميذ والحضور والملاحظات</h2><p class="notice">'+esc(e.message||"تعذر تحميل قائمة الحضور.")+'</p></section>';}
  }
+ async function calculateLessonNumber(x){
+   if(x.lesson_type==="فردية"){
+     const h=await request({action:"student_individual_lesson_history",lesson_id:x.id});
+     const rows=h.completed_lessons||[],index=rows.findIndex(r=>String(r.id)===String(x.id));
+     return index<0?"—":"الحصة رقم "+(index+1);
+   }
+   if(!x.recurrence_group_id)return"—";
+   const data=await request({action:"daily_lessons_list",scope:"library",delivery_mode:"all"});
+   const rows=(data.lessons||[]).filter(r=>String(r.recurrence_group_id||"")===String(x.recurrence_group_id)).sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));
+   const index=rows.findIndex(r=>String(r.id)===String(x.id));
+   return index<0?"—":"الحصة "+((index%4)+1)+"/4 · الشهر "+(Math.floor(index/4)+1);
+ }
  async function loadRecord(id){
    if(!id){msg.textContent="رابط الحصة لا يحتوي على معرّف صالح.";return;}
    let cached=null;try{cached=JSON.parse(sessionStorage.getItem("tahadi_selected_lesson")||"null");}catch(_){}
@@ -189,6 +201,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
      const result=await request({action:"daily_lessons_get",id});
      const fresh=result.lesson;if(!fresh||String(fresh.id)!==String(id))throw new Error("لم يتم العثور على سجل الحصة المطلوب.");
      renderLesson(fresh);
+     try{const number=await calculateLessonNumber(fresh);if(number!=="—")box.insertAdjacentHTML("beforeend",field("رقم الحصة",number));}catch(_){}
      let related=Array.isArray(result.related_lessons)?result.related_lessons.slice():[];
      for(const linkedId of [fresh.original_lesson_id,fresh.replacement_lesson_id].filter(Boolean)){
        if(!related.some(x=>String(x.id)===String(linkedId))){
