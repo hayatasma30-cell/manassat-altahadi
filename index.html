@@ -1562,7 +1562,74 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 </style><style id="calendar-full-lesson-details-link-v1">
 #lessonCalendarDayDetails .calendar-open-full-details{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:49px!important;margin:12px 0 9px!important;padding:10px 12px!important;border:1px solid #2b8050!important;border-bottom:4px solid #0b4529!important;border-radius:13px!important;background:linear-gradient(145deg,#edf8e9,#dcefd8)!important;color:#14532d!important;font:inherit!important;font-weight:800!important;font-size:.9rem!important;box-shadow:0 3px 8px #174b3012!important;cursor:pointer!important}
 #lessonCalendarDayDetails .calendar-open-full-details:active{transform:translateY(2px);border-bottom-width:2px!important}
-</style></head>
+</style><style id="lesson-edit-real-form-layout-v2">
+/* إصلاح نموذج تعديل الحصة الفعلي داخل index.html */
+#lessonAddPanel .lesson-form-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:14px!important;
+  align-items:stretch!important;
+}
+#lessonAddPanel .lesson-form-grid .lesson-field,
+#lessonAddPanel .lesson-form-grid .lesson-field-full{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  grid-column:1/-1!important;
+  gap:7px!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+#lessonAddPanel .lesson-form-grid .lesson-field>label,
+#lessonAddPanel .lesson-form-grid .lesson-field>label:first-child{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:right!important;
+  line-height:1.55!important;
+  font-size:.94rem!important;
+  font-weight:800!important;
+  white-space:normal!important;
+}
+#lessonAddPanel .lesson-form-grid .lesson-field>input,
+#lessonAddPanel .lesson-form-grid .lesson-field>select,
+#lessonAddPanel .lesson-form-grid .lesson-field>textarea,
+#lessonAddPanel .lesson-form-grid .lesson-field>div>select,
+#lessonAddPanel .lesson-form-grid .lesson-field>div>input{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:11px 13px!important;
+  box-sizing:border-box!important;
+  border:1px solid #cbdcc8!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  font:inherit!important;
+  font-size:1rem!important;
+  line-height:1.5!important;
+}
+#lessonAddPanel .lesson-form-grid .lesson-field>textarea{min-height:110px!important;resize:vertical!important}
+#lessonAddPanel .lesson-form-grid .lesson-field .muted{display:block!important;margin:0!important;line-height:1.5!important}
+#lessonAddPanel .lesson-form-grid .lesson-field button{max-width:100%!important}
+#lessonAddPanel .lesson-form-grid .lesson-field .voice-controls,
+#lessonAddPanel .lesson-form-grid .lesson-field .speech-controls,
+#lessonAddPanel .lesson-form-grid .lesson-field .writing-tools,
+#lessonAddPanel .lesson-form-grid .lesson-field .field-tools{
+  display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important
+}
+#lessonAddPanel .lesson-editor-heading{margin-bottom:16px!important}
+#lessonAddPanel .lesson-wizard-actions{display:flex!important;gap:10px!important;flex-wrap:wrap!important}
+#lessonAddPanel .lesson-wizard-actions button{flex:1 1 130px!important;min-height:50px!important}
+</style>
+</head>
 <body>
 <div class="topbar"><div class="top-inner"><div class="brand"><img class="brand-logo" src="file_00000000aa0081f484bc7f93b3e54448.png" alt="شعار منصة التحدي"><span class="brand-text">منصة التحدي<small>التعليم • التميز • المتابعة</small></span></div><div class="teacher-chip"><div class="avatar">👩‍🏫</div><span>فضاء الأستاذة</span><button class="logout" id="topLogout" type="button" hidden>خروج ↗</button></div></div></div>
 <main class="wrap">
