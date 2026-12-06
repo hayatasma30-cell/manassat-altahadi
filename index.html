@@ -3622,8 +3622,10 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     const fields=document.querySelectorAll("#lessonAddPanel .lesson-form-grid [data-step]");
     fields.forEach(el=>{
       const active=Number(el.dataset.step)===lessonWizardStep;
+      el.hidden=!active;
       el.classList.toggle("wizard-active",active);
       el.style.setProperty("display",active?"flex":"none","important");
+      if(!active)el.setAttribute("aria-hidden","true");else el.removeAttribute("aria-hidden");
     });
     const review=$("lessonWizardReview");
     review.hidden=lessonWizardStep!==3;
@@ -5767,6 +5769,10 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 #lessonCalendarDayDetails .calendar-breakdown-item>b{font-size:1rem;color:#126b37}
 #lessonCalendarDayDetails .calendar-breakdown-item.course>b{color:#8a5a12}
 @media(max-width:390px){#lessonCalendarDayDetails .calendar-lesson-breakdown{grid-template-columns:1fr}}
+</style><style id="lesson-wizard-strict-step-visibility">
+#lessonAddPanel .lesson-form-grid [data-step][hidden]{display:none!important}
+#lessonAddPanel .lesson-form-grid [data-step]:not(.wizard-active){display:none!important}
+#lessonAddPanel .lesson-form-grid [data-step].wizard-active:not([hidden]){display:flex!important}
 </style><style id="lesson-wizard-visibility-and-roster-fix">
 #lessonAddPanel #lessonDurationWrap[hidden],
 #lessonAddPanel #lessonIndividualStudentBox[hidden],
