@@ -3374,6 +3374,7 @@ window.addEventListener("unhandledrejection",function(e){
  window.__tahadiUnifiedLessonNavigationV1=true;
  document.addEventListener("click",function(event){
   const target=event.target instanceof Element?event.target:null;if(!target)return;
+  if(target.closest("#teacherNextLessonCard")){try{sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);}catch(_){}return;}
   const button=target.closest("[data-lesson-open],[data-calendar-details]");if(!button)return;
   const id=button.getAttribute("data-lesson-open")||button.getAttribute("data-calendar-details");if(!id)return;
   event.preventDefault();event.stopImmediatePropagation();
