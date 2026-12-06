@@ -3271,12 +3271,11 @@ window.addEventListener("unhandledrejection",function(e){
         try{
           let linked=(window.tahadiLoadedLessonRows||[]).find(row=>String(row.id)===String(lesson.replacement_lesson_id))||null;
           if(!linked){
-            // تحميل سجل الحصص بالطريقة المعتمدة في التقويم، ثم البحث عن الموعد المرتبط بمعرّفه.
-            const response=await lessonRequest({action:"daily_lessons_list",scope:"library",delivery_mode:"all"});
-            const rows=Array.isArray(response.lessons)?response.lessons:[];
-            linked=rows.find(row=>String(row.id)===String(lesson.replacement_lesson_id))||null;
+            // الموعد التعويضي قد يكون خارج نطاق اليوم الحالي؛ اجلبه مباشرة بمعرّفه بدل قائمة اليوم/المكتبة.
+            const response=await lessonRequest({action:"daily_lessons_get",id:lesson.replacement_lesson_id});
+            linked=response.lesson||response.data?.lesson||null;
           }
-          if(!linked||!linked.id)throw new Error("لم يُعثر على الحصة التعويضية المرتبطة ضمن سجل الحصص.");
+          if(!linked||!linked.id)throw new Error("لم تُرجع خدمة الحصص سجلًا للحصة التعويضية المرتبطة.");
           const price=Math.max(0,Number(linked.unit_price)||0);
           const date=String(linked.lesson_date||"");
           const months=["جانفي","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
