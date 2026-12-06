@@ -129,11 +129,8 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
     ["طريقة التدريس",modeText(x.delivery_mode)],["حالة الحصة",statusText(x.status)],["التلميذ",x.student_name],
     ["المادة",x.subject],["التصنيف",x.lesson_category],["سعر الحصة",money(x.unit_price)],
     ["سعر الدورة",x.course_price!=null?money(x.course_price):null],["نوع الدورة",[x.course_kind,x.course_number,x.course_term].filter(Boolean).join(" · ")],
-    ["رابط Zoom",x.zoom_link],["تاريخ التأجيل",x.deferred_to_date?dateText(x.deferred_to_date):null],
-    ["وقت التأجيل",x.deferred_to_time],["تاريخ الإنجاز",x.completed_at],["تاريخ الإلغاء",x.cancelled_at],
-    ["سبب الإلغاء",x.cancellation_reason],["تاريخ التأجيل في السجل",x.deferred_at],["سبب التأجيل",x.deferred_reason],
-    ["الحصة الأصلية المرتبطة",x.original_lesson_id],["الحصة التعويضية المرتبطة",x.replacement_lesson_id],
-    ["نوع الارتباط",x.relation_type],["مجموعة التكرار",x.recurrence_group_id],["ملاحظات",x.notes]
+    ["تاريخ التأجيل",x.deferred_to_date?dateText(x.deferred_to_date):null],["وقت التأجيل",x.deferred_to_time],
+    ["سبب الإلغاء",x.cancellation_reason],["سبب التأجيل",x.deferred_reason],["ملاحظات",x.notes]
    ];
    box.innerHTML=fields.map(([k,v])=>field(k,v)).join("");
    fullBox.innerHTML=fullFields.map(([k,v])=>field(k,v,["ملاحظات","رابط Zoom","سبب الإلغاء","سبب التأجيل"].includes(k))).join("");
@@ -195,7 +192,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
      const result=await request({action:"daily_lessons_get",id});
      const fresh=result.lesson;if(!fresh||String(fresh.id)!==String(id))throw new Error("لم يتم العثور على سجل الحصة المطلوب.");
      renderLesson(fresh);
-     try{const number=await calculateLessonNumber(fresh);if(number!=="—")box.insertAdjacentHTML("beforeend",field("رقم الحصة",number));}catch(_){}
+     try{const number=await calculateLessonNumber(fresh);if(number!=="—"){box.insertAdjacentHTML("beforeend",field("رقم الحصة",number));fullBox.insertAdjacentHTML("afterbegin",field("رقم الحصة",number));}}catch(_){}
      let related=Array.isArray(result.related_lessons)?result.related_lessons.slice():[];
      for(const linkedId of [fresh.original_lesson_id,fresh.replacement_lesson_id].filter(Boolean)){
        if(!related.some(x=>String(x.id)===String(linkedId))){
