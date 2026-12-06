@@ -5955,7 +5955,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 <script id="tahadi-unified-lesson-navigation-v4">
 (function(){
  if(window.__tahadiUnifiedLessonNavigationV4)return;
- window.__tahadiUnifiedLessonNavigationV2=true;
+ window.__tahadiUnifiedLessonNavigationV4=true;
  document.addEventListener("click",function(event){
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   if(target.closest("#teacherNextLessonCard")){try{sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);}catch(_){}return;}
