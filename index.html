@@ -2938,7 +2938,7 @@ window.addEventListener("unhandledrejection",function(e){
       let failed=0,unclassified=0;
       try{
         const response=await lessonRequest({action:"daily_lessons_list",scope:"library",delivery_mode:"all"});
-        const lessons=(response.lessons||[]).filter(x=>!x.replacement_lesson_id&&String(x.lesson_date||"").slice(0,7)===month&&!["محذوفة","محذوف"].includes(String(x.status||"")));
+        const lessons=(response.lessons||[]).filter(x=>(!x.replacement_lesson_id||x.status==="مؤجلة")&&String(x.lesson_date||"").slice(0,7)===month&&!["محذوفة","محذوف"].includes(String(x.status||"")));
         const batches=[];for(let i=0;i<lessons.length;i+=5)batches.push(lessons.slice(i,i+5));
         for(const batch of batches){
           await Promise.all(batch.map(async lesson=>{
