@@ -53,19 +53,6 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 .lesson-page-back{width:100%;margin:0 0 12px}
 #lessonHomePage .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:480px){.lesson-menu{grid-template-columns:1fr}.lesson-menu .btn{min-height:48px}}
-</style><style id="lesson-edit-form-layout-v1">
-#lessonInfoPage .lesson-edit-panel{margin-top:20px;padding:18px;background:#fbfdf9;border:1px solid #dce8d8;border-radius:18px}
-#lessonInfoPage .lesson-edit-panel h3{margin:0 0 16px;color:#14532d;font-size:1.08rem}
-#lessonInfoPage .lesson-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#lessonInfoPage .lesson-edit-field{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}
-#lessonInfoPage .lesson-edit-field-full{grid-column:1/-1}
-#lessonInfoPage .lesson-edit-field>label{display:block;width:100%;margin:0;color:#315c40;font-size:.9rem;font-weight:800;line-height:1.5}
-#lessonInfoPage .lesson-edit-field input,#lessonInfoPage .lesson-edit-field select,#lessonInfoPage .lesson-edit-field textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;margin:0;padding:11px 13px;box-sizing:border-box;border:1px solid #cbdcc8;border-radius:12px;background:#fff;color:#18382a;font:inherit;font-size:1rem;line-height:1.5;box-shadow:inset 0 1px 2px #173d2508}
-#lessonInfoPage .lesson-edit-field textarea{min-height:105px;resize:vertical}
-#lessonInfoPage .lesson-edit-save{display:flex;width:100%;min-height:52px;margin-top:18px;border-radius:13px;font-size:1rem}
-#lessonInfoPage #lessonInfoSaveStatus{min-height:1.5em;margin:8px 0 0}
-#lessonInfoPage .lesson-edit-field button{max-width:100%;margin:5px 4px 0 0}
-@media(max-width:480px){#lessonInfoPage .lesson-edit-panel{padding:14px}#lessonInfoPage .lesson-edit-grid{grid-template-columns:1fr;gap:12px}#lessonInfoPage .lesson-edit-field-full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -91,17 +78,15 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 <button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
 <h2>معلومات الحصة وتعديلها</h2>
 <div class="grid" id="lessonFullInfo"></div>
-<div class="subpanel lesson-edit-panel">
+<div class="subpanel">
 <h3>تعديل بيانات الحصة</h3>
-<div class="lesson-edit-grid">
-<div class="lesson-edit-field"><label for="editLessonLevel">المستوى الدراسي</label><input id="editLessonLevel" type="text" placeholder="المستوى الدراسي"></div>
-<div class="lesson-edit-field"><label for="editLessonDate">تاريخ الحصة</label><input id="editLessonDate" type="date"></div>
-<div class="lesson-edit-field"><label for="editLessonStart">وقت البداية</label><input id="editLessonStart" type="time"></div>
-<div class="lesson-edit-field"><label for="editLessonEnd">وقت النهاية</label><input id="editLessonEnd" type="time"></div>
-<div class="lesson-edit-field lesson-edit-field-full"><label for="editLessonMode">طريقة التدريس</label><select id="editLessonMode"><option value="zoom">عن بُعد (Zoom)</option><option value="in_person">حضوري</option></select></div>
-<div class="lesson-edit-field lesson-edit-field-full"><label for="editLessonNotes">ملاحظات الحصة</label><textarea id="editLessonNotes" rows="4" placeholder="أضيفي ملاحظات الحصة"></textarea></div>
-</div>
-<button class="btn primary lesson-edit-save" id="saveLessonInfo" type="button">حفظ معلومات الحصة</button>
+<label>المستوى<input id="editLessonLevel" type="text" placeholder="المستوى الدراسي"></label>
+<label>التاريخ<input id="editLessonDate" type="date"></label>
+<label>وقت البداية<input id="editLessonStart" type="time"></label>
+<label>وقت النهاية<input id="editLessonEnd" type="time"></label>
+<label>طريقة التدريس<select id="editLessonMode"><option value="zoom">عن بُعد (Zoom)</option><option value="in_person">حضوري</option></select></label>
+<label>ملاحظات الحصة<textarea id="editLessonNotes" rows="3" placeholder="أضيفي ملاحظات الحصة"></textarea></label>
+<button class="btn primary" id="saveLessonInfo" type="button">حفظ معلومات الحصة</button>
 <p class="muted" id="lessonInfoSaveStatus" role="status"></p>
 </div>
 </section>
