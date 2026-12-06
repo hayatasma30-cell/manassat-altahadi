@@ -3961,6 +3961,35 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
   $("refreshPaymentsBtn").addEventListener("click",async()=>{const token=localStorage.getItem("tahadi_teacher_token");const label=$("paymentsRefreshStatus");if(!token)return;label.textContent="جارٍ تحديث الدفعات…";try{await loadDashboard(token);label.textContent="تم تحديث إشعارات الدفع.";}catch(err){label.textContent="تعذر التحديث: "+(err.message||"خطأ غير معروف");}});
   $("paymentModeFilters").addEventListener("click",event=>{const button=event.target.closest("[data-payment-mode]");if(!button)return;window.tahadiPaymentMode=button.dataset.paymentMode;if(typeof window.tahadiRenderPayments==="function")window.tahadiRenderPayments();});
   document.querySelector('[data-view="unpaidPaymentsView"]')?.addEventListener("click",async()=>{const token=localStorage.getItem("tahadi_teacher_token");if(!token)return;try{await loadDashboard(token);}catch(err){showStatus("تعذر تحديث الدفعات غير المقبوضة: "+(err.message||"خطأ غير معروف"),"error");}});
+  const lessonActionParams=new URLSearchParams(location.search);
+  const requestedLessonAction=lessonActionParams.get("lesson_action");
+  const requestedLessonActionId=lessonActionParams.get("id");
+  if(["roster","manage"].includes(requestedLessonAction)&&requestedLessonActionId){
+    if(!localStorage.getItem("tahadi_teacher_token")){showView("loginView");}
+    else{
+      showView("dailyLessonsView");
+      setLessonPage("calendar",false);
+      setTimeout(async()=>{
+        try{
+          await loadDailyLessons();
+          const selected=(window.tahadiLoadedLessonRows||[]).find(row=>String(row.id)===String(requestedLessonActionId));
+          if(!selected)throw new Error("لم يتم العثور على الحصة المطلوبة في قائمة الحصص.");
+          lessonCalendarSelectedDate=selected.lesson_date;
+          lessonCalendarDayPageOpen=true;
+          renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);
+          requestAnimationFrame(()=>{
+            const selector='[data-roster-open="'+CSS.escape(String(requestedLessonActionId))+'"]';
+            const rosterButton=document.querySelector("#lessonCalendarDayDetails "+selector);
+            const manageButton=document.querySelector("#lessonCalendarDayDetails [data-lesson-actions-toggle]");
+            if(requestedLessonAction==="roster"&&rosterButton)rosterButton.click();
+            else if(requestedLessonAction==="manage"&&manageButton)manageButton.click();
+            else lessonMessage("تم فتح الحصة، لكن تعذر إظهار قسم الإدارة المطلوب.", "error");
+            history.replaceState(null,"",location.pathname);
+          });
+        }catch(error){lessonMessage(error.message||"تعذر فتح إدارة الحصة.","error");}
+      },450);
+    }
+  }
   const requestedLessonEdit=new URLSearchParams(location.search).get("edit_lesson");
   if(requestedLessonEdit&&localStorage.getItem("tahadi_teacher_token")){showView("dailyLessonsView");setTimeout(async()=>{try{await openDailyLessonEditor(requestedLessonEdit,false);history.replaceState(null,"",location.pathname);}catch(e){lessonMessage(e.message||"تعذر فتح تعديل الحصة.","error");}},350);}
   $("newStudentDate").value=new Date().toISOString().slice(0,10);const syncNewStudentRegistrationType=()=>{$("newStudentRegistrationTypeWrap").hidden=false;};$("newStudentMode").addEventListener("change",syncNewStudentRegistrationType);syncNewStudentRegistrationType();const registrationTypeSelect=$("newStudentRegistrationType");document.querySelectorAll("[data-registration-card] input[name=registrationTypeChoice]").forEach(choice=>choice.addEventListener("change",()=>{if(!choice.checked)return;registrationTypeSelect.value=choice.value;document.querySelectorAll("[data-registration-card]").forEach(card=>card.classList.toggle("selected",card.dataset.registrationCard===choice.value));}));registrationTypeSelect.addEventListener("change",()=>{document.querySelectorAll("[data-registration-card]").forEach(card=>{const selected=card.dataset.registrationCard===registrationTypeSelect.value;card.classList.toggle("selected",selected);const radio=card.querySelector("input");if(radio)radio.checked=selected;});});document.querySelectorAll("[data-registration-card]").forEach(card=>card.classList.toggle("selected",card.dataset.registrationCard===registrationTypeSelect.value));
