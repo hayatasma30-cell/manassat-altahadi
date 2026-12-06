@@ -53,6 +53,14 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 .muted{color:#718075;font-size:.84rem}
 #mainRoster .notice{margin-top:8px}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:14px}.subpanel{padding:11px}}
+</style><style id="lesson-hub-navigation-v1">
+.lesson-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.lesson-menu .btn{min-height:54px;white-space:normal;line-height:1.4}
+.lesson-subpage{margin-top:12px}
+.lesson-subpage h2{margin:12px 0;color:#14532d;font-size:1.08rem}
+.lesson-page-back{width:100%;margin:0 0 12px}
+#lessonHomePage .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){.lesson-menu{grid-template-columns:1fr}.lesson-menu .btn{min-height:48px}}
 </style></head>
 <body>
 <header><div class="inner"><strong>منصة التحدي التعليمية · فضاء الأستاذة</strong></div></header>
@@ -60,22 +68,44 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 <a class="back" href="index.html">→ العودة إلى فضاء الأستاذة</a>
 <section class="panel" id="lessonPanel">
 <div class="eyebrow">إدارة الحصص</div>
-<h1 class="title">تفاصيل الحصة</h1>
-<p class="notice" id="loadMessage">جارٍ تحميل تفاصيل الحصة…</p>
-<div class="grid" id="lessonDetails" hidden></div>
-<div id="mainRoster"></div>
-<div id="lessonRelations"></div>
-<div class="actions" id="lessonActions" hidden>
-<button class="btn secondary" type="button" id="editLessonButton">✏️ تعديل الحصة</button>
-
-
+<h1 class="title">بيانات الحصة</h1>
+<p class="notice" id="loadMessage">جارٍ تحميل بيانات الحصة…</p>
+<section id="lessonHomePage" hidden>
+<div class="grid" id="lessonDetails"></div>
+<div class="actions lesson-menu" id="lessonActions">
+<button class="btn secondary" type="button" data-lesson-page="info">📋 معلومات الحصة</button>
+<button class="btn secondary" type="button" data-lesson-page="roster">👥 التلاميذ والحضور</button>
+<button class="btn secondary" type="button" data-lesson-page="finance">💰 المبلغ والحساب</button>
+<button class="btn secondary" type="button" data-lesson-page="relations">🔁 التأجيل والإلغاء والتعويض</button>
+<a class="btn primary" id="editLessonButton" href="#">✏️ تعديل الحصة</a>
 </div>
+</section>
+<section class="lesson-subpage" id="lessonInfoPage" hidden>
+<button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
+<h2>معلومات الحصة</h2><div class="grid" id="lessonFullInfo"></div>
+</section>
+<section class="lesson-subpage" id="lessonRosterPage" hidden>
+<button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
+<h2>التلاميذ والحضور والملاحظات</h2><div id="mainRoster"></div>
+</section>
+<section class="lesson-subpage" id="lessonFinancePage" hidden>
+<button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
+<h2>المبلغ والحساب</h2><div class="grid" id="lessonFinance"></div>
+</section>
+<section class="lesson-subpage" id="lessonRelationsPage" hidden>
+<button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
+<h2>سجل الحصة الرئيسية والتعويضية</h2><div id="lessonRelations"></div>
+</section>
 </section>
 </main>
 <script>
 (function(){
- const box=document.getElementById("lessonDetails"),msg=document.getElementById("loadMessage"),actions=document.getElementById("lessonActions");
- const rosterBox=document.getElementById("mainRoster"),relationsBox=document.getElementById("lessonRelations");
+ const box=document.getElementById("lessonDetails"),fullBox=document.getElementById("lessonFullInfo"),msg=document.getElementById("loadMessage"),actions=document.getElementById("lessonActions");
+ const homePage=document.getElementById("lessonHomePage"),rosterBox=document.getElementById("mainRoster"),relationsBox=document.getElementById("lessonRelations"),financeBox=document.getElementById("lessonFinance");
+ const pages={home:homePage,info:document.getElementById("lessonInfoPage"),roster:document.getElementById("lessonRosterPage"),finance:document.getElementById("lessonFinancePage"),relations:document.getElementById("lessonRelationsPage")};
+ function showPage(name,writeUrl=true){const page=pages[name]?name:"home";Object.entries(pages).forEach(([key,node])=>{if(node)node.hidden=key!==page;});if(writeUrl){const u=new URL(location.href);u.searchParams.set("section",page);history.pushState({section:page},"",u.pathname+u.search);}window.scrollTo({top:0,behavior:"instant"});}
+ document.addEventListener("click",e=>{const nav=e.target.closest("[data-lesson-page]");if(nav){showPage(nav.dataset.lessonPage);return;}if(e.target.closest("[data-lesson-back]")){showPage("home");return;}});
+ window.addEventListener("popstate",()=>showPage(new URLSearchParams(location.search).get("section")||"home",false));
  const endpoint="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
  const params=new URLSearchParams(location.search);let currentId=params.get("id"),lesson=null;
  const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -97,8 +127,13 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    lesson=x;currentId=String(x.id||currentId||"");
    document.querySelector(".title").textContent=typeText(x)+" — "+(x.level||x.student_name||"تفاصيل الحصة");
    const fields=[
+    ["المستوى",x.level],["التاريخ",dateText(x.lesson_date)],["التوقيت",x.lesson_time],
+    ["رقم الحصة",x.lesson_number||x.session_number||null],["نوع الحصة",typeText(x)],
+    ["طريقة التدريس",modeText(x.delivery_mode)],["الحالة",statusText(x.status)],["المادة",x.subject]
+   ];
+   const fullFields=[
     ["نوع الحصة",typeText(x)],["المستوى",x.level],["التاريخ",dateText(x.lesson_date)],["التوقيت",x.lesson_time],
-    ["طريقة التدريس",modeText(x.delivery_mode)],["حالة الحصة",statusText(x.status)],["التلميذ",x.student_name],
+    ["طريقة التدريس",modeText(x.delivery_mode)],["حالة الحصة",statusText(x)],["التلميذ",x.student_name],
     ["المادة",x.subject],["التصنيف",x.lesson_category],["سعر الحصة",money(x.unit_price)],
     ["سعر الدورة",x.course_price!=null?money(x.course_price):null],["نوع الدورة",[x.course_kind,x.course_number,x.course_term].filter(Boolean).join(" · ")],
     ["رابط Zoom",x.zoom_link],["تاريخ التأجيل",x.deferred_to_date?dateText(x.deferred_to_date):null],
@@ -107,10 +142,14 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
     ["الحصة الأصلية المرتبطة",x.original_lesson_id],["الحصة التعويضية المرتبطة",x.replacement_lesson_id],
     ["نوع الارتباط",x.relation_type],["مجموعة التكرار",x.recurrence_group_id],["ملاحظات",x.notes]
    ];
-   box.innerHTML=fields.map(([k,v])=>field(k,v,["ملاحظات","رابط Zoom","سبب الإلغاء","سبب التأجيل"].includes(k))).join("");
-   msg.hidden=true;box.hidden=false;actions.hidden=false;
+   box.innerHTML=fields.map(([k,v])=>field(k,v)).join("");
+   fullBox.innerHTML=fullFields.map(([k,v])=>field(k,v,["ملاحظات","رابط Zoom","سبب الإلغاء","سبب التأجيل"].includes(k))).join("");
+   financeBox.innerHTML=[["سعر الحصة",money(x.unit_price)],["سعر الدورة",x.course_price!=null?money(x.course_price):"غير محدد"],["المبلغ المحتسب",x.amount!=null?money(x.amount):x.status==="تمت"?"يُحسب حسب الحضور والتسعيرة":"يُحتسب بعد تسجيل الحضور"],["طريقة التدريس",modeText(x.delivery_mode)]].map(([k,v])=>field(k,v)).join("");
+   msg.hidden=true;homePage.hidden=false;actions.hidden=false;
    const edit=document.getElementById("editLessonButton");
-   edit.onclick=()=>{try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}location.href="/manassat-altahadi/?edit_lesson="+encodeURIComponent(x.id);};
+   edit.href="/manassat-altahadi/?edit_lesson="+encodeURIComponent(x.id);
+   try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}
+   showPage(new URLSearchParams(location.search).get("section")||"home",false);
    actions.querySelector(".zoom-entry")?.remove();
    if(x.delivery_mode==="zoom"&&x.zoom_link){try{const u=new URL(x.zoom_link);if(u.protocol==="https:"){const a=document.createElement("a");a.className="zoom-entry";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="🎥 الدخول إلى الحصة عبر Zoom";actions.insertBefore(a,edit);}}catch(_){}}
  }
