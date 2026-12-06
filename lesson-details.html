@@ -105,7 +105,14 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 </section>
 <section class="lesson-subpage" id="lessonRelationsPage" hidden>
 <button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
-<h2>التأجيل والإلغاء والتعويض</h2><div id="lessonRelations"></div>
+<h2>حالة الحصة والتأجيل والإلغاء والتعويض</h2><div id="lessonRelations"></div>
+<div class="subpanel">
+<h3>تحديث حالة الحصة</h3>
+<p id="currentLessonStatus" class="notice">الحالة الحالية: —</p>
+<button class="btn primary" id="markLessonCompleted" type="button">✓ تسجيل أن الحصة تمت</button>
+<button class="btn secondary" id="markLessonScheduled" type="button">إرجاع الحصة إلى مجدولة</button>
+<p class="muted" id="lessonStatusSaveStatus" role="status"></p>
+</div>
 <div class="subpanel">
 <h3>تسجيل تأجيل الحصة</h3>
 <label>التاريخ الجديد<input id="lessonDeferDate" type="date"></label>
@@ -178,6 +185,9 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    document.getElementById("lessonDeferStart").value=(deferParts[0]||"").trim();
    document.getElementById("lessonDeferEnd").value=(deferParts[1]||"").trim();
    document.getElementById("lessonCancelReason").value=x.cancellation_reason||"";
+   document.getElementById("currentLessonStatus").textContent="الحالة الحالية: "+(x.status||"غير محددة");
+   document.getElementById("markLessonCompleted").hidden=x.status==="تمت";
+   document.getElementById("markLessonScheduled").hidden=x.status==="مجدولة";
    fullBox.innerHTML=fullFields.map(([k,v])=>field(k,v,["ملاحظات","رابط Zoom","سبب الإلغاء","سبب التأجيل"].includes(k))).join("");
    financeBox.innerHTML=[["سعر الحصة",money(x.unit_price)],["سعر الدورة",x.course_price!=null?money(x.course_price):"غير محدد"],["المبلغ المحتسب",x.amount!=null?money(x.amount):x.status==="تمت"?"يُحسب حسب الحضور والتسعيرة":"يُحتسب بعد تسجيل الحضور"],["طريقة التدريس",modeText(x.delivery_mode)]].map(([k,v])=>field(k,v)).join("");
    msg.hidden=true;homePage.hidden=false;actions.hidden=false;
@@ -272,6 +282,19 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    catch(e){status.textContent="تعذر حفظ السعر: "+(e.message||"خطأ غير معروف");}
    finally{button.disabled=false;}
  });
+ async function updateLessonStatus(nextStatus,buttonId){
+   const button=document.getElementById(buttonId),status=document.getElementById("lessonStatusSaveStatus");
+   if(!lesson?.id)return;
+   button.disabled=true;status.textContent="جارٍ تحديث حالة الحصة…";
+   try{
+     await request({action:"daily_lessons_update",id:lesson.id,status:nextStatus});
+     status.textContent=nextStatus==="تمت"?"تم تسجيل الحصة على أنها تمت بنجاح.":"تمت إعادة الحصة إلى الحالة المجدولة.";
+     await loadRecord(lesson.id);
+   }catch(e){status.textContent="تعذر تحديث الحالة: "+(e.message||"خطأ غير معروف");}
+   finally{button.disabled=false;}
+ }
+ document.getElementById("markLessonCompleted").addEventListener("click",()=>updateLessonStatus("تمت","markLessonCompleted"));
+ document.getElementById("markLessonScheduled").addEventListener("click",()=>updateLessonStatus("مجدولة","markLessonScheduled"));
  document.getElementById("saveLessonDefer").addEventListener("click",async()=>{
    const button=document.getElementById("saveLessonDefer"),status=document.getElementById("lessonDeferStatus"),date=document.getElementById("lessonDeferDate").value,start=document.getElementById("lessonDeferStart").value,end=document.getElementById("lessonDeferEnd").value;
    if(!date||!start||!end||end<=start){status.textContent="حددي التاريخ ووقتي البداية والنهاية بشكل صحيح.";return;}
