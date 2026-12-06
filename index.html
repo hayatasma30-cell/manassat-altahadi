@@ -5991,11 +5991,12 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  document.addEventListener("click",function(event){
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   if(target.closest("#teacherNextLessonCard")){try{sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);}catch(_){}return;}
-  const card=target.closest("[data-lesson-card-open]");
+  /* بطاقات التقويم تبقى قابلة للفتح داخل الصفحة مثل التصميم الأصلي؛
+     الانتقال إلى صفحة مستقلة يكون فقط من زر صريح مخصص لذلك. */
+  if(target.closest("[data-lesson-card-open]"))return;
   const button=target.closest("[data-lesson-open],[data-calendar-details]");
-  if(card&&(target.closest("button,a,input,select,textarea")||(target.closest("summary")&&!target.closest("summary[data-lesson-card-open]"))))return;
-  const source=card||button;if(!source)return;
-  const id=source.getAttribute("data-lesson-card-open")||source.getAttribute("data-lesson-open")||source.getAttribute("data-calendar-details");if(!id)return;
+  const source=button;if(!source)return;
+  const id=source.getAttribute("data-lesson-open")||source.getAttribute("data-calendar-details");if(!id)return;
   event.preventDefault();event.stopImmediatePropagation();
   try{
    sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);
