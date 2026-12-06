@@ -41,28 +41,18 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 .zoom-missing{margin:12px 0;padding:10px 12px;border:1px solid #eadfbf;border-radius:11px;background:#fff9e9;color:#755d27;font-size:.82rem}
 #lessonActions .btn{min-height:45px;box-shadow:0 3px 0 #d6e5d2}
 </style>
-<style id="lesson-details-unified-v1">
-.subpanel{margin-top:16px;padding:15px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px #173d2508}
-.subpanel h2,.subpanel h3{margin:0 0 12px;color:var(--g);font-size:1.05rem}.subpanel h4{margin:14px 0 8px;color:var(--g)}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.relation-card{margin:10px 0;padding:13px;border:1px solid #dce8d8;border-radius:14px;background:#f8fbf6}
-.relation-card p{margin:5px 0;font-size:.88rem}
-.roster-row,.note-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #edf1e9;font-size:.86rem}
-.roster-row:last-child,.note-row:last-child{border-bottom:0}.roster-row span{color:var(--g);font-weight:700}.roster-row small{color:var(--muted)}
-.note-row{display:block}.note-row p{margin:3px 0}.note-row small,.muted{color:var(--muted);font-size:.82rem}
-.stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 12px}.stats span{padding:5px 9px;border-radius:9px;background:#eef6eb;color:#245d3a;font-size:.78rem;font-weight:700}
-.related-roster{margin-top:12px;padding-top:8px;border-top:1px dashed #d8e4d4}
-#lessonActions{display:flex;flex-direction:column;gap:9px}#lessonActions .btn{width:100%}
-</style></head>
+</head>
 <body>
 <header><div class="inner"><strong>منصة التحدي التعليمية · فضاء الأستاذة</strong></div></header>
 <main>
 <a class="back" href="index.html">→ العودة إلى فضاء الأستاذة</a>
 <section class="panel" id="lessonPanel">
-<div class="eyebrow" id="lessonEyebrow">إدارة الحصص</div>
+<div class="eyebrow">إدارة الحصص</div>
 <h1 class="title">تفاصيل الحصة</h1>
 <p class="notice" id="loadMessage">جارٍ تحميل تفاصيل الحصة…</p>
-<div class="grid" id="lessonDetails" hidden></div><div id="mainRoster"></div><div id="lessonRelations"></div><section id="lessonRecurrence" class="subpanel" hidden></section>
+<div class="grid" id="lessonDetails" hidden></div>
+<div id="mainRoster"></div>
+<div id="lessonRelations"></div>
 <div class="actions" id="lessonActions" hidden>
 <button class="btn secondary" type="button" id="editLessonButton">✏️ تعديل الحصة</button>
 
@@ -73,102 +63,113 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 <script>
 (function(){
  const box=document.getElementById("lessonDetails"),msg=document.getElementById("loadMessage"),actions=document.getElementById("lessonActions");
+ const rosterBox=document.getElementById("mainRoster"),relationsBox=document.getElementById("lessonRelations");
  const endpoint="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
- const params=new URLSearchParams(location.search),id=params.get("id");
- const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const params=new URLSearchParams(location.search);let currentId=params.get("id"),lesson=null;
+ const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const dateText=v=>{if(!v)return"غير محدد";const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Intl.DateTimeFormat("ar-DZ",{dateStyle:"full",timeZone:"UTC"}).format(new Date(m[1]+"-"+m[2]+"-"+m[3]+"T12:00:00Z")):String(v)};
  const modeText=v=>v==="in_person"?"حضوري":v==="zoom"?"عن بُعد (Zoom)":v||"غير محدد";
- const statusText=v=>v||"غير محددة",money=v=>Number(v||0).toLocaleString("fr-FR")+" دج";
+ const statusText=v=>v||"غير محددة";
+ const money=v=>v===undefined||v===null||v===""?"غير محدد":Number(v||0).toLocaleString("fr-FR")+" دج";
  const typeText=x=>x.lesson_type==="فردية"?"حصة فردية":x.lesson_category==="دورة مراجعة"?"دورة مراجعة":"حصة جماعية";
  async function request(payload){
    const token=localStorage.getItem("tahadi_teacher_token");
-   if(!token)throw new Error("انتهت جلسة الأستاذة. عودي إلى فضاء الأستاذة وسجلي الدخول مجددًا.");
+   if(!token)throw new Error("لم يتم العثور على جلسة الأستاذة. أعيدي تسجيل الدخول من المنصة ثم افتحي تفاصيل الحصة.");
    const response=await fetch(endpoint,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(payload)});
-   let data;try{data=await response.json()}catch(_){throw new Error("وصلت استجابة غير صالحة من خدمة الحصص.");}
+   let data;try{data=await response.json()}catch(_){throw new Error("تعذر قراءة استجابة خدمة الحصص.");}
    if(!response.ok||!data.ok)throw new Error(data.error||"تعذر تحميل بيانات الحصة.");
    return data;
  }
- function back(){let target="/manassat-altahadi/?v=20261206-standalone";try{const saved=sessionStorage.getItem("tahadi_lesson_return_url");if(saved){const u=new URL(saved,location.origin);if(u.origin===location.origin&&u.pathname.startsWith("/manassat-altahadi/"))target=u.pathname+u.search+u.hash;}}catch(_){}location.replace(target);}
- const backButton=document.querySelector(".back");
- if(backButton){backButton.href="#";backButton.addEventListener("click",e=>{e.preventDefault();back();});}
  function field(label,value,wide=false){if(value===undefined||value===null||String(value).trim()==="")return"";return '<div class="item '+(wide?"wide":"")+'"><span class="label">'+esc(label)+'</span><div class="value">'+esc(value)+'</div></div>';}
- function lessonFields(x){
+ function renderLesson(x){
+   lesson=x;currentId=String(x.id||currentId||"");
+   document.querySelector(".title").textContent=typeText(x)+" — "+(x.level||x.student_name||"تفاصيل الحصة");
    const fields=[
     ["نوع الحصة",typeText(x)],["المستوى",x.level],["التاريخ",dateText(x.lesson_date)],["التوقيت",x.lesson_time],
-    ["طريقة التدريس",modeText(x.delivery_mode)],["الحالة",statusText(x.status)],["اسم التلميذ",x.student_name],
+    ["طريقة التدريس",modeText(x.delivery_mode)],["حالة الحصة",statusText(x.status)],["التلميذ",x.student_name],
     ["المادة",x.subject],["التصنيف",x.lesson_category],["سعر الحصة",money(x.unit_price)],
-    ["سعر الدورة",x.lesson_category==="دورة مراجعة"?money(x.course_price):null],
-    ["نوع الدورة",x.lesson_category==="دورة مراجعة"?[x.course_kind,x.course_number,x.course_term].filter(Boolean).join(" · "):null],
+    ["سعر الدورة",x.course_price!=null?money(x.course_price):null],["نوع الدورة",[x.course_kind,x.course_number,x.course_term].filter(Boolean).join(" · ")],
     ["رابط Zoom",x.zoom_link],["تاريخ التأجيل",x.deferred_to_date?dateText(x.deferred_to_date):null],
-    ["موعد التأجيل",x.deferred_to_time],["تاريخ تسجيل الإنجاز",x.completed_at],
-    ["تاريخ الإلغاء",x.cancelled_at],["سبب الإلغاء",x.cancellation_reason],["تاريخ التأجيل في السجل",x.deferred_at],["ملاحظات",x.notes]
+    ["وقت التأجيل",x.deferred_to_time],["تاريخ الإنجاز",x.completed_at],["تاريخ الإلغاء",x.cancelled_at],
+    ["سبب الإلغاء",x.cancellation_reason],["تاريخ التأجيل في السجل",x.deferred_at],["سبب التأجيل",x.deferred_reason],
+    ["الحصة الأصلية المرتبطة",x.original_lesson_id],["الحصة التعويضية المرتبطة",x.replacement_lesson_id],
+    ["نوع الارتباط",x.relation_type],["مجموعة التكرار",x.recurrence_group_id],["ملاحظات",x.notes]
    ];
-   return fields.map(([k,v])=>field(k,v,k==="ملاحظات"||k==="رابط Zoom"||k==="سبب الإلغاء")).join("");
+   box.innerHTML=fields.map(([k,v])=>field(k,v,["ملاحظات","رابط Zoom","سبب الإلغاء","سبب التأجيل"].includes(k))).join("");
+   msg.hidden=true;box.hidden=false;actions.hidden=false;
+   const edit=document.getElementById("editLessonButton");
+   edit.onclick=()=>{try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}location.href="/manassat-altahadi/?edit_lesson="+encodeURIComponent(x.id);};
+   actions.querySelector(".zoom-entry")?.remove();
+   if(x.delivery_mode==="zoom"&&x.zoom_link){try{const u=new URL(x.zoom_link);if(u.protocol==="https:"){const a=document.createElement("a");a.className="zoom-entry";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="🎥 الدخول إلى الحصة عبر Zoom";actions.insertBefore(a,edit);}}catch(_){}}
  }
  function relationLabel(x,current){
-   if(String(x.id)===String(current.replacement_lesson_id))return current.relation_type==="completed_before"?"سجل الحصة المنجزة سابقًا":"الحصة التعويضية";
-   if(String(x.id)===String(current.original_lesson_id))return"الحصة الأصلية";
+   if(String(x.id)===String(current.replacement_lesson_id))return"الحصة التعويضية";
+   if(String(x.id)===String(current.original_lesson_id))return"الحصة الرئيسية / الأصلية";
    if(x.relation_type==="replacement")return"حصة تعويضية";
    if(x.relation_type==="completed_before"||x.status==="تمت من قبل")return"موعد أُنجز من قبل";
-   if(x.relation_type==="deferred_reschedule")return"موعد بديل لحصة مؤجلة";
+   if(x.status==="مؤجلة")return"حصة مؤجلة";
+   if(x.status==="ألغيت")return"حصة ملغاة";
    return"حصة مرتبطة";
+ }
+ function renderRelations(rows,current){
+   const unique=new Map();(rows||[]).forEach(x=>{if(x?.id&&String(x.id)!==String(current.id))unique.set(String(x.id),x);});
+   relationsBox.innerHTML='<section class="subpanel"><h2>سجل الحصة وعلاقاتها</h2>'+(unique.size?[...unique.values()].sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))).map(x=>'<article class="relation-card"><div class="section-head"><strong>'+esc(relationLabel(x,current))+'</strong><span class="status">'+esc(statusText(x.status))+'</span></div><p>'+esc(dateText(x.lesson_date))+' · '+esc(x.lesson_time||"غير محدد")+'</p><p>'+esc(typeText(x)+" · "+(x.level||x.student_name||""))+'</p><button class="btn secondary" type="button" data-open-related="'+esc(x.id)+'">فتح تفاصيل هذا السجل</button></article>').join(""):'<p class="muted">لا توجد حصص مرتبطة مسجلة لهذا الموعد.</p>')+'</section>';
  }
  async function loadRoster(x){
    try{
     const d=await request({action:"lesson_roster_list",lesson_id:x.id});
     const students=Array.isArray(d.students)?d.students:[],attendance=Array.isArray(d.attendance)?d.attendance:[];
     const ids=new Set([...(d.student_ids||[]).map(String),...(d.inactive_student_ids||[]).map(String),...students.map(s=>String(s.id))]);
-    const names=new Map(students.map(s=>[String(s.id),s.full_name||"تلميذ"]));
+    const names=new Map(students.map(s=>[String(s.id),s.full_name||s.name||"تلميذ"]));
     const statusNames={present:"حاضر",absent:"غائب",late:"متأخر",excused:"مبرر"};
     const attendanceMap=new Map(attendance.map(a=>[String(a.student_id),a]));
-    const rows=[...ids].map(studentId=>{const a=attendanceMap.get(studentId)||{},st=statusNames[a.status]||"لم يُسجل الحضور";return '<div class="roster-row"><strong>'+esc(names.get(studentId)||"تلميذ غير نشط")+'</strong><span>'+esc(st)+'</span>'+(a.is_chargeable?'<small>يُحتسب ماليًا</small>':"")+(a.note?'<small>'+esc(a.note)+'</small>':"")+'</div>';});
-    const counts={present:0,absent:0,late:0,excused:0,chargeable:0};
-    attendance.forEach(a=>{if(Object.prototype.hasOwnProperty.call(counts,a.status))counts[a.status]++;if(a.is_chargeable)counts.chargeable++;});
+    const rows=[...ids].map(sid=>{const a=attendanceMap.get(sid)||{};return '<div class="roster-row"><strong>'+esc(names.get(sid)||"تلميذ غير نشط")+'</strong><span>'+esc(statusNames[a.status]||"لم يُسجل الحضور")+'</span>'+(a.is_chargeable?'<small>يُحتسب ماليًا</small>':"")+(a.note?'<small>'+esc(a.note)+'</small>':"")+'</div>';});
+    const counts={present:0,absent:0,late:0,excused:0,chargeable:0};attendance.forEach(a=>{if(Object.prototype.hasOwnProperty.call(counts,a.status))counts[a.status]++;if(a.is_chargeable)counts.chargeable++;});
     const notes=Array.isArray(d.teacher_notes)?d.teacher_notes:[];
-    return '<section class="subpanel"><h3>التلاميذ والحضور</h3><div class="stats"><span>القائمة: '+ids.size+'</span><span>حاضر: '+counts.present+'</span><span>غائب: '+counts.absent+'</span><span>متأخر: '+counts.late+'</span><span>مبرر: '+counts.excused+'</span><span>قابل للاحتساب: '+counts.chargeable+'</span></div>'+(rows.length?rows.join(""):'<p class="muted">لا توجد قائمة تلاميذ محفوظة لهذه الحصة.</p>')+(notes.length?'<h4>ملاحظات الأستاذة على التلاميذ</h4>'+notes.map(n=>'<div class="note-row"><strong>'+esc(names.get(String(n.student_id))||"تلميذ")+'</strong><p>'+esc(n.note)+'</p><small>'+esc(dateText(n.note_date))+'</small></div>').join(""):"")+'</section>';
-   }catch(e){return '<section class="subpanel"><h3>التلاميذ والحضور</h3><p class="notice">'+esc(e.message||"تعذر تحميل قائمة الحضور.")+'</p></section>';}
+    rosterBox.innerHTML='<section class="subpanel"><h2>التلاميذ والحضور والملاحظات</h2><div class="stats"><span>القائمة: '+ids.size+'</span><span>حاضر: '+counts.present+'</span><span>غائب: '+counts.absent+'</span><span>متأخر: '+counts.late+'</span><span>مبرر: '+counts.excused+'</span><span>قابل للاحتساب: '+counts.chargeable+'</span></div>'+(rows.length?rows.join(""):'<p class="muted">لا توجد قائمة تلاميذ محفوظة لهذه الحصة.</p>')+(notes.length?'<h3>ملاحظات الأستاذة</h3>'+notes.map(n=>'<p>'+esc(names.get(String(n.student_id))||"تلميذ")+' — '+esc(n.note)+'</p>').join(""):"")+'</section>';
+   }catch(e){rosterBox.innerHTML='<section class="subpanel"><h2>التلاميذ والحضور والملاحظات</h2><p class="notice">'+esc(e.message||"تعذر تحميل قائمة الحضور.")+'</p></section>';}
  }
- async function main(){
+ async function loadRecord(id){
    if(!id){msg.textContent="رابط الحصة لا يحتوي على معرّف صالح.";return;}
-   msg.textContent="جارٍ تحميل سجل الحصة من قاعدة البيانات…";
-   const result=await request({action:"daily_lessons_get",id}),lesson=result.lesson;
-   if(!lesson||String(lesson.id)!==String(id))throw new Error("لم يتم العثور على سجل الحصة المطلوب.");
-   const relatedMap=new Map(),queue=[lesson.original_lesson_id,lesson.replacement_lesson_id].filter(Boolean);
-   (Array.isArray(result.related_lessons)?result.related_lessons:[]).forEach(x=>{if(x?.id&&String(x.id)!==String(lesson.id))relatedMap.set(String(x.id),x);});
-   relatedMap.forEach(x=>{queue.push(x.original_lesson_id,x.replacement_lesson_id);});
-   const visited=new Set([String(lesson.id)]);
-   while(queue.length&&relatedMap.size<12){
-     const linkedId=String(queue.shift()||"");if(!linkedId||visited.has(linkedId))continue;visited.add(linkedId);
-     try{
-       const extra=await request({action:"daily_lessons_get",id:linkedId});
-       if(extra.lesson&&String(extra.lesson.id)!==String(lesson.id)){
-         relatedMap.set(String(extra.lesson.id),extra.lesson);
-         queue.push(extra.lesson.original_lesson_id,extra.lesson.replacement_lesson_id);
+   let cached=null;try{cached=JSON.parse(sessionStorage.getItem("tahadi_selected_lesson")||"null");}catch(_){}
+   if(cached&&String(cached.id)===String(id))renderLesson(cached);
+   else {msg.hidden=false;msg.textContent="جارٍ تحميل تفاصيل الحصة من قاعدة البيانات…";}
+   try{
+     const result=await request({action:"daily_lessons_get",id});
+     const fresh=result.lesson;if(!fresh||String(fresh.id)!==String(id))throw new Error("لم يتم العثور على سجل الحصة المطلوب.");
+     renderLesson(fresh);
+     let related=Array.isArray(result.related_lessons)?result.related_lessons.slice():[];
+     for(const linkedId of [fresh.original_lesson_id,fresh.replacement_lesson_id].filter(Boolean)){
+       if(!related.some(x=>String(x.id)===String(linkedId))){
+         try{const extra=await request({action:"daily_lessons_get",id:linkedId});if(extra.lesson)related.push(extra.lesson);}catch(_){}
        }
-       (extra.related_lessons||[]).forEach(x=>{if(x?.id&&String(x.id)!==String(lesson.id)){relatedMap.set(String(x.id),x);queue.push(x.original_lesson_id,x.replacement_lesson_id);}});
-     }catch(_){}
+     }
+     renderRelations(related,fresh);
+     await loadRoster(fresh);
+     try{sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(fresh));}catch(_){}
+   }catch(e){
+     if(!lesson){msg.hidden=false;msg.textContent=e.message||"تعذر تحميل تفاصيل الحصة.";}
+     else msg.textContent="تعذر تحديث بعض البيانات من الخادم؛ المعروض هو آخر سجل محمّل.";
    }
-   const related=[...relatedMap.values()];
-   document.querySelector(".title").textContent=typeText(lesson)+" — "+(lesson.level||lesson.student_name||"تفاصيل الحصة");
-   document.getElementById("lessonEyebrow").textContent=lesson.relation_type==="replacement"?"الحصة التعويضية":lesson.relation_type==="completed_before"||lesson.status==="تمت من قبل"?"الموعد الأصلي · أُنجز من قبل":lesson.status==="مؤجلة"?"الحصة الرئيسية · مؤجلة":lesson.status==="ألغيت"?"الحصة الرئيسية · ملغاة":related.length?"الحصة الرئيسية":"سجل الحصة";
-   box.innerHTML=lessonFields(lesson);msg.hidden=true;box.hidden=false;
-   const timeline=document.getElementById("lessonRelations"),ordered=related.sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));
-   timeline.innerHTML=ordered.length?'<h2>الحصص المرتبطة بهذا السجل</h2>'+ordered.map(x=>'<article class="relation-card"><div class="section-head"><strong>'+esc(relationLabel(x,lesson))+'</strong><span class="status">'+esc(statusText(x.status))+'</span></div><p>'+esc(dateText(x.lesson_date))+' · '+esc(x.lesson_time||"غير محدد")+'</p><p>'+esc(typeText(x)+" · "+(x.level||x.student_name||""))+'</p><button class="btn secondary" type="button" data-open-related="'+esc(x.id)+'">فتح تفاصيل هذا السجل</button><div id="related-roster-'+esc(x.id)+'" class="related-roster"></div></article>').join(""):'<p class="notice">لا توجد سجلات مرتبطة مباشرة بهذه الحصة.</p>';
-   const recurrence=document.getElementById("lessonRecurrence");
-   if(result.recurrence?.enabled){recurrence.hidden=false;recurrence.innerHTML='<h2>التكرار الأسبوعي</h2><p>من '+esc(dateText(result.recurrence.start))+' إلى '+esc(dateText(result.recurrence.end))+'</p><div class="stats">'+(result.recurrence.dates||[]).map(x=>'<span>'+esc(dateText(x.date))+' · '+esc(x.status)+'</span>').join("")+'</div>';}
-   const relatedPanels=await Promise.all(ordered.map(async x=>({id:x.id,html:await loadRoster(x)})));
-   relatedPanels.forEach(x=>{const node=document.getElementById("related-roster-"+x.id);if(node)node.innerHTML=x.html;});
-   document.getElementById("mainRoster").innerHTML=await loadRoster(lesson);
-   actions.hidden=false;
-   const edit=document.getElementById("editLessonButton");
-   edit.onclick=()=>{try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}location.href="/manassat-altahadi/?edit_lesson="+encodeURIComponent(lesson.id)+"&v=20261206-standalone";};
-   if(lesson.delivery_mode==="zoom"&&lesson.zoom_link){try{const u=new URL(lesson.zoom_link);if(u.protocol==="https:"){const a=document.createElement("a");a.className="zoom-entry";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="🎥 الدخول إلى الحصة عبر Zoom";actions.insertBefore(a,edit);}}catch(_){}}
  }
- document.addEventListener("click",e=>{const b=e.target.closest("[data-open-related]");if(!b)return;try{sessionStorage.setItem("tahadi_lesson_return_url",location.href);}catch(_){}location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(b.dataset.openRelated)+"&v=20261206-standalone";});
- main().catch(e=>{msg.hidden=false;msg.textContent=e.message||"تعذر تحميل تفاصيل الحصة. أعيدي المحاولة.";});
+ document.querySelector(".back").addEventListener("click",e=>{
+   e.preventDefault();let target="/manassat-altahadi/";
+   try{const saved=sessionStorage.getItem("tahadi_lesson_return_url");if(saved){const u=new URL(saved,location.origin);if(u.origin===location.origin&&u.pathname.startsWith("/manassat-altahadi/"))target=u.pathname+u.search+u.hash;}}catch(_){}
+   location.href=target;
+ });
+ document.addEventListener("click",e=>{
+   const b=e.target.closest("[data-open-related]");if(!b)return;
+   const row=(JSON.parse(sessionStorage.getItem("tahadi_selected_lesson")||"null"));
+   if(row)try{sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(row));}catch(_){}
+   location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(b.dataset.openRelated);
+ });
+ window.addEventListener("popstate",()=>loadRecord(new URLSearchParams(location.search).get("id")));
+ loadRecord(currentId);
 })();
 </script>
 
-
+<script src="./workspace-autosave.js" defer></script>
+<script src="./writing-tools.js" defer></script>
+<script src="./tahadi-dialogs.js" defer></script>
 </body>
 </html>
