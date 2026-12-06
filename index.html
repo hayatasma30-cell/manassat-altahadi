@@ -3653,7 +3653,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
   }
   $("lessonWizardNext").addEventListener("click",()=>{if(!validateLessonWizardStep())return;lessonWizardStep=Math.min(3,lessonWizardStep+1);lessonMessage("");updateLessonWizard();});
   $("lessonWizardPrev").addEventListener("click",()=>{lessonWizardStep=Math.max(0,lessonWizardStep-1);lessonMessage("");updateLessonWizard();});
-  function resetLessonWizard(){lessonWizardStep=0;updateLessonWizard();}
+  function resetLessonWizard(){lessonWizardStep=0;const save=$("saveLessonBtn");if(save){save.disabled=false;delete save.dataset.saving;save.textContent=window.tahadiEditingLessonId?"حفظ التعديلات":"حفظ الحصة";}updateLessonWizard();}
   $("calendarAddLessonButton").addEventListener("click",()=>{window.tahadiEditingLessonId="";delete window.tahadiEditingScope;$("lessonRepeatWeekly").disabled=false;$("lessonRepeatWeekly").checked=false;$("lessonRepeatEndWrap").hidden=true;$("lessonRepeatEndWrap").style.display="none";setLessonPage("add");resetLessonWizard();window.scrollTo({top:0,behavior:"smooth"});});
   $("lessonEditorBackToCalendar").addEventListener("click",()=>{setLessonPage("calendar");window.scrollTo({top:0,behavior:"smooth"});});
   resetLessonWizard();
@@ -3822,6 +3822,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
     $("lessonRepeatStart").value=duplicate?date:(recurrence.start||date);
     $("lessonRepeatEnd").value=duplicate?date:(recurrence.end||date);
     window.tahadiEditingLessonId=duplicate?"":String(x.id);
+    $("saveLessonBtn").disabled=false;delete $("saveLessonBtn").dataset.saving;
     $("saveLessonBtn").textContent=duplicate?"حفظ الحصة الجديدة":"حفظ التعديلات";
     lessonWizardStep=0;window.updateLessonWizard();
     window.setLessonPage("add");
