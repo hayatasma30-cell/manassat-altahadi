@@ -5952,16 +5952,16 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 </style>
 
 
-<script id="tahadi-unified-lesson-navigation-v3">
+<script id="tahadi-unified-lesson-navigation-v4">
 (function(){
- if(window.__tahadiUnifiedLessonNavigationV3)return;
+ if(window.__tahadiUnifiedLessonNavigationV4)return;
  window.__tahadiUnifiedLessonNavigationV2=true;
  document.addEventListener("click",function(event){
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   if(target.closest("#teacherNextLessonCard")){try{sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);}catch(_){}return;}
   const card=target.closest("[data-lesson-card-open]");
   const button=target.closest("[data-lesson-open],[data-calendar-details]");
-  if(card&&target.closest("button,a,input,select,textarea,summary,details"))return;
+  if(card&&(target.closest("button,a,input,select,textarea")||(target.closest("summary")&&!target.closest("summary[data-lesson-card-open]"))))return;
   const source=card||button;if(!source)return;
   const id=source.getAttribute("data-lesson-card-open")||source.getAttribute("data-lesson-open")||source.getAttribute("data-calendar-details");if(!id)return;
   event.preventDefault();event.stopImmediatePropagation();
@@ -5971,7 +5971,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
    const lesson=rows.find(row=>String(row.id)===String(id));
    if(lesson)sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(lesson));
   }catch(_){}
-  location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(id)+"&v=20261206-restore2";
+  location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(id)+"&v=20261206-card-direct4";
  },true);
 })();
 </script>
