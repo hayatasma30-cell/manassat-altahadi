@@ -123,7 +123,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    if(!response.ok||!data.ok)throw new Error(data.error||"تعذر تحميل بيانات الحصة.");
    return data;
  }
- function field(label,value,wide=false){if(value===undefined||value===null||String(value).trim()==="")return"";return '<div class="item '+(wide?"wide":"")+'"><span class="label">'+esc(label)+'</span><div class="value">'+esc(value)+'</div></div>';}
+ function field(label,value,wide=false){if(value===undefined||value===null||String(value).trim()==="")return"";const direction=["التوقيت","وقت التأجيل"].includes(label)?' dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:isolate;display:block"':"";return '<div class="item '+(wide?"wide":"")+'"><span class="label">'+esc(label)+'</span><div class="value"'+direction+'>'+esc(value)+'</div></div>';}
  function renderLesson(x){
    lesson=x;currentId=String(x.id||currentId||"");
    document.querySelector(".title").textContent=typeText(x)+" — "+(x.level||x.student_name||"تفاصيل الحصة");
