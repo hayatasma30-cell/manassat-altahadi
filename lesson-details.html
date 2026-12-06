@@ -145,8 +145,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    document.getElementById("openRosterManager").href="/manassat-altahadi/?lesson_action=roster&id="+encodeURIComponent(x.id);
    try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}
    showPage(new URLSearchParams(location.search).get("section")||"home",false);
-   actions.querySelector(".zoom-entry")?.remove();
-   if(x.delivery_mode==="zoom"&&x.zoom_link){try{const u=new URL(x.zoom_link);if(u.protocol==="https:"){const a=document.createElement("a");a.className="zoom-entry";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="🎥 الدخول إلى الحصة عبر Zoom";actions.insertBefore(a,edit);}}catch(_){}}
+
  }
  function relationLabel(x,current){
    if(String(x.id)===String(current.replacement_lesson_id))return"الحصة التعويضية";
