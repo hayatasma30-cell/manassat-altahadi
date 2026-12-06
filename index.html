@@ -3980,7 +3980,9 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
           requestAnimationFrame(()=>{
             const selector='[data-roster-open="'+CSS.escape(String(requestedLessonActionId))+'"]';
             const rosterButton=document.querySelector("#lessonCalendarDayDetails "+selector);
-            const manageButton=document.querySelector("#lessonCalendarDayDetails [data-lesson-actions-toggle]");
+            const lessonCard=document.querySelector('#lessonCalendarDayDetails [data-lesson-card-open="'+CSS.escape(String(requestedLessonActionId))+'"]');
+            const lessonEntry=lessonCard&&lessonCard.closest(".calendar-lesson-entry");
+            const manageButton=lessonEntry&&lessonEntry.querySelector("[data-lesson-actions-toggle]");
             if(requestedLessonAction==="roster"&&rosterButton)rosterButton.click();
             else if(requestedLessonAction==="manage"&&manageButton)manageButton.click();
             else lessonMessage("تم فتح الحصة، لكن تعذر إظهار قسم الإدارة المطلوب.", "error");
