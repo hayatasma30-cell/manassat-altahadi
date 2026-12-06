@@ -258,7 +258,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    if(!level||!date||!start||!end||end<=start){status.textContent="أكملي المستوى والتاريخ ووقت البداية والنهاية بشكل صحيح.";return;}
    button.disabled=true;status.textContent="جارٍ حفظ التعديلات…";
    try{
-     await request({action:"daily_lessons_series_mutation",operation:"edit",scope:"this",id:lesson.id,lesson:{lesson_date:date,lesson_time:start+"–"+end,level,delivery_mode:document.getElementById("editLessonMode").value,notes:document.getElementById("editLessonNotes").value.trim(),unit_price:Number(lesson.unit_price||0),lesson_type:lesson.lesson_type||"جماعية",lesson_category:lesson.lesson_category||"عادية",subject:lesson.subject||"علوم طبيعية",zoom_link:lesson.zoom_link||"",student_name:lesson.student_name||"",student_id:lesson.student_id||null}});
+     await request({action:"daily_lessons_series_mutation",operation:"edit",scope:"this",id:lesson.id,lesson:{lesson_date:date,lesson_time:start+"–"+end,level,delivery_mode:document.getElementById("editLessonMode").value,notes:document.getElementById("editLessonNotes").value.trim(),unit_price:Number(lesson.unit_price||0),lesson_type:lesson.lesson_type||"جماعية",lesson_category:lesson.lesson_category||"عادية",subject:lesson.subject||"علوم طبيعية",zoom_link:lesson.zoom_link||"",student_name:lesson.student_name||"",student_id:lesson.student_id||null},recurrence:{enabled:false,start:date,end:date}});
      status.textContent="تم حفظ معلومات الحصة بنجاح.";await loadRecord(lesson.id);
    }catch(e){status.textContent="تعذر الحفظ: "+(e.message||"خطأ غير معروف");}
    finally{button.disabled=false;}
