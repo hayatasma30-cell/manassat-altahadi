@@ -88,7 +88,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    if(!response.ok||!data.ok)throw new Error(data.error||"تعذر تحميل بيانات الحصة.");
    return data;
  }
- function back(){let target="index.html";try{const saved=sessionStorage.getItem("tahadi_lesson_return_url");if(saved){const u=new URL(saved,location.origin);if(u.origin===location.origin)target=u.pathname+u.search+u.hash;}}catch(_){}location.href=target;}
+ function back(){let target="/manassat-altahadi/?v=20261206-standalone";try{const saved=sessionStorage.getItem("tahadi_lesson_return_url");if(saved){const u=new URL(saved,location.origin);if(u.origin===location.origin&&u.pathname.startsWith("/manassat-altahadi/"))target=u.pathname+u.search+u.hash;}}catch(_){}location.replace(target);}
  const backButton=document.querySelector(".back");
  if(backButton){backButton.href="#";backButton.addEventListener("click",e=>{e.preventDefault();back();});}
  function field(label,value,wide=false){if(value===undefined||value===null||String(value).trim()==="")return"";return '<div class="item '+(wide?"wide":"")+'"><span class="label">'+esc(label)+'</span><div class="value">'+esc(value)+'</div></div>';}
@@ -161,16 +161,14 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    document.getElementById("mainRoster").innerHTML=await loadRoster(lesson);
    actions.hidden=false;
    const edit=document.getElementById("editLessonButton");
-   edit.onclick=()=>{try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}location.href="index.html?edit_lesson="+encodeURIComponent(lesson.id);};
+   edit.onclick=()=>{try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}location.href="/manassat-altahadi/?edit_lesson="+encodeURIComponent(lesson.id)+"&v=20261206-standalone";};
    if(lesson.delivery_mode==="zoom"&&lesson.zoom_link){try{const u=new URL(lesson.zoom_link);if(u.protocol==="https:"){const a=document.createElement("a");a.className="zoom-entry";a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="🎥 الدخول إلى الحصة عبر Zoom";actions.insertBefore(a,edit);}}catch(_){}}
  }
- document.addEventListener("click",e=>{const b=e.target.closest("[data-open-related]");if(!b)return;try{sessionStorage.setItem("tahadi_lesson_return_url",location.href);}catch(_){}location.href="lesson-details.html?id="+encodeURIComponent(b.dataset.openRelated);});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-open-related]");if(!b)return;try{sessionStorage.setItem("tahadi_lesson_return_url",location.href);}catch(_){}location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(b.dataset.openRelated)+"&v=20261206-standalone";});
  main().catch(e=>{msg.hidden=false;msg.textContent=e.message||"تعذر تحميل تفاصيل الحصة. أعيدي المحاولة.";});
 })();
 </script>
 
-<script src="./workspace-autosave.js" defer></script>
-<script src="./writing-tools.js" defer></script>
-<script src="./tahadi-dialogs.js" defer></script>
+
 </body>
 </html>
