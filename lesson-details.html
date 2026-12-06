@@ -133,12 +133,24 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    msg.textContent="جارٍ تحميل سجل الحصة من قاعدة البيانات…";
    const result=await request({action:"daily_lessons_get",id}),lesson=result.lesson;
    if(!lesson||String(lesson.id)!==String(id))throw new Error("لم يتم العثور على سجل الحصة المطلوب.");
-   const related=Array.isArray(result.related_lessons)?result.related_lessons:[],relationIds=new Set(related.map(x=>String(x.id)));
-   for(const linkedId of [lesson.original_lesson_id,lesson.replacement_lesson_id].filter(Boolean)){
-     if(!relationIds.has(String(linkedId))){try{const extra=await request({action:"daily_lessons_get",id:linkedId});if(extra.lesson){related.push(extra.lesson);relationIds.add(String(extra.lesson.id));}}catch(_){}}
+   const relatedMap=new Map(),queue=[lesson.original_lesson_id,lesson.replacement_lesson_id].filter(Boolean);
+   (Array.isArray(result.related_lessons)?result.related_lessons:[]).forEach(x=>{if(x?.id&&String(x.id)!==String(lesson.id))relatedMap.set(String(x.id),x);});
+   relatedMap.forEach(x=>{queue.push(x.original_lesson_id,x.replacement_lesson_id);});
+   const visited=new Set([String(lesson.id)]);
+   while(queue.length&&relatedMap.size<12){
+     const linkedId=String(queue.shift()||"");if(!linkedId||visited.has(linkedId))continue;visited.add(linkedId);
+     try{
+       const extra=await request({action:"daily_lessons_get",id:linkedId});
+       if(extra.lesson&&String(extra.lesson.id)!==String(lesson.id)){
+         relatedMap.set(String(extra.lesson.id),extra.lesson);
+         queue.push(extra.lesson.original_lesson_id,extra.lesson.replacement_lesson_id);
+       }
+       (extra.related_lessons||[]).forEach(x=>{if(x?.id&&String(x.id)!==String(lesson.id)){relatedMap.set(String(x.id),x);queue.push(x.original_lesson_id,x.replacement_lesson_id);}});
+     }catch(_){}
    }
+   const related=[...relatedMap.values()];
    document.querySelector(".title").textContent=typeText(lesson)+" — "+(lesson.level||lesson.student_name||"تفاصيل الحصة");
-   document.getElementById("lessonEyebrow").textContent=lesson.relation_type==="replacement"?"سجل الحصة التعويضية":lesson.status==="مؤجلة"?"سجل الحصة المؤجلة":lesson.status==="ألغيت"?"سجل الحصة الملغاة":"السجل الكامل للحصة";
+   document.getElementById("lessonEyebrow").textContent=lesson.relation_type==="replacement"?"الحصة التعويضية":lesson.relation_type==="completed_before"||lesson.status==="تمت من قبل"?"الموعد الأصلي · أُنجز من قبل":lesson.status==="مؤجلة"?"الحصة الرئيسية · مؤجلة":lesson.status==="ألغيت"?"الحصة الرئيسية · ملغاة":related.length?"الحصة الرئيسية":"سجل الحصة";
    box.innerHTML=lessonFields(lesson);msg.hidden=true;box.hidden=false;
    const timeline=document.getElementById("lessonRelations"),ordered=related.sort((a,b)=>String(a.lesson_date||"").localeCompare(String(b.lesson_date||""))||String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));
    timeline.innerHTML=ordered.length?'<h2>الحصص المرتبطة بهذا السجل</h2>'+ordered.map(x=>'<article class="relation-card"><div class="section-head"><strong>'+esc(relationLabel(x,lesson))+'</strong><span class="status">'+esc(statusText(x.status))+'</span></div><p>'+esc(dateText(x.lesson_date))+' · '+esc(x.lesson_time||"غير محدد")+'</p><p>'+esc(typeText(x)+" · "+(x.level||x.student_name||""))+'</p><button class="btn secondary" type="button" data-open-related="'+esc(x.id)+'">فتح تفاصيل هذا السجل</button><div id="related-roster-'+esc(x.id)+'" class="related-roster"></div></article>').join(""):'<p class="notice">لا توجد سجلات مرتبطة مباشرة بهذه الحصة.</p>';
