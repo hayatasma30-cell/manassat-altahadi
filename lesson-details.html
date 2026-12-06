@@ -78,6 +78,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 <button class="btn secondary" type="button" data-lesson-page="finance">💰 المبلغ والحساب</button>
 <button class="btn secondary" type="button" data-lesson-page="relations">🔁 التأجيل والإلغاء والتعويض</button>
 <a class="btn primary" id="editLessonButton" href="#">✏️ تعديل الحصة</a>
+<a class="btn secondary" id="manageLessonButton" href="#">⚙️ حالة الحصة والتأجيل والإلغاء</a>
 </div>
 </section>
 <section class="lesson-subpage" id="lessonInfoPage" hidden>
@@ -86,7 +87,7 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 </section>
 <section class="lesson-subpage" id="lessonRosterPage" hidden>
 <button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
-<h2>التلاميذ والحضور والملاحظات</h2><div id="mainRoster"></div>
+<h2>التلاميذ والحضور والملاحظات</h2><a class="btn primary" id="openRosterManager" href="#">فتح إدارة قائمة التلاميذ والحضور</a><div id="mainRoster"></div>
 </section>
 <section class="lesson-subpage" id="lessonFinancePage" hidden>
 <button class="btn secondary lesson-page-back" type="button" data-lesson-back>← العودة إلى الحصة</button>
@@ -148,6 +149,8 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
    msg.hidden=true;homePage.hidden=false;actions.hidden=false;
    const edit=document.getElementById("editLessonButton");
    edit.href="/manassat-altahadi/?edit_lesson="+encodeURIComponent(x.id);
+   document.getElementById("manageLessonButton").href="/manassat-altahadi/?lesson_action=manage&id="+encodeURIComponent(x.id);
+   document.getElementById("openRosterManager").href="/manassat-altahadi/?lesson_action=roster&id="+encodeURIComponent(x.id);
    try{sessionStorage.setItem("tahadi_edit_lesson_return_url",location.href);}catch(_){}
    showPage(new URLSearchParams(location.search).get("section")||"home",false);
    actions.querySelector(".zoom-entry")?.remove();
