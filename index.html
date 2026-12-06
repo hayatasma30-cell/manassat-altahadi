@@ -3333,8 +3333,7 @@ window.addEventListener("unhandledrejection",function(e){
         .report-breakdown td{text-align:right;white-space:pre-line;color:#5e705f;font-size:8pt}
         footer{margin-top:22px;padding-top:9px;border-top:1px solid #d5dfd4;text-align:center;font-size:8pt;color:#738174}
         @media print{body{padding:0}}`;
-      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script>
-</body></html>';
+      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script></body></html>';
       const reportBlob=new Blob([reportHtml],{type:"text/html;charset=utf-8"});
       const reportUrl=URL.createObjectURL(reportBlob);
       const reportWindow=window.open(reportUrl,"_blank");
