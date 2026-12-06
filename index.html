@@ -3349,7 +3349,7 @@ window.addEventListener("unhandledrejection",function(e){
    const lesson=rows.find(row=>String(row.id)===String(id));
    if(lesson)sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(lesson));
   }catch(_){}
-  location.href="lesson-details.html?id="+encodeURIComponent(id);
+  location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(id)+"&v=20261206-1338";
  },true);
 })();
 </script>
