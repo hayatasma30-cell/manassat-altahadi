@@ -3333,26 +3333,7 @@ window.addEventListener("unhandledrejection",function(e){
         .report-breakdown td{text-align:right;white-space:pre-line;color:#5e705f;font-size:8pt}
         footer{margin-top:22px;padding-top:9px;border-top:1px solid #d5dfd4;text-align:center;font-size:8pt;color:#738174}
         @media print{body{padding:0}}`;
-      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script><script id="tahadi-unified-lesson-navigation-v1">
-(function(){
- if(window.__tahadiUnifiedLessonNavigationV1)return;
- window.__tahadiUnifiedLessonNavigationV1=true;
- document.addEventListener("click",function(event){
-  const target=event.target instanceof Element?event.target:null;if(!target)return;
-  if(target.closest("#teacherNextLessonCard")){try{sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);}catch(_){}return;}
-  const button=target.closest("[data-lesson-open],[data-calendar-details]");if(!button)return;
-  const id=button.getAttribute("data-lesson-open")||button.getAttribute("data-calendar-details");if(!id)return;
-  event.preventDefault();event.stopImmediatePropagation();
-  try{
-   sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);
-   const rows=Array.isArray(window.tahadiLoadedLessonRows)?window.tahadiLoadedLessonRows:[];
-   const lesson=rows.find(row=>String(row.id)===String(id));
-   if(lesson)sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(lesson));
-  }catch(_){}
-  location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(id)+"&v=20261206-restore2";
- },true);
-})();
-</script>
+      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script>
 </body></html>';
       const reportBlob=new Blob([reportHtml],{type:"text/html;charset=utf-8"});
       const reportUrl=URL.createObjectURL(reportBlob);
@@ -5971,3 +5952,24 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
 #incomeCalendarDayDetails button[data-income-day-print]{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:48px;margin:0 0 14px;padding:12px;border:1px solid #b9d5b8;border-radius:14px;background:#f1f8ee;color:#185b35;font-weight:800;position:relative;z-index:2}
 </style>
 
+
+<script id="tahadi-unified-lesson-navigation-v2">
+(function(){
+ if(window.__tahadiUnifiedLessonNavigationV2)return;
+ window.__tahadiUnifiedLessonNavigationV2=true;
+ document.addEventListener("click",function(event){
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  if(target.closest("#teacherNextLessonCard")){try{sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);}catch(_){}return;}
+  const button=target.closest("[data-lesson-open],[data-calendar-details]");if(!button)return;
+  const id=button.getAttribute("data-lesson-open")||button.getAttribute("data-calendar-details");if(!id)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  try{
+   sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);
+   const rows=Array.isArray(window.tahadiLoadedLessonRows)?window.tahadiLoadedLessonRows:[];
+   const lesson=rows.find(row=>String(row.id)===String(id));
+   if(lesson)sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(lesson));
+  }catch(_){}
+  location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(id)+"&v=20261206-restore2";
+ },true);
+})();
+</script>
