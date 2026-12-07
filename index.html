@@ -2923,7 +2923,7 @@ window.addEventListener("unhandledrejection",function(e){
         const rows=Array.from(groups[category.key][level.key].values()).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
         const total=rows.reduce((n,x)=>n+x.total,0);
         if(!rows.length)return "";
-        const sessionLabel=item=>({present:"✓ حاضر",absent:"✗ غائب",deferred:"مؤجّلة",cancelled:"ملغاة",pending:"بانتظار الإنجاز"})[item.status]||"غير محددة";
+        const sessionLabel=item=>({present:"✓ حاضر",absent:"✗ غائب",deferred:"حصة تعويضية",cancelled:"ملغاة",pending:"بانتظار الإنجاز"})[item.status]||"غير محددة";
         const sessionClass=item=>item.status==="present"?"is-present":item.status==="absent"?"is-absent":item.status==="deferred"?"is-deferred":item.status==="cancelled"?"is-cancelled":"is-pending";
         const sessionDetail=item=>item.status==="deferred"?(item.deferredDate?'<small class="session-detail">الموعد الجديد: '+safeText(item.deferredDate)+(item.deferredTime?' · '+safeText(item.deferredTime):'')+'</small>':'<small class="session-detail">لم يُحدد موعد بديل</small>'):item.status==="cancelled"&&item.reason?'<small class="session-detail">'+safeText(item.reason)+'</small>':'';
         const sessionCells=st=>Array.from({length:4},(_,n)=>{const item=st.sessions.slice().sort((a,b)=>a.date.localeCompare(b.date))[n];return '<td class="session-cell">'+(item?'<b class="'+sessionClass(item)+'">'+sessionLabel(item)+'</b><small>'+safeText(item.date)+'</small>'+sessionDetail(item):'<span class="not-scheduled">لم تُبرمج</span>')+'</td>';}).join("");
