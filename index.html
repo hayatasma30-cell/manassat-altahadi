@@ -2315,6 +2315,7 @@ window.addEventListener("unhandledrejection",function(e){
     if(!options.preserveScroll)window.scrollTo({top:0,behavior:"smooth"});
     if(id!=="loginView")setTimeout(saveTeacherPagePosition,80);
   }
+  window.showView = showView;
   document.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => showView(btn.dataset.view)));
   document.querySelector('[data-view="incomeView"]')?.addEventListener("click",()=>{if(typeof showIncomeHome==="function")showIncomeHome();});
   // دعم زر الرجوع في الهاتف داخل قسم المداخيل بدل مغادرة المنصة.
