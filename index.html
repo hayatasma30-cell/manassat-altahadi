@@ -3164,6 +3164,57 @@ window.addEventListener("unhandledrejection",function(e){
   });
 })();
 </script>
+
+<style id="tahadi-category-pages-v2">
+/* Keep the sidebar compact: category contents live only on their dedicated pages. */
+@media (min-width:760px){
+ .wrap>.platform-sections .platform-sections-content{display:grid!important}
+ .wrap>.platform-sections .section-category>.category-buttons,
+ .wrap>.platform-sections .section-category>.category-back-button{display:none!important}
+ .wrap>.platform-sections .section-category{overflow:hidden!important}
+ .wrap>.platform-sections .section-category>summary{cursor:pointer!important}
+}
+</style>
+<script id="tahadi-category-pages-v2">
+(function(){
+ const nav=document.querySelector(".platform-sections");
+ const wrap=document.querySelector(".wrap");
+ if(!nav||!wrap)return;
+ const groups=[...nav.querySelectorAll(":scope > .platform-sections-content > .section-category")];
+ const ids=["tahadiStudentsCategoryView","tahadiLibraryCategoryView","tahadiFinanceCategoryView"];
+ function openPage(group,index){
+   groups.forEach(g=>{g.open=false;g.hidden=false;});
+   const id=ids[index];
+   if(!id||!document.getElementById(id))return;
+   document.querySelectorAll(".view").forEach(v=>{
+     const active=v.id===id;
+     v.classList.toggle("active",active);
+     v.style.display=active?"block":"none";
+     v.setAttribute("aria-hidden",active?"false":"true");
+   });
+   try{sessionStorage.setItem("tahadi_last_view",id);localStorage.setItem("tahadi_last_view_persistent",id);}catch(_){}
+   window.scrollTo({top:0,behavior:"smooth"});
+ }
+ nav.addEventListener("click",function(e){
+   const summary=e.target.closest(".section-category > summary");
+   if(!summary)return;
+   const group=summary.parentElement;
+   const index=groups.indexOf(group);
+   if(index<0||index>2)return;
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   openPage(group,index);
+ },true);
+ nav.addEventListener("keydown",function(e){
+   const summary=e.target.closest(".section-category > summary");
+   if(!summary||(e.key!=="Enter"&&e.key!==" "))return;
+   const index=groups.indexOf(summary.parentElement);
+   if(index<0||index>2)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   openPage(summary.parentElement,index);
+ },true);
+})();
+</script>
 </body></html>';
     }
     button.addEventListener("click",async()=>{
