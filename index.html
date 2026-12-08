@@ -1670,6 +1670,59 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
   #homeView .category-buttons{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
+
+<style id="tahadi-desktop-sidebar-v4">
+/* Persistent desktop sidebar. Original navigation controls and destinations are retained. */
+@media (min-width:1100px){
+ body{background:#f4f6f1!important}
+ .topbar{position:sticky!important;top:0!important;z-index:100!important;padding:12px 30px!important}
+ .top-inner{max-width:none!important;width:100%!important}
+ .wrap{max-width:none!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:28px 34px 36px 370px!important}
+ #homeView{width:100%!important;max-width:none!important}
+ .platform-sections{position:fixed!important;z-index:90!important;right:22px!important;top:104px!important;bottom:20px!important;width:318px!important;margin:0!important;padding:14px!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;border:1px solid #dbe5d7!important;border-radius:22px!important;background:#fff!important;box-shadow:0 12px 36px rgba(25,61,37,.12)!important}
+ .platform-sections-entry{display:flex!important;position:sticky!important;top:-14px!important;z-index:2!important;margin:-14px -14px 12px!important;padding:20px 18px!important;border:0!important;border-bottom:1px solid #e4eadf!important;border-radius:22px 22px 0 0!important;background:#173f35!important;color:#fff!important;box-shadow:none!important}
+ .platform-sections-entry .entry-icon{background:#ffffff20!important;color:#fff!important}
+ .platform-sections-entry small{color:#d6e6d8!important}
+ .platform-sections-entry .entry-arrow{display:none!important}
+ .platform-sections-content{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin:0!important}
+ .platform-sections:not([open])>.platform-sections-content,.platform-sections[open]>.platform-sections-content{display:grid!important}
+ .section-category{display:block!important;margin:0!important;border:1px solid #e0e9dc!important;border-radius:15px!important;background:#fbfcfa!important;box-shadow:none!important}
+ .section-category>summary{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;min-height:54px!important;padding:12px 13px!important;color:#214d3a!important}
+ .section-category>summary .category-title{font-size:.92rem!important;font-weight:800!important;flex:1!important}
+ .section-category>summary small{display:none!important}
+ .section-category>summary .category-arrow{position:static!important;transform:none!important;color:#78927b!important}
+ .section-category[open]>summary .category-arrow{transform:rotate(45deg)!important}
+ .section-category:not([open])>.category-buttons,.section-category[open]>.category-buttons{display:grid!important;grid-template-columns:1fr!important;gap:7px!important;padding:0 9px 10px!important}
+ .section-category>.category-back-button{display:none!important}
+ .category-buttons .menu-btn{display:flex!important;min-height:58px!important;box-sizing:border-box!important;padding:9px 11px!important;gap:10px!important;border:1px solid #e1eade!important;border-bottom:2px solid #9bbca0!important;border-radius:12px!important;background:#fff!important;box-shadow:0 2px 5px rgba(26,73,39,.05)!important;text-decoration:none!important}
+ .category-buttons .menu-btn:nth-child(n){border-color:#e1eade!important;border-bottom-color:#9bbca0!important;background:#fff!important;box-shadow:0 2px 5px rgba(26,73,39,.05)!important}
+ .category-buttons .menu-btn .menu-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important;font-size:1rem!important}
+ .category-buttons .menu-btn .menu-copy strong{font-size:.82rem!important;color:#263b2d!important}
+ .category-buttons .menu-btn .menu-copy small{font-size:.69rem!important;line-height:1.35!important}
+ .category-buttons .menu-btn .chev{font-size:1rem!important}
+ .teacher-command-panel{display:grid!important;grid-template-columns:minmax(220px,.65fr) minmax(0,2fr)!important;gap:22px!important;padding:24px!important;margin:0 0 24px!important;border-radius:20px!important}
+ .command-top{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:12px!important}
+ .live-clock-wrap{width:100%!important;box-sizing:border-box!important}
+ .command-next-lesson{margin:0!important;padding:22px!important}
+ .teacher-lesson-facts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+ .teacher-lesson-facts>div{padding:12px!important;border-radius:12px!important;background:#f5f8f2!important}
+ .view.active{max-width:none!important;width:100%!important}
+ .view-head{margin:4px 0 22px!important}
+ .view-head h2{font-size:1.55rem!important}
+ .panel{padding:24px!important;border-radius:18px!important}
+ .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+ #studentsList{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+}
+@media (min-width:1100px) and (max-width:1399px){
+ .wrap{padding-left:350px!important;padding-right:26px!important}
+ .platform-sections{width:300px!important;right:16px!important}
+ .teacher-command-panel{grid-template-columns:1fr!important}
+}
+@media (max-width:1099px){
+ .platform-sections{position:static!important;width:auto!important;max-width:none!important}
+}
+</style>
+
 </head>
 <body>
 <div class="topbar"><div class="top-inner"><div class="brand"><img class="brand-logo" src="file_00000000aa0081f484bc7f93b3e54448.png" alt="شعار منصة التحدي"><span class="brand-text">منصة التحدي<small>التعليم • التميز • المتابعة</small></span></div><div class="teacher-chip"><div class="avatar">👩‍🏫</div><span>فضاء الأستاذة</span><button class="logout" id="topLogout" type="button" hidden>خروج ↗</button></div></div></div>
@@ -1677,6 +1730,9 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 <section id="homeView" class="view active">
 <section class="teacher-command-panel" aria-label="لوحة الأستاذة" dir="rtl"><div class="command-top"><div class="command-heading"><span class="command-kicker">لوحة الأستاذة</span><h2>وقتي ومهامي</h2></div><div class="live-clock-wrap"><span id="teacherLiveDate">جارٍ تحميل التاريخ…</span></div></div><section class="command-next-lesson lesson-card-clickable" id="teacherNextLessonCard" aria-label="الحصة القادمة" role="button" tabindex="0"><div class="command-next-lesson-head"><span>🎓 الحصة القادمة</span><span class="teacher-remaining-icon" aria-hidden="true">⏰</span><strong id="teacherNextLessonCountdown" class="command-next-lesson-countdown">—</strong></div><strong id="teacherNextLessonTitle">—</strong><small id="teacherNextLessonStatus" class="muted" role="status" style="display:block;margin-top:5px"></small><div class="teacher-lesson-facts"><div><small>اليوم</small><strong id="teacherNextLessonDay">—</strong></div><div><small>الساعة</small><strong id="teacherNextLessonTime">—</strong></div><div><small>الطريقة</small><strong id="teacherNextLessonMode">—</strong></div></div></section></section>
 
+
+<div id="sessionActions" style="display:none;margin-top:18px"><button class="primary" id="logoutBtn" type="button">تسجيل الخروج</button></div>
+</section>
 <details class="platform-sections">
 <summary class="platform-sections-entry"><span class="entry-icon">☰</span><span><strong>أقسام المنصة</strong><small>اضغطي هنا للوصول إلى جميع خدمات المنصة</small></span><span class="entry-arrow">＋</span></summary>
 <div class="platform-sections-content">
@@ -1707,8 +1763,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 </div></details>
 </div>
 </details>
-<div id="sessionActions" style="display:none;margin-top:18px"><button class="primary" id="logoutBtn" type="button">تسجيل الخروج</button></div>
-</section>
+
 <section id="winnersBoardSettingsView" class="view"><div class="view-head"><button class="back" data-home type="button">→ الرئيسية</button><h2>🏆 لوحة الفائزين</h2></div><section id="winnersBoardSettings" class="panel" style="margin:18px 0 4px;padding:15px 17px;border:1px solid #dce8d9;border-radius:16px;background:#fbfdf9"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><strong style="color:#205b39">⚙️ إعدادات عرض لوحة الفائزين</strong><p style="margin:5px 0 0;color:#68776c;font-size:.88rem">التحكم في ظهور اللوحة في الصفحة الرئيسية لفضاء التلميذ، دون حذف أسماء الفائزين.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="showWinnersBoardBtn" class="secondary" style="min-height:40px;border-radius:11px;padding:8px 14px">إظهار اللوحة</button><button type="button" id="hideWinnersBoardBtn" class="secondary" style="min-height:40px;border-radius:11px;padding:8px 14px">إخفاء اللوحة</button></div></div><p id="winnersBoardSettingStatus" role="status" style="margin:10px 0 0;color:#47704f;font-size:.88rem">جارٍ تحميل حالة اللوحة…</p><div style="margin-top:18px;border-top:1px solid #e2eadf;padding-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="color:#205b39">🏆 قائمة الفائزين المعتمدين</strong><button type="button" id="refreshWinnersListBtn" class="secondary" style="min-height:36px;padding:6px 12px;border-radius:10px">تحديث القائمة</button></div><p id="winnersListStatus" class="muted" style="margin:8px 0">جارٍ تحميل الفائزين…</p><div id="teacherWinnersList" style="display:grid;gap:9px;margin-top:10px"></div></div></section></section>
 <section id="learningResourcesView" class="view">
 <div class="view-head"><button class="back" data-home type="button">→ الرئيسية</button><h2>🔐 إدارة إتاحة المحتوى</h2></div><section class="panel" id="selectiveContentAccess" style="margin:12px 0;border:1px solid #dce8d7">
