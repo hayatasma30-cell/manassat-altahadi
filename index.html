@@ -1719,7 +1719,8 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
  .teacher-command-panel{grid-template-columns:1fr!important}
 }
 @media (max-width:1099px){
- .platform-sections{position:static!important;width:auto!important;max-width:none!important}
+ .wrap:has(#homeView.active)>.platform-sections{display:block!important;position:static!important;width:auto!important;max-width:none!important}
+ .wrap:not(:has(#homeView.active))>.platform-sections{display:none!important}
 }
 </style>
 
