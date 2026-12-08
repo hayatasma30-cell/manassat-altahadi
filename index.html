@@ -1622,6 +1622,53 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
   .menu{grid-template-columns:repeat(3,minmax(0,1fr))}
   #homeView .menu{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Desktop refinement v2: use the available width and organize the teacher dashboard. */
+@media screen and (min-width:1024px){
+  .wrap,#homeView{width:calc(100% - 56px)!important;max-width:1600px!important;margin-left:auto!important;margin-right:auto!important}
+  #homeView{display:block}
+  #homeView .teacher-command-panel{width:100%!important;margin:8px 0 22px!important;padding:24px 28px!important;border-radius:22px!important}
+  #homeView .command-top{align-items:center!important;gap:24px!important}
+  #homeView .command-heading{min-width:260px!important}
+  #homeView .command-kicker{font-size:.9rem!important}
+  #homeView .command-top h2{font-size:1.55rem!important;margin:5px 0!important}
+  #homeView .live-clock-wrap{min-width:190px!important;padding:12px 18px!important;border-radius:14px!important}
+  #homeView #teacherLiveDate{font-size:.86rem!important;max-width:none!important}
+  #homeView .command-next-lesson{margin:16px 0 0!important;padding:20px 24px!important;border-radius:18px!important}
+  #homeView .command-next-lesson-head{font-size:1rem!important;padding-bottom:8px!important}
+  #homeView #teacherNextLessonTitle{font-size:1.22rem!important;line-height:1.55!important}
+  #homeView .teacher-lesson-facts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;margin-top:20px!important}
+  #homeView .teacher-lesson-facts>div{padding:10px 14px!important;border-radius:12px!important;background:#f6faf4!important}
+  #homeView .teacher-lesson-facts small{font-size:.82rem!important}
+  #homeView .teacher-lesson-facts strong{font-size:1rem!important}
+  #homeView .platform-sections{width:100%!important;margin:0 0 22px!important}
+  #homeView .platform-sections-entry{min-height:78px!important;padding:18px 22px!important;border-radius:17px!important}
+  #homeView .platform-sections-entry .entry-icon{width:50px!important;height:50px!important}
+  #homeView .platform-sections-entry strong{font-size:1.18rem!important}
+  #homeView .platform-sections-entry small{font-size:.88rem!important}
+  #homeView .platform-sections-content{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;gap:18px!important;margin-top:18px!important}
+  #homeView .section-category{min-width:0!important;margin:0!important;border:1px solid #dce9d9!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(23,63,34,.06)!important;overflow:hidden!important}
+  #homeView .section-category>summary{min-height:76px!important;padding:16px 20px!important;gap:12px!important}
+  #homeView .section-category>summary .category-title{font-size:1.02rem!important}
+  #homeView .section-category>summary small{font-size:.8rem!important}
+  #homeView .category-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:14px!important}
+  #homeView .category-buttons .menu-btn{min-width:0!important;min-height:88px!important;padding:12px 14px!important;border-radius:15px!important;gap:10px!important}
+  #homeView .category-buttons .menu-btn .menu-icon{width:42px!important;height:42px!important;flex:0 0 42px!important;font-size:1.2rem!important}
+  #homeView .category-buttons .menu-btn .menu-copy strong{font-size:.9rem!important;line-height:1.45!important}
+  #homeView .category-buttons .menu-btn .menu-copy small{font-size:.73rem!important;line-height:1.45!important}
+  #homeView .category-back-button{margin:10px 14px 0!important}
+}
+@media screen and (min-width:1024px) and (max-width:1279px){
+  #homeView .platform-sections-content{grid-template-columns:1fr!important}
+  #homeView .category-buttons{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media screen and (min-width:1280px){
+  #homeView .platform-sections-content{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media screen and (min-width:1600px){
+  #homeView .platform-sections-content{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px!important}
+  #homeView .category-buttons{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
 </style>
 </head>
 <body>
