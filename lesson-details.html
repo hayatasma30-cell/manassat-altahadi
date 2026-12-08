@@ -54,6 +54,19 @@ main{padding:18px 15px 36px}.back{display:inline-flex;align-items:center;justify
 #lessonHomePage .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:480px){.lesson-menu{grid-template-columns:1fr}.lesson-menu .btn{min-height:48px}}
 </style>
+
+<style id="responsive-desktop-layout-v1">
+/* صفحة تفاصيل الحصة: قراءة مريحة على الشاشة الكبيرة */
+@media (min-width:1100px){
+  header .inner,main{max-width:1120px}
+  main{padding:28px 24px 48px}
+  #lessonPanel,.panel{padding:26px;border-radius:22px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .item{padding:15px 17px}
+  .title{font-size:1.65rem}
+}
+@media (min-width:760px) and (max-width:1099px){header .inner,main{max-width:900px}}
+</style>
 </head>
 <body>
 <header><div class="inner"><strong>منصة التحدي التعليمية · فضاء الأستاذة</strong></div></header>
