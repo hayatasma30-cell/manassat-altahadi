@@ -3194,6 +3194,34 @@ window.addEventListener("unhandledrejection",function(e){
  });
 })();
 </script>
+
+<style id="tahadi-category-switcher-v1">
+.tahadi-category-switcher{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:8px;border:1px solid #e1eade;border-radius:14px;background:#f8fbf6}
+.tahadi-category-switcher button{border:1px solid transparent;border-radius:10px;padding:9px 13px;background:transparent;color:#526b58;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s}
+.tahadi-category-switcher button:hover{background:#edf5e9;border-color:#d6e6d2}
+.tahadi-category-switcher button[aria-current="page"]{background:#24583b;color:#fff;box-shadow:0 3px 8px #24583b20}
+@media(max-width:600px){.tahadi-category-switcher{display:grid;grid-template-columns:1fr;gap:5px}.tahadi-category-switcher button{text-align:right}}
+</style>
+<script id="tahadi-category-switcher-v1">
+(function(){
+ const nav=document.querySelector(".platform-sections");if(!nav)return;
+ const groups=[...nav.querySelectorAll(":scope > .platform-sections-content > .section-category")];
+ const pages=["tahadiStudentsCategoryView","tahadiLibraryCategoryView","tahadiFinanceCategoryView"];
+ const names=["🎓 التلاميذ والحصص","📘 المكتبة التعليمية","💼 الإدارة المالية"];
+ pages.forEach((id,index)=>{
+  const page=document.getElementById(id);if(!page)return;
+  const strip=document.createElement("nav");strip.className="tahadi-category-switcher";strip.setAttribute("aria-label","التنقل بين أقسام المنصة");
+  names.forEach((name,i)=>{
+   const b=document.createElement("button");b.type="button";b.textContent=name;
+   if(i===index)b.setAttribute("aria-current","page");
+   b.addEventListener("click",()=>{const summary=groups[i]&&groups[i].querySelector(":scope > summary");if(summary)summary.click();});
+   strip.append(b);
+  });
+  const intro=page.querySelector(".tahadi-portal-intro");
+  if(intro)intro.after(strip);else page.querySelector(".view-head").after(strip);
+ });
+})();
+</script>
 </body></html>');win.document.close();
       button.disabled=true;button.textContent="⏳ جارٍ إعداد كشف الحضور…";
       const makeLevelGroups=()=>({"1":new Map(),"2":new Map(),"3":new Map(),"4":new Map()});const groups={zoom:makeLevelGroups(),inperson:makeLevelGroups(),courses:makeLevelGroups(),individual:makeLevelGroups()};
