@@ -3337,7 +3337,41 @@ window.addEventListener("unhandledrejection",function(e){
         .report-breakdown td{text-align:right;white-space:pre-line;color:#5e705f;font-size:8pt}
         footer{margin-top:22px;padding-top:9px;border-top:1px solid #d5dfd4;text-align:center;font-size:8pt;color:#738174}
         @media print{body{padding:0}}`;
-      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style></head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script></body></html>';
+      const reportHtml='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير الحصص والمداخيل اليومية</title><style>'+printCss+'</style>
+<style id="responsive-desktop-layout-v1">
+/* واجهة الكمبيوتر: مساحة أوسع وتوزيع متعدد الأعمدة، مع إبقاء تصميم الهاتف كما هو */
+@media (min-width:1100px){
+  .wrap{width:min(100% - 56px,1480px);max-width:1480px;padding:28px 0}
+  .top-inner{width:min(100% - 56px,1480px);max-width:1480px}
+  .view-head{margin:18px 0 22px;gap:16px}
+  .view-head h2{font-size:1.55rem}
+  .panel,.editor-panel{padding:24px;border-radius:22px}
+  .menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .menu-btn{min-height:116px;padding:18px;border-radius:20px}
+  .platform-sections-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .lesson-form-grid,#addStudentView .add-student-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+  .lesson-field-full{grid-column:1/-1}
+  .editor-fields,.income-input-grid,.command-form-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .income-nav-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .daily-group-grid,.student-stats-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .panel h2,.panel h3{line-height:1.45}
+  .data-item{padding:17px}
+  .mobile-table-wrap{overflow-x:auto}
+}
+@media (min-width:760px) and (max-width:1099px){
+  .wrap{max-width:100%;padding:20px 24px}
+  .top-inner{max-width:100%;padding-inline:24px}
+  .menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .platform-sections-content{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .wrap{width:100%;padding:12px}
+  .top-inner{gap:8px}
+  .panel,.editor-panel{padding:14px}
+}
+</style>
+</head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script></body></html>';
       const reportBlob=new Blob([reportHtml],{type:"text/html;charset=utf-8"});
       const reportUrl=URL.createObjectURL(reportBlob);
       const reportWindow=window.open(reportUrl,"_blank");
