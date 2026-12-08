@@ -3097,7 +3097,74 @@ window.addEventListener("unhandledrejection",function(e){
       })).filter(Boolean).join("");
       return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كشف الحضور الشهري — '+safeText(title)+'</title><style>'+
         '*{box-sizing:border-box}body{margin:0;padding:18px;background:#f5f8f3;color:#203d2b;font-family:Arial,sans-serif;direction:rtl}.toolbar{max-width:1100px;margin:0 auto 16px;display:flex;gap:10px;flex-wrap:wrap}.toolbar button{border:1px solid #cbdcc7;border-radius:12px;background:#eaf5e7;color:#185b35;padding:12px 20px;font:inherit;font-weight:800}.report-note{max-width:1100px;margin:0 auto 14px;padding:12px;border:1px solid #ead9ad;border-radius:10px;background:#fff9e9;color:#715b25}.level-sheet{max-width:1100px;margin:0 auto 18px;padding:24px;background:#fff;border:1px solid #d9e5d5;border-radius:16px;box-shadow:0 4px 15px #244b3410;page-break-after:always;break-after:page}.level-sheet:last-child{page-break-after:auto;break-after:auto}.level-sheet header{text-align:center;border-bottom:2px solid #267a49;padding-bottom:13px;margin-bottom:16px}.brand{font-size:13px;color:#728275;margin-bottom:8px}.level-sheet h1{font-size:21px;color:#185b35;margin:0 0 8px}.level-sheet h2{font-size:16px;color:#536b59;margin:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.stats>div{padding:11px;border:1px solid #d8e5d5;border-radius:10px;background:#f3f8f0;text-align:center}.stats span{display:block;font-size:11px;color:#65776a;margin-bottom:6px}.stats strong{font-size:18px;color:#185b35}.level-sheet table{width:100%;border-collapse:collapse;font-size:11px}.level-sheet th,.level-sheet td{border:1px solid #d5dfd4;padding:8px 5px;text-align:center;vertical-align:middle}.level-sheet th{background:#eaf4e7;color:#174a2e}.level-sheet .student-name{text-align:right;font-weight:700;min-width:120px}.level-sheet .total{font-weight:900;color:#17633a;font-size:14px}.level-sheet .details{text-align:right;line-height:1.7;min-width:150px}.empty{padding:25px!important;color:#788579}.level-sheet footer{margin-top:18px;padding-top:9px;border-top:1px solid #d5dfd4;text-align:center;font-size:10px;color:#778579}.mobile-student-list{display:none}.mobile-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #d5dfd4;border-radius:10px}.mobile-attendance-table{width:100%;min-width:650px;border-collapse:collapse;font-size:11px}.mobile-attendance-table th,.mobile-attendance-table td{border:1px solid #d5dfd4;padding:8px 5px;text-align:center;vertical-align:middle}.mobile-attendance-table th{background:#eaf4e7;color:#174a2e;white-space:nowrap}.session-detail{display:block!important;color:#a16207!important;font-weight:700;line-height:1.5;white-space:normal}.mobile-attendance-table td small{display:block;font-size:9px;color:#718174;margin-top:4px}.mobile-attendance-table .student-name{text-align:right;font-weight:700;min-width:105px}.mobile-attendance-table .total{font-weight:900;color:#17633a;white-space:nowrap}.student-card{border:1px solid #d8e5d5;border-right:4px solid #27834d;border-radius:12px;padding:11px;margin:9px 0;background:#fbfdf9;break-inside:avoid}.student-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid #e0e9dd;color:#214d33}.student-card-head strong{white-space:nowrap;color:#17633a;background:#eaf4e7;border-radius:8px;padding:5px 8px}.student-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}.student-card-grid>div{display:flex;justify-content:space-between;gap:6px;padding:7px 8px;border-radius:8px;background:#f0f6ed;font-size:12px}.student-card-grid span,.student-card-dates>span{color:#647568}.student-card-grid b{color:#185b35}.is-present{color:#17633a!important;font-weight:900}.is-absent{color:#b45345!important;font-weight:800}.session-cell{min-width:82px}.session-cell b,.session-cell small{display:block}.session-cell small{font-size:10px;color:#718174;margin-top:4px}.not-scheduled{color:#a4afa5}.student-card-dates p{margin:5px 0 0;line-height:1.8;font-size:12px;overflow-wrap:anywhere}.mobile-empty{display:none}@media(max-width:700px){body{padding:8px}.level-sheet{padding:12px;overflow:visible;width:100%;max-width:100%}.level-sheet .desktop-student-table{display:none}.mobile-student-list{display:block}.mobile-empty{display:block}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.level-sheet h1{font-size:18px}.level-sheet footer{line-height:1.7}}@page{size:A4 landscape;margin:8mm}@media print{html,body{width:100%;margin:0!important;padding:0!important;background:#fff!important;direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar,.report-note{display:none!important}.level-sheet{display:block!important;width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;break-after:page;page-break-after:always}.level-sheet:last-child{break-after:auto;page-break-after:auto}.level-sheet header{margin-bottom:10px;padding-bottom:8px}.level-sheet .mobile-student-list{display:none!important}.level-sheet .desktop-student-table{display:table!important;visibility:visible!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:9px!important;direction:rtl}.level-sheet .desktop-student-table th:nth-child(1),.level-sheet .desktop-student-table td:nth-child(1){width:5%!important}.level-sheet .desktop-student-table th:nth-child(2),.level-sheet .desktop-student-table td:nth-child(2){width:21%!important}.level-sheet .desktop-student-table th:nth-child(3),.level-sheet .desktop-student-table td:nth-child(3),.level-sheet .desktop-student-table th:nth-child(4),.level-sheet .desktop-student-table td:nth-child(4),.level-sheet .desktop-student-table th:nth-child(5),.level-sheet .desktop-student-table td:nth-child(5),.level-sheet .desktop-student-table th:nth-child(6),.level-sheet .desktop-student-table td:nth-child(6){width:15.5%!important}.level-sheet .desktop-student-table th:nth-child(7),.level-sheet .desktop-student-table td:nth-child(7){width:12%!important}.level-sheet th,.level-sheet td{padding:5px 3px!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.45!important;text-align:center;vertical-align:middle}.level-sheet .student-name{min-width:0!important;text-align:right!important;font-weight:700}.level-sheet .session-cell{min-width:0!important}.level-sheet .session-cell b,.level-sheet .session-cell small{display:block!important;white-space:normal!important}.level-sheet .session-cell small{font-size:8px!important}.level-sheet tr{break-inside:avoid;page-break-inside:avoid}.level-sheet thead{display:table-header-group}.level-sheet tfoot{display:table-footer-group}.stats{gap:6px!important;margin:9px 0!important}.stats>div{padding:6px!important}.stats span{font-size:9px!important}.stats strong{font-size:15px!important}.level-sheet h1{font-size:16px!important}.level-sheet h2{font-size:13px!important}.level-sheet footer{margin-top:10px;padding-top:6px;font-size:8px}}'+
-        '</style></head><body><div class="toolbar"><button type="button" onclick="window.print()">🖨️ طباعة الكشوف المنفصلة</button><button type="button" onclick="window.close()">إغلاق التقرير</button></div>'+(meta.failed?'<div class="report-note">تنبيه: تعذر تحميل بيانات '+meta.failed+' حصة؛ قد يكون الكشف غير مكتمل.</div>':'')+(meta.unclassified?'<div class="report-note">تنبيه: يوجد '+meta.unclassified+' حضورًا لم نستطع تحديد مستواه من بيانات التلميذ والحصة، لذلك لم نضعه في ورقة مستوى غير مؤكدة.</div>':'')+sheets+'</body></html>';
+        '</style></head><body><div class="toolbar"><button type="button" onclick="window.print()">🖨️ طباعة الكشوف المنفصلة</button><button type="button" onclick="window.close()">إغلاق التقرير</button></div>'+(meta.failed?'<div class="report-note">تنبيه: تعذر تحميل بيانات '+meta.failed+' حصة؛ قد يكون الكشف غير مكتمل.</div>':'')+(meta.unclassified?'<div class="report-note">تنبيه: يوجد '+meta.unclassified+' حضورًا لم نستطع تحديد مستواه من بيانات التلميذ والحصة، لذلك لم نضعه في ورقة مستوى غير مؤكدة.</div>':'')+sheets+'
+<style id="tahadi-category-pages-v1">
+/* Category navigation opens a clean, independent page instead of expanding a long list. */
+.tahadi-category-page{width:100%;max-width:none;margin:0 auto}
+.tahadi-category-page .view-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.tahadi-category-page .tahadi-category-page-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.tahadi-category-page .category-buttons{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:0!important}
+.tahadi-category-page .category-buttons .menu-btn{min-height:88px!important}
+.tahadi-category-page .category-page-back{margin:0 0 18px auto}
+@media(max-width:700px){.tahadi-category-page .category-buttons{grid-template-columns:1fr!important}.tahadi-category-page .category-buttons .menu-btn{min-height:68px!important}}
+@media(min-width:1100px){.tahadi-category-page{padding:4px 0}.tahadi-category-page .category-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<script id="tahadi-category-pages-v1">
+(function(){
+  const nav=document.querySelector(".platform-sections");
+  const wrap=document.querySelector(".wrap");
+  if(!nav||!wrap)return;
+  const groups=[...nav.querySelectorAll(":scope > .platform-sections-content > .section-category")];
+  const ids=["tahadiStudentsCategoryView","tahadiLibraryCategoryView","tahadiFinanceCategoryView"];
+  groups.forEach((group,index)=>{
+    const summary=group.querySelector(":scope > summary");
+    const buttons=group.querySelector(":scope > .category-buttons");
+    if(!summary||!buttons)return;
+    const page=document.createElement("section");
+    page.className="view tahadi-category-page";
+    page.id=ids[index];
+    page.style.display="none";
+    page.setAttribute("aria-hidden","true");
+    const head=document.createElement("div");
+    head.className="view-head";
+    const back=document.createElement("button");
+    back.type="button";back.className="back category-page-back";
+    back.textContent="→ رجوع إلى أقسام المنصة";
+    back.addEventListener("click",()=>activate("homeView"));
+    const title=document.createElement("h2");
+    title.textContent=summary.querySelector(".category-title")?.textContent?.trim()||"أقسام المنصة";
+    head.append(back,title);
+    const content=document.createElement("div");
+    content.className="panel tahadi-category-page-content";
+    content.append(buttons);
+    page.append(head,content);
+    nav.insertAdjacentElement("afterend",page);
+    summary.setAttribute("role","button");
+    summary.setAttribute("tabindex","0");
+    summary.setAttribute("aria-label","فتح "+title.textContent);
+    const open=()=>{activate(ids[index]);try{history.pushState({tahadiView:ids[index]},"",location.pathname+location.search+"#"+ids[index]);}catch(_){}};
+    summary.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();open();});
+    summary.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    group.open=false;
+    group.querySelector(":scope > .category-back-button")?.remove();
+  });
+  function activate(id){
+    document.querySelectorAll(".view").forEach(view=>{
+      const active=view.id===id;
+      view.classList.toggle("active",active);
+      view.style.display=active?"block":"none";
+      view.setAttribute("aria-hidden",active?"false":"true");
+    });
+    try{sessionStorage.setItem("tahadi_last_view",id);localStorage.setItem("tahadi_last_view_persistent",id);}catch(_){}
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  window.addEventListener("popstate",()=>{
+    const id=location.hash.replace(/^#/,"");
+    if(ids.includes(id))activate(id);else activate("homeView");
+  });
+})();
+</script>
+</body></html>';
     }
     button.addEventListener("click",async()=>{
       const month=$("incomeCalendarMonth")?.value||"2026-11";
