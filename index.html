@@ -6051,3 +6051,135 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  },true);
 })();
 </script>
+
+<script id="tahadi-lesson-calendar-recovery-v1">
+(function(){
+ "use strict";
+ if(window.__tahadiLessonCalendarRecoveryV1)return;
+ window.__tahadiLessonCalendarRecoveryV1=true;
+ const endpoint="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
+ const $=id=>document.getElementById(id);
+ const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let rows=[],cursor=new Date(),selected="";
+ function reveal(el,display){
+  if(!el)return;
+  el.hidden=false;
+  el.style.setProperty("display",display||"block","important");
+  el.style.setProperty("visibility","visible","important");
+  el.style.setProperty("opacity","1","important");
+ }
+ function showView(){
+  document.querySelectorAll(".view").forEach(v=>{
+   const active=v.id==="dailyLessonsView";
+   v.classList.toggle("active",active);
+   v.style.display=active?"block":"none";
+   v.setAttribute("aria-hidden",active?"false":"true");
+  });
+ }
+ function status(message,isError){
+  const el=$("lessonCalendarLoadStatus");
+  if(!el)return;
+  el.textContent=message||"";
+  el.hidden=!message;
+  if(message){el.style.cssText="display:block!important;visibility:visible!important;margin:8px 0 12px;padding:11px 13px;border-radius:12px;background:"+(isError?"#fff0ed":"#eef7ec")+";border:1px solid "+(isError?"#e4aaa0":"#c8dfc5")+";color:"+(isError?"#8b241a":"#245b35")+";line-height:1.7;white-space:normal";}
+ }
+ function prepare(){
+  showView();
+  const list=$("lessonListPanel"),cal=$("lessonsCalendarPanel"),add=$("lessonAddPanel");
+  reveal(list);reveal(cal);
+  if(add){add.hidden=true;add.style.setProperty("display","none","important");}
+  list?.classList.add("calendar-mode");
+  list?.classList.remove("day-page-open");
+  cal?.classList.remove("calendar-clean-page");
+  $("lessonListHeading")?.classList.remove("lesson-subpage-open");
+  if($("lessonSubpageNav"))$("lessonSubpageNav").hidden=true;
+  if($("lessonSubpageBack"))$("lessonSubpageBack").hidden=true;
+  if($("lessonListTitle"))$("lessonListTitle").textContent="تقويم الحصص";
+  if($("lessonCalendarViewButtons"))$("lessonCalendarViewButtons").hidden=true;
+  if($("lessonNextCountdown"))$("lessonNextCountdown").hidden=true;
+  reveal($("lessonCalendarLoadStatus"));
+  reveal($("calendarAddLessonButton"));
+  reveal($("lessonCalendarMonth"));
+  reveal($("lessonCalendarPrev"),"inline-flex");
+  reveal($("lessonCalendarNext"),"inline-flex");
+  reveal($("lessonCalendarGrid"),"grid");
+  reveal($("lessonCalendarDayDetails"));
+  ["lessonListFilters","lessonListModeHint","lessonCategoryFilterHint","dailyLessonsList"].forEach(id=>{if($(id))$(id).hidden=true;});
+ }
+ function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+ function draw(){
+  const grid=$("lessonCalendarGrid"),label=$("lessonCalendarMonth"),details=$("lessonCalendarDayDetails");
+  if(!grid||!label||!details)return;
+  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+  const names=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const counts=new Map();
+  rows.forEach(x=>{const k=String(x.lesson_date||"").slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(k))counts.set(k,(counts.get(k)||0)+1);});
+  label.textContent=new Intl.DateTimeFormat("ar-DZ",{month:"long",year:"numeric"}).format(first);
+  let html=names.map(n=>'<div class="lesson-calendar-dayname">'+n+'</div>').join("");
+  for(let i=0;i<first.getDay();i++)html+='<div class="lesson-calendar-day empty" aria-hidden="true"></div>';
+  for(let d=1;d<=days;d++){
+   const date=new Date(y,m,d),key=dateKey(date),count=counts.get(key)||0;
+   html+='<button type="button" class="lesson-calendar-day '+(count?"has-lessons ":"")+(key===dateKey(new Date())?"today ":"")+(key===selected?"selected":"")+'" data-recovery-date="'+key+'"><span>'+d+'</span>'+(count?'<span class="lesson-calendar-count">'+count+' حصة</span>':'')+'</button>';
+  }
+  grid.className="lesson-calendar-grid view-month";
+  grid.innerHTML=html;
+  const dayRows=rows.filter(x=>String(x.lesson_date||"").slice(0,10)===selected).sort((a,b)=>String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));
+  const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(selected)?new Date(selected+"T12:00:00").toLocaleDateString("ar-DZ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
+  details.innerHTML='<section class="calendar-lessons-day"><h3>حصص يوم '+esc(dateLabel)+'</h3>'+(dayRows.length?dayRows.map(x=>'<article class="calendar-lesson-entry"><div class="calendar-lesson-summary"><bdi dir="ltr">'+esc(x.lesson_time||"التوقيت غير محدد")+'</bdi><strong>'+esc(x.level||"غير محدد")+' · '+esc(x.lesson_type||"جماعية")+'</strong><span>'+esc(x.delivery_mode==="in_person"?"حضوري":"Zoom")+' · '+esc(x.status||"مجدولة")+'</span></div></article>').join(""):'<p class="muted">لا توجد حصص مسجلة في هذا اليوم.</p>')+'</section>';
+ }
+ async function fallback(){
+  prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
+  const token=localStorage.getItem("tahadi_teacher_token");
+  if(!token){status("انتهت جلسة الأستاذة. سجّلي الدخول مجددًا ثم افتحي التقويم.",true);return;}
+  try{
+   const today=dateKey(new Date());
+   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({action:"daily_lessons_list",scope:"library",date:today,delivery_mode:"all"})});
+   let data;try{data=await response.json();}catch(_){throw new Error("استجابة غير صالحة من خدمة الحصص (HTTP "+response.status+").");}
+   if(!response.ok||!data.ok)throw new Error(data.error||"تعذر تحميل الحصص (HTTP "+response.status+").");
+   rows=Array.isArray(data.lessons)?data.lessons:[];
+   window.tahadiLoadedLessonRows=rows;
+   if(!selected)selected=today;
+   const parsed=new Date(selected+"T12:00:00");
+   cursor=new Date(parsed.getFullYear(),parsed.getMonth(),1);
+   draw();status(rows.length?"تم تحميل "+rows.length+" حصة محفوظة.":"التقويم جاهز، ولا توجد حصص محفوظة ضمن البيانات المعادة.",false);
+  }catch(error){
+   status("تعذر تحميل الحصص من قاعدة البيانات: "+String(error&&error.message||error)+" — تحققي من الاتصال ثم أعيدي المحاولة.",true);
+   const grid=$("lessonCalendarGrid"),label=$("lessonCalendarMonth"),details=$("lessonCalendarDayDetails");
+   if(label)label.textContent="تعذر تحميل التقويم";
+   if(grid)grid.innerHTML="";
+   if(details)details.innerHTML="";
+  }
+ }
+ async function open(){
+  prepare();
+  try{
+   if(typeof window.tahadiOpenDailyLessons==="function"){
+    await window.tahadiOpenDailyLessons();
+    await new Promise(resolve=>setTimeout(resolve,1800));
+    const grid=$("lessonCalendarGrid");
+    if(grid&&grid.children.length>0&&$("lessonCalendarMonth")?.textContent?.trim())return;
+   }
+  }catch(error){console.warn("Standard lesson calendar failed; using recovery view.",error);}
+  await fallback();
+ }
+ document.addEventListener("click",function(event){
+  const target=event.target instanceof Element?event.target:null;
+  const button=target&&target.closest('[data-view="dailyLessonsView"]');
+  if(!button)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  open().catch(error=>{console.error("Lesson calendar recovery failed",error);status("تعذر فتح التقويم: "+String(error&&error.message||error),true);});
+ },true);
+ document.addEventListener("click",function(event){
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  if(target.closest("#lessonCalendarPrev")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);draw();}
+  if(target.closest("#lessonCalendarNext")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);draw();}
+  const day=target.closest("[data-recovery-date]");
+  if(day){selected=day.dataset.recoveryDate;draw();}
+ },true);
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{if($("dailyLessonsView")?.classList.contains("active"))open();},900),{once:true});
+ }else{
+  setTimeout(()=>{if($("dailyLessonsView")?.classList.contains("active"))open();},900);
+ }
+})();
+</script>
