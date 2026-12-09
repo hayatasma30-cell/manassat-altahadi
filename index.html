@@ -2183,13 +2183,19 @@ window.addEventListener("unhandledrejection",function(e){
       // افتحي التقويم مباشرة؛ لا نربط ظهوره بنجاح إعادة تحميل لوحة الأستاذة.
       showView("dailyLessonsView");
       showStatus("جارٍ تهيئة إدارة الحصص وفتح التقويم…");
+      let dashboardWarning="";
       try{
-        /* تهيئة إدارة الحصص موجودة ضمن دورة تحميل لوحة الأستاذة؛
-           يجب تشغيلها أولًا قبل انتظار دالة فتح التقويم التي تنشئها. */
+        /* تحميل اللوحة يُحدّث بيانات الأستاذة، لكنه لا ينبغي أن يمنع فتح التقويم
+           إذا تعثّر جزء آخر من بيانات اللوحة بينما واجهة الحصص جاهزة. */
         await loadDashboard(token);
-        if(typeof window.tahadiOpenDailyLessons!=="function")throw new Error("اكتمل تحميل اللوحة لكن دالة فتح التقويم غير متاحة.");
+      }catch(dashboardError){
+        dashboardWarning=String(dashboardError&&dashboardError.message||"تعذر تحديث بيانات اللوحة");
+        console.warn("dashboard refresh failed while opening lessons calendar",dashboardError);
+      }
+      try{
+        if(typeof window.tahadiOpenDailyLessons!=="function")throw new Error("لم تكتمل تهيئة واجهة التقويم. أعيدي تحميل الصفحة ثم حاولي مجددًا.");
         await window.tahadiOpenDailyLessons();
-        showStatus("");
+        showStatus(dashboardWarning?"فُتح التقويم، لكن تعذر تحديث بعض بيانات اللوحة: "+dashboardWarning:"");
       }catch(err){
         showView("dailyLessonsView");
         const bootErrors=Array.isArray(window.__tahadiBootErrors)?window.__tahadiBootErrors:[];
