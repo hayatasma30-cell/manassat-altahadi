@@ -3872,6 +3872,7 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
     lessonMessage(duplicate?"تم تحميل بيانات الحصة. عدّلي التاريخ أو الوقت ثم احفظي كحصة جديدة.":"تم تحميل بيانات الحصة الأصلية. عدّلي المعلومات خطوة بخطوة ثم راجعيها واحفظي.");
     requestAnimationFrame(()=>{editor?.scrollIntoView({behavior:"smooth",block:"start"});});
   }
+  window.tahadiOpenDailyLessonEditor=openDailyLessonEditor;
   const requestedLessonEditId=new URLSearchParams(location.search).get("edit_lesson");
   if(requestedLessonEditId){
     const token=localStorage.getItem("tahadi_teacher_token");
@@ -6124,7 +6125,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   grid.innerHTML=html;
   const dayRows=rows.filter(x=>String(x.lesson_date||"").slice(0,10)===selected).sort((a,b)=>String(a.lesson_time||"").localeCompare(String(b.lesson_time||"")));
   const dateLabel=/^\d{4}-\d{2}-\d{2}$/.test(selected)?new Date(selected+"T12:00:00").toLocaleDateString("ar-DZ",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"";
-  details.innerHTML='<section class="calendar-lessons-day"><h3>حصص يوم '+esc(dateLabel)+'</h3>'+(dayRows.length?dayRows.map(x=>'<article class="calendar-lesson-entry"><div class="calendar-lesson-summary"><bdi dir="ltr">'+esc(x.lesson_time||"التوقيت غير محدد")+'</bdi><strong>'+esc(x.level||"غير محدد")+' · '+esc(x.lesson_type||"جماعية")+'</strong><span>'+esc(x.delivery_mode==="in_person"?"حضوري":"Zoom")+' · '+esc(x.status||"مجدولة")+'</span></div></article>').join(""):'<p class="muted">لا توجد حصص مسجلة في هذا اليوم.</p>')+'</section>';
+  details.innerHTML='<section class="calendar-lessons-day"><h3>حصص يوم '+esc(dateLabel)+'</h3>'+(dayRows.length?dayRows.map(x=>'<button type="button" class="calendar-lesson-entry recovery-lesson-open" data-recovery-lesson-id="'+esc(x.id)+'" style="display:grid;width:100%;text-align:right;cursor:pointer;padding:14px 16px;color:inherit;font:inherit"><span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between"><bdi dir="ltr">'+esc(x.lesson_time||"التوقيت غير محدد")+'</bdi><strong>'+esc(x.level||"غير محدد")+' · '+esc(x.lesson_type||"جماعية")+'</strong></span><span style="display:block;margin-top:7px;color:#54705a;font-size:.88rem">'+esc(x.delivery_mode==="in_person"?"حضوري":"Zoom")+' · '+esc(x.status||"مجدولة")+'</span><small style="display:block;margin-top:8px;color:#17643b;font-weight:800">اضغطي لفتح تفاصيل الحصة وتعديلها ←</small></button>').join(""):'<p class="muted">لا توجد حصص مسجلة في هذا اليوم.</p>')+'</section>';
  }
  async function fallback(){
   recoveryActive=true;showView();prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
@@ -6176,6 +6177,15 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  document.addEventListener("click",function(event){
   if(!recoveryActive)return;
   const target=event.target instanceof Element?event.target:null;if(!target)return;
+  const lessonButton=target.closest("[data-recovery-lesson-id]");
+  if(lessonButton){
+   const id=lessonButton.dataset.recoveryLessonId;
+   if(!id){status("تعذر فتح الحصة: لم يصل معرّف الحصة من قاعدة البيانات.",true);return;}
+   if(typeof window.tahadiOpenDailyLessonEditor!=="function"){status("تعذر فتح تفاصيل الحصة: محرر الحصص لم يكتمل تحميله. أعيدي تحميل الصفحة وحاولي مجددًا.",true);return;}
+   lessonButton.disabled=true;status("جارٍ تحميل تفاصيل الحصة…",false);
+   Promise.resolve(window.tahadiOpenDailyLessonEditor(id,false)).then(()=>status("")).catch(error=>{lessonButton.disabled=false;status("تعذر فتح تفاصيل الحصة: "+String(error&&error.message||error),true);});
+   return;
+  }
   if(target.closest("#lessonCalendarPrev")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);draw();}
   if(target.closest("#lessonCalendarNext")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);draw();}
   const day=target.closest("[data-recovery-date]");
