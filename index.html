@@ -4060,6 +4060,25 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
       $("studentDetailsBody").scrollIntoView({behavior:"smooth",block:"center"});
     }catch(err){status.textContent=err.message||"حدث خطأ أثناء الحفظ.";}finally{button.disabled=false;}
   });
+  /* تهيئة محرر الحصص عند الحاجة إذا فُتح التقويم عبر مسار الاسترداد. */
+  window.tahadiEnsureLessonEditor=async function(){
+    if(typeof window.tahadiOpenDailyLessonEditor==="function")return true;
+    const token=localStorage.getItem("tahadi_teacher_token");
+    if(!token)throw new Error("انتهت جلسة الأستاذة. سجّلي الدخول مجددًا.");
+    const previousView=document.querySelector(".view.active")?.id||"dailyLessonsView";
+    const previousY=window.scrollY||0;
+    try{await loadDashboard(token);}
+    catch(error){
+      if(typeof window.tahadiOpenDailyLessonEditor!=="function"){
+        throw new Error("تعذر تهيئة محرر الحصص من بيانات لوحة الأستاذة: "+String(error&&error.message||error));
+      }
+    }
+    if(typeof window.tahadiOpenDailyLessonEditor!=="function"){
+      throw new Error("اكتمل تحديث لوحة الأستاذة لكن لم يتم تسجيل محرر الحصص.");
+    }
+    if(previousView==="dailyLessonsView"){showView("dailyLessonsView");window.scrollTo({top:previousY,behavior:"auto"});}
+    return true;
+  };
   async function refresh() {
     const token=localStorage.getItem("tahadi_teacher_token");
     if(!token){showView("loginView");showStatus("سجلي الدخول أولًا.","error");return;}
@@ -6181,9 +6200,12 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   if(lessonButton){
    const id=lessonButton.dataset.recoveryLessonId;
    if(!id){status("تعذر فتح الحصة: لم يصل معرّف الحصة من قاعدة البيانات.",true);return;}
-   if(typeof window.tahadiOpenDailyLessonEditor!=="function"){status("تعذر فتح تفاصيل الحصة: محرر الحصص لم يكتمل تحميله. أعيدي تحميل الصفحة وحاولي مجددًا.",true);return;}
-   lessonButton.disabled=true;status("جارٍ تحميل تفاصيل الحصة…",false);
-   Promise.resolve(window.tahadiOpenDailyLessonEditor(id,false)).then(()=>status("")).catch(error=>{lessonButton.disabled=false;status("تعذر فتح تفاصيل الحصة: "+String(error&&error.message||error),true);});
+   lessonButton.disabled=true;status("جارٍ تهيئة محرر الحصص وتحميل التفاصيل…",false);
+   const ensure=typeof window.tahadiOpenDailyLessonEditor==="function"?Promise.resolve(true):
+    (typeof window.tahadiEnsureLessonEditor==="function"?window.tahadiEnsureLessonEditor():Promise.reject(new Error("خدمة تهيئة محرر الحصص غير متاحة.")));
+   ensure.then(()=>window.tahadiOpenDailyLessonEditor(id,false))
+    .then(()=>status(""))
+    .catch(error=>{lessonButton.disabled=false;status("تعذر فتح تفاصيل الحصة: "+String(error&&error.message||error),true);});
    return;
   }
   if(target.closest("#lessonCalendarPrev")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);draw();}
