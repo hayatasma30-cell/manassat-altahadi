@@ -3185,10 +3185,14 @@ window.addEventListener("unhandledrejection",function(e){
     let calendarDayIncomeTotal=0,calendarDayIncomeUnavailable=false;
     for(const lesson of (dayRows||[])){
       try{
+        let individualRoster=null;
         const countNode=document.querySelector('#lessonCalendarDayDetails [data-lesson-student-count="'+CSS.escape(String(lesson.id))+'"]');
         const pricingNode=document.querySelector('#lessonCalendarDayDetails [data-lesson-pricing="'+CSS.escape(String(lesson.id))+'"]');
         if(lesson.lesson_type==="فردية"){
-          if(countNode)countNode.textContent=lesson.student_id?("تلميذ واحد — "+(lesson.student_name||"حصة فردية")):"لا يوجد تلميذ مرتبط";
+          individualRoster=await lessonRequest({action:"lesson_roster_list",lesson_id:lesson.id});
+          const linkedStudentId=String(lesson.student_id||individualRoster.student_ids?.[0]||"");
+          const linkedStudent=(individualRoster.students||[]).find(st=>String(st.id||st.student_id||"")===linkedStudentId);
+          if(countNode)countNode.textContent=linkedStudentId?("تلميذ واحد — "+(lesson.student_name||linkedStudent?.full_name||"حصة فردية")):"لا يوجد تلميذ مرتبط";
           if(pricingNode)pricingNode.textContent=Math.max(0,Number(lesson.unit_price)||0).toLocaleString("fr-FR")+" دج للحصة الفردية";
         }else{
           const rosterInfo=await lessonRequest({action:"lesson_roster_list",lesson_id:lesson.id});
@@ -3237,8 +3241,10 @@ window.addEventListener("unhandledrejection",function(e){
           const price=Math.max(0,Number(lesson.unit_price)||0);
           let amountLabel="",lessonIncomeAmount=0;
           if(lesson.lesson_type==="فردية"){
-            lessonIncomeAmount=lesson.student_id?price:0;
-            amountLabel=lesson.student_id
+            const roster=individualRoster||await lessonRequest({action:"lesson_roster_list",lesson_id:lesson.id});
+            const linkedStudentId=String(lesson.student_id||roster.student_ids?.[0]||"");
+            lessonIncomeAmount=linkedStudentId?price:0;
+            amountLabel=linkedStudentId
               ?price.toLocaleString("fr-FR")+" دج"
               :"لا يوجد تلميذ مرتبط";
           }else{
