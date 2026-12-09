@@ -6183,10 +6183,9 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
    if(!id){status("تعذر فتح الحصة: لم يصل معرّف الحصة من قاعدة البيانات.",true);return;}
    try{
     const lesson=rows.find(row=>String(row.id)===String(id));
-    sessionStorage.setItem("tahadi_lesson_return_url",location.pathname+location.search+location.hash);
     if(lesson)sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(lesson));
-    status("جارٍ فتح صفحة تفاصيل الحصة…",false);
-    location.href="/manassat-altahadi/lesson-details.html?id="+encodeURIComponent(id)+"&v=20261209-details";
+    status("جارٍ فتح واجهة إدارة الحصة القديمة…",false);
+    location.href="/manassat-altahadi/?lesson_action=manage&id="+encodeURIComponent(id)+"&v=20261209-old-lesson";
    }catch(error){
     lessonButton.disabled=false;
     status("تعذر الانتقال إلى تفاصيل الحصة: "+String(error&&error.message||error),true);
