@@ -6084,7 +6084,6 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   if(message){el.style.cssText="display:block!important;visibility:visible!important;margin:8px 0 12px;padding:11px 13px;border-radius:12px;background:"+(isError?"#fff0ed":"#eef7ec")+";border:1px solid "+(isError?"#e4aaa0":"#c8dfc5")+";color:"+(isError?"#8b241a":"#245b35")+";line-height:1.7;white-space:normal";}
  }
  function prepare(){
-  showView();
   const list=$("lessonListPanel"),cal=$("lessonsCalendarPanel"),add=$("lessonAddPanel");
   reveal(list);reveal(cal);
   if(add){add.hidden=true;add.style.setProperty("display","none","important");}
@@ -6128,7 +6127,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   details.innerHTML='<section class="calendar-lessons-day"><h3>حصص يوم '+esc(dateLabel)+'</h3>'+(dayRows.length?dayRows.map(x=>'<article class="calendar-lesson-entry"><div class="calendar-lesson-summary"><bdi dir="ltr">'+esc(x.lesson_time||"التوقيت غير محدد")+'</bdi><strong>'+esc(x.level||"غير محدد")+' · '+esc(x.lesson_type||"جماعية")+'</strong><span>'+esc(x.delivery_mode==="in_person"?"حضوري":"Zoom")+' · '+esc(x.status||"مجدولة")+'</span></div></article>').join(""):'<p class="muted">لا توجد حصص مسجلة في هذا اليوم.</p>')+'</section>';
  }
  async function fallback(){
-  prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
+  showView();prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
   const token=localStorage.getItem("tahadi_teacher_token");
   if(!token){status("انتهت جلسة الأستاذة. سجّلي الدخول مجددًا ثم افتحي التقويم.",true);return;}
   try{
@@ -6166,8 +6165,13 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   const target=event.target instanceof Element?event.target:null;
   const button=target&&target.closest('[data-view="dailyLessonsView"]');
   if(!button)return;
-  event.preventDefault();event.stopImmediatePropagation();
-  open().catch(error=>{console.error("Lesson calendar recovery failed",error);status("تعذر فتح التقويم: "+String(error&&error.message||error),true);});
+  /* اتركي معالج المنصة الأصلي يحدّث حالة التنقل أولًا؛ تدخّل الاسترداد فقط
+     إذا بقيت مساحة التقويم فارغة بعد انتهاء محاولة الفتح الطبيعية. */
+  setTimeout(()=>{
+   const grid=$("lessonCalendarGrid"),cal=$("lessonsCalendarPanel");
+   if(cal&&!cal.hidden&&grid&&grid.children.length>0)return;
+   fallback().catch(error=>{console.error("Lesson calendar recovery failed",error);status("تعذر فتح التقويم: "+String(error&&error.message||error),true);});
+  },4200);
  },true);
  document.addEventListener("click",function(event){
   const target=event.target instanceof Element?event.target:null;if(!target)return;
