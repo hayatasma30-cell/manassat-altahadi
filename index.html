@@ -6213,7 +6213,6 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
    window.tahadiOpenCalendarLessonLegacy(id).then(()=>status("")).catch(error=>{
     lessonButton.disabled=false;status("تعذر فتح الحصة: "+String(error&&error.message||error),true);
    });
-   }
    return;
   }
   if(target.closest("#lessonCalendarPrev")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);draw();}
