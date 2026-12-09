@@ -6060,7 +6060,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  const endpoint="https://chnsjxhzoibluacmtvbb.supabase.co/functions/v1/platform-access";
  const $=id=>document.getElementById(id);
  const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let rows=[],cursor=new Date(),selected="";
+ let rows=[],cursor=new Date(),selected="",recoveryActive=false;
  function reveal(el,display){
   if(!el)return;
   el.hidden=false;
@@ -6127,7 +6127,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   details.innerHTML='<section class="calendar-lessons-day"><h3>حصص يوم '+esc(dateLabel)+'</h3>'+(dayRows.length?dayRows.map(x=>'<article class="calendar-lesson-entry"><div class="calendar-lesson-summary"><bdi dir="ltr">'+esc(x.lesson_time||"التوقيت غير محدد")+'</bdi><strong>'+esc(x.level||"غير محدد")+' · '+esc(x.lesson_type||"جماعية")+'</strong><span>'+esc(x.delivery_mode==="in_person"?"حضوري":"Zoom")+' · '+esc(x.status||"مجدولة")+'</span></div></article>').join(""):'<p class="muted">لا توجد حصص مسجلة في هذا اليوم.</p>')+'</section>';
  }
  async function fallback(){
-  showView();prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
+  recoveryActive=true;showView();prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
   const token=localStorage.getItem("tahadi_teacher_token");
   if(!token){status("انتهت جلسة الأستاذة. سجّلي الدخول مجددًا ثم افتحي التقويم.",true);return;}
   try{
@@ -6174,6 +6174,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   },4200);
  },true);
  document.addEventListener("click",function(event){
+  if(!recoveryActive)return;
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   if(target.closest("#lessonCalendarPrev")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);draw();}
   if(target.closest("#lessonCalendarNext")){cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);draw();}
