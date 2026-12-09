@@ -3873,6 +3873,31 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
     requestAnimationFrame(()=>{editor?.scrollIntoView({behavior:"smooth",block:"start"});});
   }
   window.tahadiOpenDailyLessonEditor=openDailyLessonEditor;
+  /* فتح تفاصيل الحصة داخل التقويم الأصلي دون إعادة تحميل الصفحة أو الرجوع للرئيسية. */
+  window.tahadiOpenCalendarLessonLegacy=async function(lessonId){
+    if(!localStorage.getItem("tahadi_teacher_token"))throw new Error("انتهت جلسة الأستاذة. سجّلي الدخول مجددًا.");
+    const oldY=window.scrollY||0;
+    showView("dailyLessonsView",{preserveScroll:true,skipHistory:true});
+    setLessonPage("calendar",false);
+    await loadDailyLessons();
+    const lesson=(window.tahadiLoadedLessonRows||[]).find(row=>String(row.id)===String(lessonId));
+    if(!lesson)throw new Error("لم يتم العثور على الحصة المطلوبة في قاعدة البيانات.");
+    const date=String(lesson.lesson_date||"").slice(0,10);
+    lessonCalendarSelectedDate=date;
+    lessonCalendarCursor=new Date(date+"T12:00:00");
+    lessonCalendarDayPageOpen=true;
+    renderLessonsCalendar(window.tahadiLoadedLessonRows||[]);
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const summary=document.querySelector('#lessonCalendarDayDetails [data-lesson-card-open="'+CSS.escape(String(lessonId))+'"]');
+    if(!summary)throw new Error("تعذر عرض بطاقة الحصة في التقويم الأصلي.");
+    summary.click();
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    const manage=summary.closest(".calendar-lesson-entry")?.querySelector("[data-lesson-actions-toggle]");
+    if(manage)manage.click();
+    window.scrollTo({top:oldY,behavior:"auto"});
+    return true;
+  };
+
   const requestedLessonEditId=new URLSearchParams(location.search).get("edit_lesson");
   if(requestedLessonEditId){
     const token=localStorage.getItem("tahadi_teacher_token");
@@ -6181,14 +6206,13 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   if(lessonButton){
    const id=lessonButton.dataset.recoveryLessonId;
    if(!id){status("تعذر فتح الحصة: لم يصل معرّف الحصة من قاعدة البيانات.",true);return;}
-   try{
-    const lesson=rows.find(row=>String(row.id)===String(id));
-    if(lesson)sessionStorage.setItem("tahadi_selected_lesson",JSON.stringify(lesson));
-    status("جارٍ فتح واجهة إدارة الحصة القديمة…",false);
-    location.href="/manassat-altahadi/?lesson_action=manage&id="+encodeURIComponent(id)+"&v=20261209-old-lesson";
-   }catch(error){
-    lessonButton.disabled=false;
-    status("تعذر الانتقال إلى تفاصيل الحصة: "+String(error&&error.message||error),true);
+   lessonButton.disabled=true;status("جارٍ فتح تفاصيل الحصة في التقويم الأصلي…",false);
+   if(typeof window.tahadiOpenCalendarLessonLegacy!=="function"){
+    lessonButton.disabled=false;status("واجهة الحصة الأصلية لم تكتمل تهيئتها. أعيدي تحميل فضاء الأستاذة ثم حاولي مجددًا.",true);return;
+   }
+   window.tahadiOpenCalendarLessonLegacy(id).then(()=>status("")).catch(error=>{
+    lessonButton.disabled=false;status("تعذر فتح الحصة: "+String(error&&error.message||error),true);
+   });
    }
    return;
   }
