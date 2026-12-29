@@ -1705,12 +1705,27 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 }
 </style>
 
+<style id="teacher-home-stats-2026">
+#teacherHomeStats{margin:12px 0 14px;padding:13px 14px 15px;border:1px solid #dce8d9;border-radius:17px;background:linear-gradient(145deg,#fff,#f6faf3);box-shadow:0 4px 0 #e2ecdf,0 8px 16px rgba(20,83,45,.05)}
+.teacher-home-stats-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;color:#205637}
+.teacher-home-stats-head strong{font-size:.96rem}
+.teacher-home-stats-head span{font-size:.68rem;color:#7a887b}
+.teacher-home-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.teacher-home-stat{min-width:0;text-align:center;padding:10px 4px;border:1px solid #e1eadf;border-radius:11px;background:#fff}
+.teacher-home-stat strong{display:block;font-size:1.18rem;color:#17613a;line-height:1.4}
+.teacher-home-stat span{display:block;font-size:.68rem;line-height:1.4;color:#65796a}
+@media(max-width:600px){#teacherHomeStats{margin:9px 0 11px;padding:10px;border-radius:14px}.teacher-home-stats-head strong{font-size:.86rem}.teacher-home-stats-head span{font-size:.59rem}.teacher-home-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.teacher-home-stat{padding:8px 3px}.teacher-home-stat strong{font-size:1.08rem}.teacher-home-stat span{font-size:.66rem}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="top-inner"><div class="brand"><img class="brand-logo" src="file_00000000aa0081f484bc7f93b3e54448.png" alt="شعار منصة التحدي"><span class="brand-text">منصة التحدي<small>التعليم • التميز • المتابعة</small></span></div><div class="teacher-chip"><div class="avatar">👩‍🏫</div><span>فضاء الأستاذة</span><button class="logout" id="topLogout" type="button" hidden>خروج ↗</button></div></div></div>
 <main class="wrap">
 <section id="homeView" class="view active">
 <section class="teacher-command-panel" aria-label="لوحة الأستاذة" dir="rtl"><div class="command-top"><div class="command-heading"><span class="command-kicker">لوحة الأستاذة</span><h2>وقتي ومهامي</h2></div><div class="live-clock-wrap"><span id="teacherLiveDate">جارٍ تحميل التاريخ…</span></div></div><section class="command-next-lesson lesson-card-clickable" id="teacherNextLessonCard" aria-label="الحصة القادمة" role="button" tabindex="0"><div class="command-next-lesson-head"><span>🎓 الحصة القادمة</span><span class="teacher-remaining-icon" aria-hidden="true">⏰</span><strong id="teacherNextLessonCountdown" class="command-next-lesson-countdown">—</strong></div><strong id="teacherNextLessonTitle">—</strong><small id="teacherNextLessonStatus" class="muted" role="status" style="display:block;margin-top:5px"></small><div class="teacher-lesson-facts"><div><small>اليوم</small><strong id="teacherNextLessonDay">—</strong></div><div><small>الساعة</small><strong id="teacherNextLessonTime">—</strong></div><div><small>الطريقة</small><strong id="teacherNextLessonMode">—</strong></div></div></section></section>
+<section id="teacherHomeStats" class="teacher-home-stats" dir="rtl" aria-label="ملخص سريع للمنصة">
+  <div class="teacher-home-stats-head"><strong>📊 ملخص المنصة</strong><span>أرقام محدثة من قاعدة البيانات</span></div>
+  <div id="teacherHomeStatsGrid" class="teacher-home-stats-grid"><div class="teacher-home-stat"><strong>—</strong><span>التلاميذ النشطون</span></div><div class="teacher-home-stat"><strong>—</strong><span>الحصص المسجلة</span></div><div class="teacher-home-stat"><strong>—</strong><span>الاشتراكات</span></div><div class="teacher-home-stat"><strong>—</strong><span>المدفوعات</span></div></div>
+</section>
 
 <details class="platform-sections">
 <summary class="platform-sections-entry"><span class="entry-icon">☰</span><span><strong>أقسام المنصة</strong><small>اضغطي هنا للوصول إلى جميع خدمات المنصة</small></span><span class="entry-arrow">＋</span></summary>
@@ -2398,6 +2413,9 @@ window.addEventListener("unhandledrejection",function(e){
     const d = data.dashboard || {};
     const counts = d.counts || {};
     const studentModes={zoom:0,in_person:0};const studentsForStats=Array.isArray(d.students)?d.students:[];studentsForStats.forEach(s=>{const mode=s.study_mode||"zoom";if(mode==="in_person")studentModes.in_person++;else studentModes.zoom++;});$("stats").innerHTML = [["التلاميذ",counts.students],["💻 تلاميذ الزووم",studentModes.zoom],["🏫 تلاميذ الحضوري",studentModes.in_person],["الاشتراكات",counts.subscriptions],["المدفوعات",counts.payments],["مدفوعات قيد المراجعة",counts.pendingPayments ?? 0]].map(x=>'<div class="stat"><strong>'+escapeHtml(x[1] ?? 0)+'</strong><span>'+x[0]+'</span></div>').join("");
+     const activeStudents=studentsForStats.filter(s=>(s.status||"active")==="active").length;
+     const homeStats=$("teacherHomeStatsGrid");
+     if(homeStats)homeStats.innerHTML=[["التلاميذ النشطون",activeStudents],["الحصص المسجلة",counts.lessons ?? "—"],["الاشتراكات",counts.subscriptions],["المدفوعات",counts.payments]].map(x=>'<div class="teacher-home-stat"><strong>'+escapeHtml(x[1] ?? 0)+'</strong><span>'+x[0]+'</span></div>').join("");
     const students = Array.isArray(d.students) ? d.students : [];
     window.tahadiDailyStudents = students.filter(s=>(s.status||"active")==="active"); if(typeof populateDailyLessonStudents==="function") populateDailyLessonStudents();
      const studentsByIdForRequests = new Map(students.map(s=>[String(s.id),s]));
