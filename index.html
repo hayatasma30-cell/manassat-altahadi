@@ -4599,7 +4599,9 @@ $("lessonType").value=x.lesson_type||"جماعية";$("lessonCategory").value=x.
    tick();if(window.tahadiNextTeacherLessonTicker)clearInterval(window.tahadiNextTeacherLessonTicker);window.tahadiNextTeacherLessonTicker=setInterval(tick,60000);
   }catch(error){titleEl.textContent="تعذر تحميل الحصة القادمة";dayEl.textContent="—";timeEl.textContent="—";modeEl.textContent="—";countEl.textContent="—";if(statusEl)statusEl.textContent="سبب التعذر: "+String(error&&error.message||error||"خطأ غير معروف");console.warn("next teacher lesson",error);}
  }
- // تم نقل تحميل الحصة القادمة إلى معالج مستقل أسفل الصفحة لضمان عمله بعد تهيئة لوحة الأستاذة.
+ // تشغيل جلب بيانات الحصة القادمة عند فتح اللوحة وتحديثها دوريًا.
+ loadNextTeacherLesson();
+ setInterval(loadNextTeacherLesson,5*60*1000);
 })();
 </script>
 <script>
