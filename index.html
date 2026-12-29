@@ -1696,6 +1696,13 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
   #homeView .platform-sections-content{grid-template-columns:1fr!important}
   #homeView .category-buttons{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* تثبيت تذييل اللوحة أسفل الشاشة عند قلة المحتوى، دون فراغ بعده */
+@supports (min-height: 100dvh){
+  body{min-height:100dvh!important;display:flex!important;flex-direction:column!important}
+  body>main.wrap{width:100%!important;flex:1 0 auto!important}
+  body>footer{margin-top:auto!important;padding-bottom:max(18px,env(safe-area-inset-bottom))!important}
+}
 </style>
 
 </head>
