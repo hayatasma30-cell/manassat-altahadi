@@ -3868,7 +3868,9 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     if(lessonWizardStep===2&&$("lessonRepeatWeekly").checked){if(!$("lessonRepeatStart").value||!$("lessonRepeatEnd").value||$("lessonRepeatEnd").value<$("lessonRepeatStart").value){lessonMessage("حددي تاريخ بداية التكرار ونهايته بشكل صحيح.","error");return false;}}
     return true;
   }
-  $("lessonWizardNext").addEventListener("click",()=>{if(!validateLessonWizardStep())return;lessonWizardStep=Math.min(3,lessonWizardStep+1);lessonMessage("");updateLessonWizard();});
+  window.tahadiValidateLessonWizardStep=validateLessonWizardStep;
+  window.tahadiNextLessonStep=function(){if(!validateLessonWizardStep())return false;lessonWizardStep=Math.min(3,lessonWizardStep+1);lessonMessage("");updateLessonWizard();return true;};
+  $("lessonWizardNext").addEventListener("click",()=>window.tahadiNextLessonStep());
   $("lessonWizardPrev").addEventListener("click",()=>{lessonWizardStep=Math.max(0,lessonWizardStep-1);lessonMessage("");updateLessonWizard();});
   function resetLessonWizard(){lessonWizardStep=0;const save=$("saveLessonBtn");if(save){save.disabled=false;delete save.dataset.saving;save.textContent=window.tahadiEditingLessonId?"حفظ التعديلات":"حفظ الحصة";}updateLessonWizard();}
   window.tahadiResetLessonWizard=resetLessonWizard;
@@ -6447,10 +6449,9 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   document.addEventListener("click",function(event){
     const target=event.target instanceof Element?event.target:null;
     const button=target&&target.closest("#calendarAddLessonButton");
-    if(!button)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    openAddLesson();
+    if(button){event.preventDefault();event.stopImmediatePropagation();openAddLesson();return;}
+    const next=target&&target.closest("#lessonWizardNext");
+    if(next){event.preventDefault();event.stopImmediatePropagation();if(typeof window.tahadiNextLessonStep==="function")window.tahadiNextLessonStep();else{const status=document.getElementById("lessonStatus");if(status){status.textContent="تعذر تشغيل خطوات الحصة. أعيدي تحميل الصفحة ثم حاولي مجددًا.";status.className="status show error";}}}
   },true);
   window.tahadiOpenNewLessonForm=openAddLesson;
 })();
