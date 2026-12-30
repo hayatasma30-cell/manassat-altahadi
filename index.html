@@ -3874,20 +3874,38 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
   }
   function validateLessonWizardStep(){
     if(lessonWizardStep===0){
-      const date=$("lessonDate").value,start=$("lessonTime").value,end=$("lessonEndTime").value;
-      if(!date||!start||!end){lessonMessage("أكملي تاريخ الحصة ووقت البداية والنهاية.","error");return false;}
-      if(end<=start){lessonMessage("وقت النهاية يجب أن يكون بعد وقت البداية.","error");return false;}
-      if(selectedLessonMode==="zoom"&&!normalizeZoomMeetingLink()){
-        lessonMessage("رابط Zoom غير مكتمل. الصقي رابط الاجتماع كاملاً، مثل https://us06web.zoom.us/j/123456789.","error");$("lessonZoomLink").focus();return false;
+      const date=$("lessonDate"),start=$("lessonTime"),end=$("lessonEndTime");
+      if(!date?.value||!start?.value||!end?.value){
+        lessonMessage("أكملي تاريخ الحصة ووقت البداية والنهاية قبل المتابعة.","error");return false;
+      }
+      if(end.value<=start.value){
+        lessonMessage("وقت النهاية يجب أن يكون بعد وقت البداية.","error");end.focus();return false;
+      }
+      const mode=$("lessonModeSelect")?.value||"in_person";
+      const link=$("lessonZoomLink"),raw=String(link?.value||"").trim();
+      if(mode==="zoom"&&raw){
+        let candidate=raw;
+        if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate))candidate="https://"+candidate.replace(/^\/+/, "");
+        try{
+          const parsed=new URL(candidate),host=parsed.hostname.toLowerCase();
+          if(parsed.protocol!=="https:"||!(host==="zoom.us"||host.endsWith(".zoom.us"))||parsed.pathname==="/"){
+            lessonMessage("تحققي من رابط Zoom أو اتركيه فارغًا وأكملي إدخال الحصة.","error");link.focus();return false;
+          }
+          link.value=parsed.toString();
+        }catch(_){
+          lessonMessage("صيغة رابط Zoom غير صحيحة. صححي الرابط أو اتركيه فارغًا للمتابعة.","error");link.focus();return false;
+        }
       }
     }
     if(lessonWizardStep===1){
       updateDailyLessonFields();
-      if(!$("lessonLevel").value){lessonMessage("اختاري المستوى الدراسي للمتابعة.","error");$("lessonLevel").focus();return false;}
-      if($("lessonType").value==="فردية"&&!$("lessonStudent").value){lessonMessage("اختاري التلميذ من القائمة للحصة الفردية.","error");$("lessonStudent").focus();return false;}
+      const level=$("lessonLevel"),type=$("lessonType"),student=$("lessonStudent");
+      if(!level?.value){lessonMessage("اختاري المستوى الدراسي للمتابعة.","error");level?.focus();return false;}
+      if(type?.value==="فردية"&&!student?.value){lessonMessage("اختاري التلميذ للحصة الفردية.","error");student?.focus();return false;}
     }
-    if(lessonWizardStep===2&&$("lessonRepeatWeekly").checked){
-      if(!$("lessonRepeatStart").value||!$("lessonRepeatEnd").value||$("lessonRepeatEnd").value<$("lessonRepeatStart").value){
+    if(lessonWizardStep===2&&$("lessonRepeatWeekly")?.checked){
+      const repeatStart=$("lessonRepeatStart")?.value||"",repeatEnd=$("lessonRepeatEnd")?.value||"";
+      if(!repeatStart||!repeatEnd||repeatEnd<repeatStart){
         lessonMessage("حددي تاريخ بداية التكرار ونهايته بشكل صحيح.","error");return false;
       }
     }
@@ -3937,14 +3955,14 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
       return false;
     }
   };
-  document.addEventListener("click",function(event){
-    const target=event.target instanceof Element?event.target:null;
-    const button=target&&target.closest("#lessonWizardNext");
-    if(!button)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    window.tahadiGoToNextLessonStep();
-  },true);
+  const lessonWizardNextButton=$("lessonWizardNext");
+  if(lessonWizardNextButton){
+    lessonWizardNextButton.addEventListener("click",function(event){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.tahadiGoToNextLessonStep();
+    },true);
+  }
   $("lessonWizardPrev").addEventListener("click",function(event){
     event.preventDefault();
     lessonWizardStep=Math.max(0,lessonWizardStep-1);
