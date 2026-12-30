@@ -1858,7 +1858,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
     <button type="button" class="secondary" id="backStudentStatsResults">→ العودة إلى النتائج</button>
     <div id="studentStatsDetailContent"></div>
   </div>
-</section><div id="studentModeChooser"><h3 style="margin:0 0 12px">اختاري فئة التلاميذ</h3><button type="button" class="primary overview-add-button" id="openAddStudentFromChooser" style="width:100%;margin:0 0 14px">➕ إضافة تلميذ جديد مباشرة</button><div class="student-mode-cards"><button type="button" class="student-mode-card zoom" data-student-entry="zoom"><span class="student-mode-icon">▣</span><strong>تلاميذ الزووم</strong><small>فتح القائمة ←</small></button><button type="button" class="student-mode-card in-person" data-student-entry="in_person"><span class="student-mode-icon">⌂</span><strong>تلاميذ الحضوري</strong><small>فتح القائمة ←</small></button><button type="button" class="student-mode-card courses" data-student-entry="courses"><span class="student-mode-icon">▤</span><strong>تلاميذ الدورات</strong><small>فتح القائمة ←</small></button><button type="button" class="student-mode-card individual" data-student-entry="individual"><span class="student-mode-icon">👤</span><strong>الحصص الفردية فقط</strong><small>زووم وحضوري · فتح القائمة ←</small></button></div></div><div id="studentModeContent" hidden><div class="students-overview-tools"><div><button type="button" class="secondary" id="backToStudentModeChooser">→ الفئات</button><h3 style="margin:8px 0 0">قائمة المستويات</h3></div><button class="primary overview-add-button" id="openAddStudentPage" type="button">➕ إضافة تلميذ</button></div><div class="overview-search"><input id="allStudentsSearchInput" type="search" autocomplete="off" placeholder="ابحثي بالاسم أو رقم الهاتف…"><button type="button" class="primary" id="allStudentsSearchBtn">بحث</button></div><div id="studentLevelFilters" class="level-filters" role="group" aria-label="صفحات التلاميذ حسب المستوى"></div></div></div>
+</section><div id="studentModeChooser"><h3 style="margin:0 0 12px">اختاري فئة التلاميذ</h3><div class="student-mode-cards"><button type="button" class="student-mode-card zoom" data-student-entry="zoom"><span class="student-mode-icon">▣</span><strong>تلاميذ الزووم</strong><small>فتح القائمة ←</small></button><button type="button" class="student-mode-card in-person" data-student-entry="in_person"><span class="student-mode-icon">⌂</span><strong>تلاميذ الحضوري</strong><small>فتح القائمة ←</small></button><button type="button" class="student-mode-card courses" data-student-entry="courses"><span class="student-mode-icon">▤</span><strong>تلاميذ الدورات</strong><small>فتح القائمة ←</small></button><button type="button" class="student-mode-card individual" data-student-entry="individual"><span class="student-mode-icon">👤</span><strong>الحصص الفردية فقط</strong><small>زووم وحضوري · فتح القائمة ←</small></button></div></div><div id="studentModeContent" hidden><div class="students-overview-tools"><div><button type="button" class="secondary" id="backToStudentModeChooser">→ الفئات</button><h3 style="margin:8px 0 0">قائمة المستويات</h3></div><button class="primary overview-add-button" id="openAddStudentPage" type="button">➕ إضافة تلميذ</button></div><div class="overview-search"><input id="allStudentsSearchInput" type="search" autocomplete="off" placeholder="ابحثي بالاسم أو رقم الهاتف…"><button type="button" class="primary" id="allStudentsSearchBtn">بحث</button></div><div id="studentLevelFilters" class="level-filters" role="group" aria-label="صفحات التلاميذ حسب المستوى"></div></div></div>
 
 </section>
 <section id="addStudentView" class="view">
@@ -2321,19 +2321,6 @@ window.addEventListener("unhandledrejection",function(e){
     if(destination&&destination!==activeView)showView(destination,{fromHistory:true});
   });
   // معالجان موحدان للقسمين: منع تكرار المعالجات القديمة وضمان فتح الصفحة وتحميل بياناتها.
-  // فتح إضافة التلميذ من شاشة الفئات مباشرة، دون اشتراط اختيار فئة أولاً.
-  document.addEventListener("click",function(event){
-    const target=event.target instanceof Element?event.target:null;
-    const addButton=target&&target.closest("#openAddStudentFromChooser, #openAddStudentPage");
-    if(!addButton)return;
-    event.preventDefault();event.stopImmediatePropagation();
-    const token=localStorage.getItem("tahadi_teacher_token");
-    if(!token){showView("loginView");showStatus("سجلي الدخول إلى فضاء الأستاذة أولًا.","error");return;}
-    showView("addStudentView");
-    const dateInput=document.getElementById("newStudentDate");
-    if(dateInput&&!dateInput.value){const now=new Date();dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}
-    document.getElementById("newStudentName")?.focus({preventScroll:true});
-  },true);
   document.addEventListener("click",async function(event){
     const studentsButton=event.target.closest('[data-view="studentsView"]');
     if(studentsButton){
@@ -2649,7 +2636,8 @@ window.addEventListener("unhandledrejection",function(e){
       }));
     };
     const showStudentModeChooser=()=>{selectedStudentLevel="all";selectedStudyMode="all";studentRegistrationFilter="all";studentStatusFilter="active";$("studentLevelTitle").textContent="🎓 قائمة التلاميذ";studentSearchTerm="";$("studentSearchInput").value="";$("allStudentsSearchInput").value="";$("studentModeChooser").hidden=false;$("studentModeContent").hidden=true;renderStudentFilters();renderStudents();};
-    document.querySelectorAll("[data-student-entry]").forEach(button=>button.addEventListener("click",()=>{const entry=button.dataset.studentEntry;selectedStudentLevel="all";studentStatusFilter="active";studentSearchTerm="";$("studentSearchInput").value="";$("allStudentsSearchInput").value="";selectedStudyMode=entry==="zoom"?"zoom":entry==="in_person"?"in_person":"all";studentRegistrationFilter=entry==="courses"?"course_only":entry==="individual"?"individual_only":"monthly_subscription";$("studentModeChooser").hidden=true;$("studentModeContent").hidden=false;$("studentLevelTitle").textContent=entry==="zoom"?"💻 تلاميذ الزووم الجماعي":entry==="in_person"?"🏫 تلاميذ الحضوري الجماعي":entry==="individual"?"👤 الحصص الفردية فقط":"🎓 تلاميذ الدورات";renderStudentFilters();renderStudents();}));
+    // معالجة أزرار فئات التلاميذ بالتفويض: تعمل حتى بعد إعادة رسم الواجهة.
+    $("studentModeChooser").addEventListener("click",event=>{const button=event.target.closest("[data-student-entry]");if(!button)return;event.preventDefault();const entry=button.dataset.studentEntry;selectedStudentLevel="all";studentStatusFilter="active";studentSearchTerm="";$("studentSearchInput").value="";$("allStudentsSearchInput").value="";selectedStudyMode=entry==="zoom"?"zoom":entry==="in_person"?"in_person":"all";studentRegistrationFilter=entry==="courses"?"course_only":entry==="individual"?"individual_only":"monthly_subscription";$("studentModeChooser").hidden=true;$("studentModeContent").hidden=false;$("studentLevelTitle").textContent=entry==="zoom"?"💻 تلاميذ الزووم الجماعي":entry==="in_person"?"🏫 تلاميذ الحضوري الجماعي":entry==="individual"?"👤 الحصص الفردية فقط":"🎓 تلاميذ الدورات";renderStudentFilters();renderStudents();});
     $("backToStudentModeChooser").addEventListener("click",showStudentModeChooser);
     renderStudentFilters();
     renderStudents();
@@ -2666,7 +2654,7 @@ window.addEventListener("unhandledrejection",function(e){
     $("allStudentsSearchBtn").addEventListener("click",runAllStudentsSearch);
     allStudentsSearchInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();runAllStudentsSearch();}});
     $("backToStudentLevels").addEventListener("click", () => {showStudentModeChooser();showView("studentsView");});
-    $("openAddStudentPage").addEventListener("click",()=>showView("addStudentView"));
+    $("openAddStudentPage").addEventListener("click",event=>{event.preventDefault();showView("addStudentView");const date=$("newStudentDate");if(date&&!date.value){const now=new Date();date.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");}$("newStudentName")?.focus({preventScroll:true});});
     $("backFromAddStudent").addEventListener("click",()=>showView("studentsView"));
     const subStatus = {active:"نشط",paid:"مدفوع",pending:"قيد المراجعة",expired:"منتهي",cancelled:"ملغى"};
     const subscriptionsByStudent = new Map();
