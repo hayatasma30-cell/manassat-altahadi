@@ -1726,8 +1726,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
     const root=document.getElementById("studentsView")||document;
     root.querySelectorAll("button,a,[role='button']").forEach(function(el){
       const label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
-      if(/إضافة\s+تلميذ(?:\s+جديد)?(?:\s+مباشرة)?/.test(label) &&
-         !el.matches("[data-student-entry]")){
+      if(/إضافة\s+تلميذ/.test(label)){
         el.remove();
       }
     });
