@@ -3919,7 +3919,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
   function resetLessonWizard(){lessonWizardStep=0;const save=$("saveLessonBtn");if(save){save.disabled=false;delete save.dataset.saving;save.textContent=window.tahadiEditingLessonId?"حفظ التعديلات":"حفظ الحصة";}updateLessonWizard();}
   window.tahadiResetLessonWizard=resetLessonWizard;
   window.tahadiSetLessonWizardStep=(step)=>{lessonWizardStep=Math.max(0,Math.min(3,Number(step)||0));updateLessonWizard();};
-  $("calendarAddLessonButton").addEventListener("click",function(event){event.preventDefault();window.tahadiEditingLessonId="";delete window.tahadiEditingScope;$("lessonRepeatWeekly").disabled=false;$("lessonRepeatWeekly").checked=false;$("lessonRepeatEndWrap").hidden=true;$("lessonRepeatEndWrap").style.removeProperty("display");setLessonPage("add",false);resetLessonWizard();window.scrollTo({top:0,behavior:"smooth"});});
+  // إضافة الحصة موصولة بمعالج مركزي مستقل في مسترجع التقويم بالأسفل.
   $("lessonEditorBackToCalendar").addEventListener("click",()=>{setLessonPage("calendar");window.scrollTo({top:0,behavior:"smooth"});});
   resetLessonWizard();
   $("lessonWizardReview").addEventListener("click",e=>{const back=e.target instanceof Element?e.target.closest("#lessonWizardReturnCalendar"):null;if(!back)return;e.preventDefault();window.tahadiLessonEditSaved=false;showView("dailyLessonsView");setLessonHome();setLessonPage("library");setLessonSubpage("calendar");window.scrollTo({top:0,behavior:"smooth"});});
@@ -6341,6 +6341,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   if(message){el.style.cssText="display:block!important;visibility:visible!important;margin:8px 0 12px;padding:11px 13px;border-radius:12px;background:"+(isError?"#fff0ed":"#eef7ec")+";border:1px solid "+(isError?"#e4aaa0":"#c8dfc5")+";color:"+(isError?"#8b241a":"#245b35")+";line-height:1.7;white-space:normal";}
  }
  function prepare(){
+  if(isLessonAddOpen())return;
   const list=$("lessonListPanel"),cal=$("lessonsCalendarPanel"),add=$("lessonAddPanel");
   reveal(list);reveal(cal);
   if(add){add.hidden=true;add.style.setProperty("display","none","important");}
@@ -6362,6 +6363,63 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   reveal($("lessonCalendarDayDetails"));
   ["lessonListFilters","lessonListModeHint","lessonCategoryFilterHint","dailyLessonsList"].forEach(id=>{if($(id))$(id).hidden=true;});
  }
+ function isLessonAddOpen(){
+  const panel=$("lessonAddPanel");
+  return !!(panel&&!panel.hidden&&getComputedStyle(panel).display!=="none");
+ }
+ function openNewLesson(){
+  const panel=$("lessonAddPanel"),list=$("lessonListPanel"),cal=$("lessonsCalendarPanel");
+  if(!panel)throw new Error("لم يتم العثور على نموذج إضافة الحصة.");
+  recoveryActive=false;
+  try{
+   if(typeof window.setLessonPage==="function")window.setLessonPage("add",false);
+   else{
+    panel.hidden=false;panel.style.setProperty("display","block","important");
+    if(list){list.hidden=true;list.style.setProperty("display","none","important");}
+    if(cal){cal.hidden=true;cal.style.setProperty("display","none","important");}
+   }
+   window.tahadiEditingLessonId="";
+   delete window.tahadiEditingScope;
+   const repeat=$("lessonRepeatWeekly"),repeatEnd=$("lessonRepeatEndWrap");
+   if(repeat){repeat.disabled=false;repeat.checked=false;}
+   if(repeatEnd){repeatEnd.hidden=true;repeatEnd.style.removeProperty("display");}
+   if(typeof window.tahadiResetLessonWizard==="function")window.tahadiResetLessonWizard();
+   else{
+    const fields=panel.querySelectorAll(".lesson-form-grid [data-step]");
+    fields.forEach(field=>{
+     const active=field.getAttribute("data-step")==="0";
+     field.classList.toggle("wizard-active",active);
+     field.hidden=!active;
+     field.style.setProperty("display",active?"flex":"none","important");
+     field.setAttribute("aria-hidden",String(!active));
+    });
+    panel.querySelectorAll("#lessonWizardProgress .lesson-wizard-step").forEach((step,index)=>{
+     step.classList.toggle("active",index===0);step.classList.remove("done");
+    });
+    const title=$("lessonWizardTitle");if(title)title.textContent="الخطوة 1 من 4 · تحديد الموعد";
+    const prev=$("lessonWizardPrev"),next=$("lessonWizardNext"),save=$("saveLessonBtn");
+    if(prev)prev.hidden=true;if(next)next.hidden=false;if(save)save.hidden=true;
+   }
+   panel.hidden=false;
+   panel.style.setProperty("display","block","important");
+   panel.scrollIntoView({behavior:"smooth",block:"start"});
+   window.scrollTo({top:0,behavior:"smooth"});
+   const statusEl=$("lessonStatus");if(statusEl){statusEl.textContent="";statusEl.className="status";}
+  }catch(error){
+   panel.hidden=false;panel.style.setProperty("display","block","important");
+   const statusEl=$("lessonStatus");
+   if(statusEl){statusEl.textContent="تعذر فتح نموذج الحصة: "+String(error&&error.message||error);statusEl.className="status show error";}
+   throw error;
+  }
+ }
+ document.addEventListener("click",function(event){
+  const target=event.target instanceof Element?event.target:null;
+  const button=target&&target.closest("#calendarAddLessonButton");
+  if(!button)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  try{openNewLesson();}
+  catch(error){console.error("Open new lesson failed",error);status("تعذر فتح نموذج الحصة: "+String(error&&error.message||error),true);}
+ },true);
  function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
  function draw(){
   const grid=$("lessonCalendarGrid"),label=$("lessonCalendarMonth"),details=$("lessonCalendarDayDetails");
@@ -6384,6 +6442,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   details.innerHTML='<section class="calendar-lessons-day"><h3>حصص يوم '+esc(dateLabel)+'</h3>'+(dayRows.length?dayRows.map(x=>'<details class="calendar-lesson-entry"><summary data-lesson-card-open="'+esc(x.id)+'" tabindex="0" role="link"><bdi class="calendar-lesson-time" dir="ltr">'+esc(x.lesson_time||"الوقت غير محدد")+'</bdi><span class="calendar-lesson-title">'+esc(x.level||"غير محدد")+' · '+esc(x.lesson_type||"جماعية")+'</span><span class="calendar-lesson-state">'+esc(x.status||"مجدولة")+'</span><span class="calendar-lesson-chevron" aria-hidden="true">⌄</span></summary><div class="calendar-lesson-content"><div class="calendar-lesson-info"><div class="calendar-lesson-info-row"><span>التاريخ</span><strong>'+esc(x.lesson_date||"")+'</strong></div><div class="calendar-lesson-info-row"><span>طريقة التدريس</span><strong>'+esc(x.delivery_mode==="in_person"?"حضوري":"Zoom")+'</strong></div><div class="calendar-lesson-info-row"><span>عدد التلاميذ</span><strong data-lesson-student-count="'+esc(x.id)+'">جارٍ التحميل…</strong></div><div class="calendar-lesson-info-row calendar-lesson-income-row"><span>💰 المبلغ المحتسب</span><strong data-lesson-income="'+esc(x.id)+'">'+(x.status==="تمت"?"جارٍ الحساب…":"يُحتسب بعد تسجيل الحضور")+'</strong></div></div><div class="calendar-lesson-breakdown" data-lesson-breakdown="'+esc(x.id)+'" hidden></div>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'<div class="calendar-lesson-actions"><button type="button" class="primary" data-lesson-actions-toggle aria-expanded="false">⚙️ إدارة الحصة</button><div class="calendar-lesson-action-menu" hidden><button type="button" class="secondary" data-roster-open="'+esc(x.id)+'" data-roster-type="'+esc(x.lesson_type||"جماعية")+'">قائمة التلاميذ والحضور والملاحظات</button><div class="calendar-lesson-outcomes"><button type="button" class="secondary" data-calendar-done="'+esc(x.id)+'">✓ تمت الحصة</button><button type="button" class="secondary" data-calendar-not-done="'+esc(x.id)+'">لم تتم الحصة</button></div><button type="button" class="secondary" data-calendar-edit="'+esc(x.id)+'">✏️ تعديل الحصة</button><button type="button" class="secondary" data-calendar-delete="'+esc(x.id)+'" data-calendar-recurring="'+(x.recurrence_group_id?"1":"0")+'">حذف الحصة</button></div></div></div></details>').join(""):'<p class="muted">لا توجد حصص مسجلة في هذا اليوم.</p>')+'</section>';
  }
  async function fallback(){
+  if(isLessonAddOpen())return;
   recoveryActive=true;showView();prepare();status("جارٍ استرجاع الحصص المحفوظة…",false);
   const token=localStorage.getItem("tahadi_teacher_token");
   if(!token){status("انتهت جلسة الأستاذة. سجّلي الدخول مجددًا ثم افتحي التقويم.",true);return;}
@@ -6407,6 +6466,7 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
   }
  }
  async function open(){
+  if(isLessonAddOpen())return;
   prepare();
   try{
    if(typeof window.tahadiOpenDailyLessons==="function"){
