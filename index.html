@@ -3550,6 +3550,26 @@ window.addEventListener("unhandledrejection",function(e){
 </head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script>
 
 
+
+<script id="tahadi-remove-direct-student-add-v1">
+(function(){
+  "use strict";
+  const unwantedText="إضافة تلميذ جديد مباشرة";
+  function removeUnwantedShortcut(){
+    document.querySelectorAll("button,a,[role='button']").forEach(function(el){
+      const label=(el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
+      if(label===unwantedText || label.includes(unwantedText)){
+        el.remove();
+      }
+    });
+    document.querySelectorAll("#openAddStudentFromChooser,.overview-add-button,.student-quick-add").forEach(function(el){el.remove();});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",removeUnwantedShortcut,{once:true});
+  else removeUnwantedShortcut();
+  const observer=new MutationObserver(removeUnwantedShortcut);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body></html>';
       const reportBlob=new Blob([reportHtml],{type:"text/html;charset=utf-8"});
       const reportUrl=URL.createObjectURL(reportBlob);
