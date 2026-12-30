@@ -3893,9 +3893,29 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     }
     return true;
   }
-  function goToNextLessonStep(){if(!validateLessonWizardStep())return false;lessonWizardStep=Math.min(3,lessonWizardStep+1);lessonMessage("");updateLessonWizard();return true;}
-  $("lessonWizardNext").addEventListener("click",function(event){event.preventDefault();goToNextLessonStep();});
-  $("lessonWizardPrev").addEventListener("click",function(event){event.preventDefault();lessonWizardStep=Math.max(0,lessonWizardStep-1);lessonMessage("");updateLessonWizard();});
+  function clearLessonWizardMessage(){
+    const status=$("lessonStatus");
+    if(status){status.textContent="";status.className="status";}
+    closeLessonFeedback();
+  }
+  function goToNextLessonStep(){
+    if(!validateLessonWizardStep())return false;
+    lessonWizardStep=Math.min(3,lessonWizardStep+1);
+    clearLessonWizardMessage();
+    updateLessonWizard();
+    return true;
+  }
+  $("lessonWizardNext").addEventListener("click",function(event){
+    event.preventDefault();
+    try{goToNextLessonStep();}
+    catch(error){console.error("Lesson wizard next-step failed",error);lessonMessage("حدث خطأ أثناء الانتقال. أعيدي المحاولة بعد التأكد من بيانات الحصة.","error");}
+  });
+  $("lessonWizardPrev").addEventListener("click",function(event){
+    event.preventDefault();
+    lessonWizardStep=Math.max(0,lessonWizardStep-1);
+    clearLessonWizardMessage();
+    updateLessonWizard();
+  });
   function resetLessonWizard(){lessonWizardStep=0;const save=$("saveLessonBtn");if(save){save.disabled=false;delete save.dataset.saving;save.textContent=window.tahadiEditingLessonId?"حفظ التعديلات":"حفظ الحصة";}updateLessonWizard();}
   window.tahadiResetLessonWizard=resetLessonWizard;
   window.tahadiSetLessonWizardStep=(step)=>{lessonWizardStep=Math.max(0,Math.min(3,Number(step)||0));updateLessonWizard();};
