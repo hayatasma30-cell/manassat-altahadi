@@ -3955,14 +3955,7 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
       return false;
     }
   };
-  const lessonWizardNextButton=$("lessonWizardNext");
-  if(lessonWizardNextButton){
-    lessonWizardNextButton.addEventListener("click",function(event){
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      window.tahadiGoToNextLessonStep();
-    },true);
-  }
+  // زر التالي مربوط بالمعالج المركزي الموحد في نهاية الملف.
   $("lessonWizardPrev").addEventListener("click",function(event){
     event.preventDefault();
     lessonWizardStep=Math.max(0,lessonWizardStep-1);
@@ -6465,7 +6458,50 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
    throw error;
   }
  }
- document.addEventListener("click",function(event){
+ // مسار موحد وحيد للتنقل بين خطوات إضافة الحصة.
+  document.addEventListener("click",function(event){
+   const target=event.target instanceof Element?event.target:null;
+   const nextButton=target&&target.closest("#lessonWizardNext");
+   if(!nextButton)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   const activeIndex=Array.from(document.querySelectorAll("#lessonWizardProgress .lesson-wizard-step")).findIndex(el=>el.classList.contains("active"));
+   const currentStep=activeIndex<0?0:activeIndex;
+   const statusEl=document.getElementById("lessonStatus");
+   const fail=message=>{if(statusEl){statusEl.textContent=message;statusEl.className="status show error";}};
+   const value=id=>String(document.getElementById(id)?.value||"").trim();
+   if(currentStep===0){
+    const date=value("lessonDate"),start=value("lessonTime"),end=value("lessonEndTime");
+    if(!date||!start||!end){fail("أكملي تاريخ الحصة ووقت البداية والنهاية قبل المتابعة.");return;}
+    if(end<=start){fail("وقت النهاية يجب أن يكون بعد وقت البداية.");document.getElementById("lessonEndTime")?.focus();return;}
+   }else if(currentStep===1){
+    if(!value("lessonLevel")){fail("اختاري المستوى الدراسي قبل المتابعة.");document.getElementById("lessonLevel")?.focus();return;}
+    if(value("lessonType")==="فردية"&&!value("lessonStudent")){fail("اختاري التلميذ للحصة الفردية.");document.getElementById("lessonStudent")?.focus();return;}
+   }else if(currentStep===2&&document.getElementById("lessonRepeatWeekly")?.checked){
+    const from=value("lessonRepeatStart"),to=value("lessonRepeatEnd");
+    if(!from||!to||to<from){fail("حددي تاريخ بداية التكرار ونهايته بشكل صحيح.");return;}
+   }
+   try{
+    const nextStep=Math.min(3,currentStep+1);
+    if(typeof window.tahadiSetLessonWizardStep==="function")window.tahadiSetLessonWizardStep(nextStep);
+    else{
+     document.querySelectorAll("#lessonAddPanel .lesson-form-grid [data-step]").forEach(el=>{
+      const show=Number(el.dataset.step)===nextStep;el.hidden=!show;el.classList.toggle("wizard-active",show);
+      el.style.setProperty("display",show?"flex":"none","important");el.setAttribute("aria-hidden",String(!show));
+     });
+     const names=["تحديد الموعد","تفاصيل الحصة","التكرار والسعر","مراجعة الحصة"];
+     const title=document.getElementById("lessonWizardTitle");if(title)title.textContent="الخطوة "+(nextStep+1)+" من 4 · "+names[nextStep];
+     document.querySelectorAll("#lessonWizardProgress .lesson-wizard-step").forEach((el,i)=>{el.classList.toggle("active",i===nextStep);el.classList.toggle("done",i<nextStep);});
+     const review=document.getElementById("lessonWizardReview");if(review){review.hidden=nextStep!==3;review.style.setProperty("display",nextStep===3?"block":"none","important");}
+     const prev=document.getElementById("lessonWizardPrev"),next=document.getElementById("lessonWizardNext"),save=document.getElementById("saveLessonBtn");
+     if(prev)prev.hidden=nextStep===0;if(next)next.hidden=nextStep===3;if(save)save.hidden=nextStep!==3;
+    }
+    const after=Array.from(document.querySelectorAll("#lessonWizardProgress .lesson-wizard-step")).findIndex(el=>el.classList.contains("active"));
+    if(after!==nextStep)throw new Error("لم تتحدث واجهة المرحلة إلى الخطوة التالية.");
+    if(statusEl){statusEl.textContent="";statusEl.className="status";}
+    document.getElementById("lessonAddPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+   }catch(error){console.error("Unified lesson wizard navigation failed",error);fail("تعذر عرض المرحلة التالية: "+String(error&&error.message||error));}
+  },true);
+  document.addEventListener("click",function(event){
   const target=event.target instanceof Element?event.target:null;
   const button=target&&target.closest("#calendarAddLessonButton");
   if(!button)return;
