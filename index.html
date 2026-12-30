@@ -3915,6 +3915,28 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     return true;
   };
    } // close loadDashboard before one-time page event bindings
+   // معالج مستقل لزر إضافة حصة جديدة، خارج تحميل لوحة الحصص.
+   document.addEventListener("click",function(event){
+     const trigger=event.target instanceof Element?event.target.closest("#calendarAddLessonButton"):null;
+     if(!trigger)return;
+     event.preventDefault();
+     const add=$("lessonAddPanel"),list=$("lessonListPanel"),calendar=$("lessonsCalendarPanel");
+     if(!add||!list||!calendar)return;
+     window.tahadiEditingLessonId="";
+     delete window.tahadiEditingScope;
+     selectedLessonPage="add";
+     add.hidden=false;add.style.setProperty("display","block","important");
+     list.hidden=true;list.style.setProperty("display","none","important");
+     calendar.hidden=true;calendar.style.setProperty("display","none","important");
+     const repeat=$("lessonRepeatWeekly"),endWrap=$("lessonRepeatEndWrap");
+     if(repeat){repeat.disabled=false;repeat.checked=false;}
+     if(endWrap){endWrap.hidden=true;endWrap.style.setProperty("display","none","important");}
+     const save=$("saveLessonBtn");
+     if(save){save.disabled=false;delete save.dataset.saving;save.textContent="حفظ الحصة";}
+     if(typeof window.updateLessonWizard==="function")window.updateLessonWizard();
+     add.scrollIntoView({behavior:"smooth",block:"start"});
+   },true);
+
   let selectedLessonMode="in_person";
   let selectedLessonPage="add"; let selectedLessonCategoryFilter="all"; let selectedLessonSubpage="all"; function setLessonCategoryFilter(value){selectedLessonCategoryFilter=value;if($("lessonCategoryFilterSelect"))$("lessonCategoryFilterSelect").value=value;const labels={all:"عرض كل التصنيفات.","عادية":"عرض الحصص العادية فقط.","دورة مراجعة":"عرض حصص دورات المراجعة فقط."};if($("lessonCategoryFilterHint"))$("lessonCategoryFilterHint").textContent=labels[value]||labels.all;if(selectedLessonPage!=="add")loadDailyLessons();} $("lessonCategoryFilterSelect").addEventListener("change",()=>setLessonCategoryFilter($("lessonCategoryFilterSelect").value));
   function setLessonMode(mode,source="form"){selectedLessonMode=mode==="in_person"?"in_person":"zoom";if($("lessonModeSelect"))$("lessonModeSelect").value=selectedLessonMode;if($("lessonListModeSelect"))$("lessonListModeSelect").value=selectedLessonMode;if($("lessonZoomLinkWrap")){const zoomVisible=selectedLessonMode==="zoom";$("lessonZoomLinkWrap").hidden=!zoomVisible;$("lessonZoomLinkWrap").style.setProperty("display",zoomVisible?"flex":"none","important");}$("lessonModeHint").textContent=selectedLessonMode==="zoom"?"تسجل الحصة ضمن حصص الزووم.":"تسجل الحصة ضمن حصص الحضوري.";if($("lessonListModeHint"))$("lessonListModeHint").textContent=selectedLessonMode==="zoom"?"عرض حصص الزووم.":"عرض حصص الحضوري.";if(source==="list"&&selectedLessonPage!=="add")loadDailyLessons();}
