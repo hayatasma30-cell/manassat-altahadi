@@ -3540,45 +3540,7 @@ window.addEventListener("unhandledrejection",function(e){
 }
 </style>
 </head><body>'+report.innerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},700)});<\/script>
-<script id="tahadi-independent-add-lesson-fix">
-(function(){
-  if(window.__tahadiIndependentAddLessonFix)return;
-  window.__tahadiIndependentAddLessonFix=true;
-  function openAddLesson(){
-    const add=document.getElementById("lessonAddPanel");
-    const list=document.getElementById("lessonListPanel");
-    const calendar=document.getElementById("lessonsCalendarPanel");
-    if(!add){console.error("Tahadi: lessonAddPanel missing");return;}
-    window.tahadiEditingLessonId="";
-    delete window.tahadiEditingScope;
-    if(typeof window.setLessonPage==="function")window.setLessonPage("add",false);
-    else{
-      add.hidden=false;add.style.setProperty("display","block","important");
-      if(list){list.hidden=true;list.style.setProperty("display","none","important");}
-      if(calendar){calendar.hidden=true;calendar.style.setProperty("display","none","important");}
-    }
-    const repeat=document.getElementById("lessonRepeatWeekly");
-    const endWrap=document.getElementById("lessonRepeatEndWrap");
-    if(repeat){repeat.disabled=false;repeat.checked=false;repeat.dispatchEvent(new Event("change",{bubbles:true}));}
-    if(endWrap){endWrap.hidden=true;endWrap.style.setProperty("display","none","important");}
-    const save=document.getElementById("saveLessonBtn");
-    if(save){save.disabled=false;delete save.dataset.saving;save.textContent="حفظ الحصة";}
-    if(typeof window.tahadiResetLessonWizard==="function")window.tahadiResetLessonWizard();
-    else if(typeof window.updateLessonWizard==="function")window.updateLessonWizard();
-    add.hidden=false;add.style.setProperty("display","block","important");
-    add.scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  document.addEventListener("click",function(event){
-    const target=event.target instanceof Element?event.target:null;
-    const button=target&&target.closest("#calendarAddLessonButton");
-    if(!button)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    openAddLesson();
-  },true);
-  window.tahadiOpenNewLessonForm=openAddLesson;
-})();
-</script>
+
 
 </body></html>';
       const reportBlob=new Blob([reportHtml],{type:"text/html;charset=utf-8"});
@@ -6441,5 +6403,45 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
  }else{
   setTimeout(()=>{if($("dailyLessonsView")?.classList.contains("active"))open();},900);
  }
+})();
+</script>
+
+<script id="tahadi-independent-add-lesson-fix">
+(function(){
+  if(window.__tahadiIndependentAddLessonFix)return;
+  window.__tahadiIndependentAddLessonFix=true;
+  function openAddLesson(){
+    const add=document.getElementById("lessonAddPanel");
+    const list=document.getElementById("lessonListPanel");
+    const calendar=document.getElementById("lessonsCalendarPanel");
+    if(!add){console.error("Tahadi: lessonAddPanel missing");return;}
+    window.tahadiEditingLessonId="";
+    delete window.tahadiEditingScope;
+    if(typeof window.setLessonPage==="function")window.setLessonPage("add",false);
+    else{
+      add.hidden=false;add.style.setProperty("display","block","important");
+      if(list){list.hidden=true;list.style.setProperty("display","none","important");}
+      if(calendar){calendar.hidden=true;calendar.style.setProperty("display","none","important");}
+    }
+    const repeat=document.getElementById("lessonRepeatWeekly");
+    const endWrap=document.getElementById("lessonRepeatEndWrap");
+    if(repeat){repeat.disabled=false;repeat.checked=false;repeat.dispatchEvent(new Event("change",{bubbles:true}));}
+    if(endWrap){endWrap.hidden=true;endWrap.style.setProperty("display","none","important");}
+    const save=document.getElementById("saveLessonBtn");
+    if(save){save.disabled=false;delete save.dataset.saving;save.textContent="حفظ الحصة";}
+    if(typeof window.tahadiResetLessonWizard==="function")window.tahadiResetLessonWizard();
+    else if(typeof window.updateLessonWizard==="function")window.updateLessonWizard();
+    add.hidden=false;add.style.setProperty("display","block","important");
+    add.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  document.addEventListener("click",function(event){
+    const target=event.target instanceof Element?event.target:null;
+    const button=target&&target.closest("#calendarAddLessonButton");
+    if(!button)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openAddLesson();
+  },true);
+  window.tahadiOpenNewLessonForm=openAddLesson;
 })();
 </script>
