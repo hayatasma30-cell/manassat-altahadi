@@ -1716,6 +1716,13 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 .teacher-home-stat span{display:block;font-size:.68rem;line-height:1.4;color:#65796a}
 @media(max-width:600px){#teacherHomeStats{margin:9px 0 11px;padding:10px;border-radius:14px}.teacher-home-stats-head strong{font-size:.86rem}.teacher-home-stats-head span{font-size:.59rem}.teacher-home-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.teacher-home-stat{padding:8px 3px}.teacher-home-stat strong{font-size:1.08rem}.teacher-home-stat span{font-size:.66rem}}
 </style>
+
+<style id="tahadi-lesson-wizard-visibility-fix">
+#lessonAddPanel .lesson-form-grid{display:grid!important;visibility:visible!important;opacity:1!important}
+#lessonAddPanel .lesson-form-grid [data-step].wizard-active:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important}
+#lessonAddPanel .lesson-form-grid [data-step]:not(.wizard-active),#lessonAddPanel .lesson-form-grid [data-step][hidden]{display:none!important}
+#lessonAddPanel .lesson-field>label,#lessonAddPanel .lesson-field>input,#lessonAddPanel .lesson-field>select{visibility:visible!important}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="top-inner"><div class="brand"><img class="brand-logo" src="file_00000000aa0081f484bc7f93b3e54448.png" alt="شعار منصة التحدي"><span class="brand-text">منصة التحدي<small>التعليم • التميز • المتابعة</small></span></div><div class="teacher-chip"><div class="avatar">👩‍🏫</div><span>فضاء الأستاذة</span><button class="logout" id="topLogout" type="button" hidden>خروج ↗</button></div></div></div>
@@ -6431,6 +6438,9 @@ refreshWinners?.addEventListener("click",loadWinners);loadWinners();
     if(save){save.disabled=false;delete save.dataset.saving;save.textContent="حفظ الحصة";}
     if(typeof window.tahadiResetLessonWizard==="function")window.tahadiResetLessonWizard();
     else if(typeof window.updateLessonWizard==="function")window.updateLessonWizard();
+    /* Force the first wizard step to be visible even if legacy responsive CSS hides its fields. */
+    const grid=add.querySelector(".lesson-form-grid");
+    if(grid){grid.hidden=false;grid.style.setProperty("display","grid","important");grid.querySelectorAll("[data-step]").forEach(function(field){const active=field.getAttribute("data-step")==="0";field.hidden=!active;field.classList.toggle("wizard-active",active);field.setAttribute("aria-hidden",String(!active));field.style.setProperty("display",active?"flex":"none","important");if(active){field.style.setProperty("visibility","visible","important");field.style.setProperty("opacity","1","important");}});}
     add.hidden=false;add.style.setProperty("display","block","important");
     add.scrollIntoView({behavior:"smooth",block:"start"});
   }
