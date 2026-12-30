@@ -3905,11 +3905,46 @@ document.querySelectorAll("[data-lesson-page]").forEach(b=>{const active=b.datas
     updateLessonWizard();
     return true;
   }
-  $("lessonWizardNext").addEventListener("click",function(event){
+  // معالج مركزي بمرحلة الالتقاط حتى لا تعترضه معالجات أو طبقات أخرى.
+  window.tahadiGoToNextLessonStep=function(){
+    try{
+      if(!validateLessonWizardStep())return false;
+      const nextStep=Math.min(3,lessonWizardStep+1);
+      lessonWizardStep=nextStep;
+      clearLessonWizardMessage();
+      updateLessonWizard();
+      const active=Array.from(document.querySelectorAll("#lessonWizardProgress .lesson-wizard-step")).findIndex(el=>el.classList.contains("active"));
+      if(active!==nextStep){
+        document.querySelectorAll("#lessonAddPanel .lesson-form-grid [data-step]").forEach(el=>{
+          const show=Number(el.dataset.step)===nextStep;
+          el.hidden=!show;el.classList.toggle("wizard-active",show);
+          el.style.setProperty("display",show?"flex":"none","important");
+          el.setAttribute("aria-hidden",String(!show));
+        });
+        $("lessonWizardTitle").textContent="الخطوة "+(nextStep+1)+" من 4 · "+lessonWizardNames[nextStep];
+        document.querySelectorAll("#lessonWizardProgress .lesson-wizard-step").forEach((el,index)=>{
+          el.classList.toggle("active",index===nextStep);el.classList.toggle("done",index<nextStep);
+        });
+        $("lessonWizardPrev").hidden=nextStep===0;
+        $("lessonWizardNext").hidden=nextStep===3;
+        $("saveLessonBtn").hidden=nextStep!==3;
+      }
+      return true;
+    }catch(error){
+      console.error("Lesson wizard navigation failed",error);
+      const status=$("lessonStatus");
+      if(status){status.textContent="تعذر الانتقال: "+String(error&&error.message||error);status.className="status show error";}
+      return false;
+    }
+  };
+  document.addEventListener("click",function(event){
+    const target=event.target instanceof Element?event.target:null;
+    const button=target&&target.closest("#lessonWizardNext");
+    if(!button)return;
     event.preventDefault();
-    try{goToNextLessonStep();}
-    catch(error){console.error("Lesson wizard next-step failed",error);lessonMessage("حدث خطأ أثناء الانتقال. أعيدي المحاولة بعد التأكد من بيانات الحصة.","error");}
-  });
+    event.stopImmediatePropagation();
+    window.tahadiGoToNextLessonStep();
+  },true);
   $("lessonWizardPrev").addEventListener("click",function(event){
     event.preventDefault();
     lessonWizardStep=Math.max(0,lessonWizardStep-1);
