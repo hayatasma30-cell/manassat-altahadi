@@ -2008,6 +2008,19 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 </style>
 <style>
 .weekly-group-action-menu{display:grid;gap:12px;margin-top:12px}.weekly-group-action{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid #cbdccf;border-radius:16px;background:#f7fbf7;color:#174b32;font:inherit;font-weight:700;text-align:right;box-shadow:0 5px 0 #dce8dd}.weekly-group-action span{font-size:24px}.weekly-group-subpage{display:block}.weekly-group-subpage>.back{margin:4px 0 16px}.weekly-group-subpage>h3{margin:8px 0 16px;color:#174b32}
+
+/* نافذة موحدة لتشخيص أعطال الأزرار والصفحات */
+#tahadiProblemModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(12,35,23,.62);direction:rtl}
+#tahadiProblemModal.is-open{display:flex}
+#tahadiProblemModal .problem-panel{width:min(100%,520px);max-height:min(88vh,760px);overflow:auto;background:#fffefa;border:1px solid #cbdcc9;border-radius:20px;padding:20px;box-shadow:0 20px 60px #071b1080}
+#tahadiProblemModal h2{margin:0 0 8px;color:#174b32;font-size:1.2rem}
+#tahadiProblemModal p{margin:0 0 12px;color:#617366}
+#tahadiProblemModal textarea{display:block;width:100%;min-height:145px;padding:12px;border:1px solid #b9cdb9;border-radius:12px;background:#f8fbf6;color:#173d2b;font:inherit;line-height:1.6;resize:vertical}
+#tahadiProblemModal .problem-meta{margin:10px 0;padding:10px;border-radius:10px;background:#f0f6ee;color:#45604d;font-size:.85rem;overflow-wrap:anywhere}
+#tahadiProblemModal .problem-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+#tahadiProblemModal .problem-actions button{flex:1;min-width:120px;min-height:44px}
+@media(max-width:420px){#tahadiProblemModal .problem-panel{padding:15px}#tahadiProblemModal .problem-actions{flex-direction:column}}
+
 </style>
 <section id="weeklyGroupsView" class="view">
 <div class="view-head"><button class="back" data-home type="button">→ الرئيسية</button><h2>👥 المجموعات الأسبوعية</h2></div>
@@ -2223,16 +2236,55 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 </main>
 <footer>© منصة التحدي التعليمية</footer>
 <div id="lessonFeedbackModal" class="editor-overlay" hidden><section class="editor-panel lesson-feedback-panel" role="dialog" aria-modal="true" aria-labelledby="lessonFeedbackTitle"><div class="editor-head"><h2 id="lessonFeedbackTitle">تأكيد العملية</h2><button type="button" id="closeLessonFeedback" class="secondary">إغلاق ✕</button></div><p id="lessonFeedbackText" class="muted" style="font-size:1rem;line-height:1.8;margin:12px 0"></p><button type="button" id="confirmLessonFeedback" class="primary" style="width:100%">حسنًا</button></section></div>
-<div id="lessonResourceModal" class="editor-overlay" hidden><section class="editor-panel" role="dialog" aria-modal="true" aria-labelledby="lessonResourceTitle"><div class="editor-head"><h2 id="lessonResourceTitle">ربط الحصة بالموارد</h2><button type="button" id="closeLessonResource" class="secondary">إغلاق ✕</button></div><p id="lessonResourceLessonInfo" class="muted"></p><div class="editor-fields"><label class="lesson-roster-field">النشاط<select id="lessonResourceActivity"><option value="">دون ربط</option></select></label><label class="lesson-roster-field">الدرس أو التلخيص<select id="lessonResourceLesson"><option value="">دون ربط</option></select></label><label class="lesson-roster-field">تصحيح النشاط<select id="lessonResourceCorrection"><option value="">دون ربط</option></select></label></div><div class="editor-actions"><button type="button" id="saveLessonResources" class="primary">حفظ الربط</button><button type="button" id="cancelLessonResources" class="secondary">إلغاء</button></div><p id="lessonResourceStatus" class="status" role="status"></p></section></div><div id="recordEditorModal" class="editor-overlay" hidden><section class="editor-panel" role="dialog" aria-modal="true" aria-labelledby="recordEditorTitle"><div class="editor-head"><h2 id="recordEditorTitle">تعديل المعلومات</h2><button type="button" id="closeRecordEditor" class="secondary">إغلاق ✕</button></div><p class="muted" id="recordEditorHint">عدّلي البيانات المطلوبة ثم احفظي.</p><form id="recordEditorForm"><div id="recordEditorFields" class="editor-fields"></div><div class="editor-actions"><button class="primary" type="submit">حفظ كل التعديلات</button><button class="secondary" type="button" id="cancelRecordEditor">إلغاء</button></div></form></section></div>
+<div id="lessonResourceModal" class="editor-overlay" hidden><section class="editor-panel" role="dialog" aria-modal="true" aria-labelledby="lessonResourceTitle"><div class="editor-head"><h2 id="lessonResourceTitle">ربط الحصة بالموارد</h2><button type="button" id="closeLessonResource" class="secondary">إغلاق ✕</button></div><p id="lessonResourceLessonInfo" class="muted"></p><div class="editor-fields"><label class="lesson-roster-field">النشاط<select id="lessonResourceActivity"><option value="">دون ربط</option></select></label><label class="lesson-roster-field">الدرس أو التلخيص<select id="lessonResourceLesson"><option value="">دون ربط</option></select></label><label class="lesson-roster-field">تصحيح النشاط<select id="lessonResourceCorrection"><option value="">دون ربط</option></select></label></div><div class="editor-actions"><button type="button" id="saveLessonResources" class="primary">حفظ الربط</button><button type="button" id="cancelLessonResources" class="secondary">إلغاء</button></div><p id="lessonResourceStatus" class="status" role="status"></p></section></div><div id="recordEditorModal" class="editor-overlay" hidden><section class="editor-panel" role="dialog" aria-modal="true" aria-labelledby="recordEditorTitle"><div class="editor-head"><h2 id="recordEditorTitle">تعديل المعلومات</h2><button type="button" id="closeRecordEditor" class="secondary">إغلاق ✕</button></div><p class="muted" id="recordEditorHint">عدّلي البيانات المطلوبة ثم احفظي.</p><form id="recordEditorForm"><div id="recordEditorFields" class="editor-fields"></div><div class="editor-actions"><button class="primary" type="submit">حفظ كل التعديلات</button><button class="secondary" type="button" id="cancelRecordEditor">إلغاء</button></div></form></section></div><div id="tahadiProblemModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tahadiProblemTitle"><section class="problem-panel"><h2 id="tahadiProblemTitle">⚠️ لم تعمل هذه العملية</h2><p>اكتبي ما حدث أو ما كنتِ تحاولين فتحه. سيُجمع اسم القسم والزر ورسالة الخطأ لمساعدتنا على تحديد السبب.</p><div class="problem-meta" id="tahadiProblemMeta"></div><textarea id="tahadiProblemDescription" aria-label="وصف المشكلة"></textarea><div class="problem-actions"><button type="button" class="primary" id="tahadiProblemCopy">نسخ تقرير المشكلة</button><button type="button" class="secondary" id="tahadiProblemClose">إغلاق</button></div></section></div>
 <script id="tahadi-boot-error-capture">
 window.__tahadiBootErrors=window.__tahadiBootErrors||[];
-window.addEventListener("error",function(e){
-  window.__tahadiBootErrors.push({message:e.message||"خطأ JavaScript",file:e.filename||"",line:e.lineno||0,column:e.colno||0});
-});
-window.addEventListener("unhandledrejection",function(e){
-  var reason=e.reason;
-  window.__tahadiBootErrors.push({message:reason&&reason.message?reason.message:String(reason||"Promise rejection"),file:"Promise",line:0,column:0});
-});
+(function(){
+  var lastAction={label:"",at:0};
+  document.addEventListener("click",function(e){
+    var el=e.target&&e.target.closest?e.target.closest("button,[role=button],a[data-view],a[data-student-entry]"):null;
+    if(el)lastAction={label:(el.innerText||el.getAttribute("aria-label")||el.title||"زر بدون عنوان").trim().slice(0,140),at:Date.now()};
+  },true);
+  function openReport(message,source){
+    var modal=document.getElementById("tahadiProblemModal");
+    var field=document.getElementById("tahadiProblemDescription");
+    var meta=document.getElementById("tahadiProblemMeta");
+    if(!modal||!field||!meta)return;
+    var view=document.querySelector(".view.active");
+    var heading=view&&view.querySelector("h1,h2,h3");
+    var viewName=heading?heading.innerText:(view?view.id:"غير محدد");
+    var action=Date.now()-lastAction.at<20000?lastAction.label:"غير محدد";
+    var detail=String(message||"تعذر تنفيذ العملية").slice(0,700);
+    meta.textContent="القسم: "+viewName+" · الزر: "+action+" · المصدر: "+(source||"المنصة")+" · الوقت: "+new Date().toLocaleString("ar-DZ");
+    field.value="المشكلة: "+detail+"\nالقسم: "+viewName+"\nالزر: "+action+"\nالمصدر: "+(source||"المنصة")+"\nرابط الصفحة: "+location.href+"\n\nوصف إضافي من الأستاذة: ";
+    modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");
+    setTimeout(function(){field.focus();},60);
+  }
+  window.tahadiOpenProblemReport=openReport;
+  window.addEventListener("error",function(e){
+    var item={message:e.message||"خطأ JavaScript",file:e.filename||"",line:e.lineno||0,column:e.colno||0};
+    window.__tahadiBootErrors.push(item);
+    openReport(item.message+" ("+item.file+":"+item.line+")","JavaScript");
+  });
+  window.addEventListener("unhandledrejection",function(e){
+    var reason=e.reason;
+    var message=reason&&reason.message?reason.message:String(reason||"Promise rejection");
+    window.__tahadiBootErrors.push({message:message,file:"Promise",line:0,column:0});
+    openReport(message,"Promise");
+  });
+  document.addEventListener("click",function(e){
+    if(e.target.closest("#tahadiProblemClose")){var m=document.getElementById("tahadiProblemModal");if(m){m.classList.remove("is-open");m.setAttribute("aria-hidden","true");}return;}
+    if(e.target.closest("#tahadiProblemCopy")){
+      var field=document.getElementById("tahadiProblemDescription");
+      if(!field)return;
+      field.select();
+      var copied=false;
+      try{copied=document.execCommand("copy");}catch(_){}
+      var button=document.getElementById("tahadiProblemCopy");
+      if(button)button.textContent=copied?"تم نسخ التقرير":"حددي النص وانسخيه";
+    }
+  });
+})();
 </script>
 <script>
 (() => {
@@ -2251,7 +2303,7 @@ window.addEventListener("unhandledrejection",function(e){
     if (!dateOnly) { options.hour = "2-digit"; options.minute = "2-digit"; options.hour12 = false; }
     return new Intl.DateTimeFormat("ar-DZ", {...options,timeZone:dateOnly ? "UTC" : "Africa/Algiers"}).format(date);
   }
-  function showStatus(message, kind) { status.textContent = message; status.className = "status show " + kind; }
+  function showStatus(message, kind) { status.textContent = message; status.className = "status show " + kind; if(kind==="error" && /تعذر|فشل|خطأ|لم يتم|لم تكتمل|لا يمكن|غير متاح/i.test(String(message||"")) && typeof window.tahadiOpenProblemReport==="function") window.tahadiOpenProblemReport(message,"رسالة خطأ داخل المنصة"); }
   const teacherPagePositionKey="tahadi_teacher_page_position_v2";
   const teacherActiveViewKey="tahadi_active_teacher_view_v1";
   function saveTeacherActiveView(id){try{if(!id||id==="loginView"||window.__tahadiLoggingOut)return;const stamp=JSON.stringify({view:id,at:Date.now()});sessionStorage.setItem(teacherActiveViewKey,stamp);localStorage.setItem(teacherActiveViewKey,stamp);sessionStorage.setItem("tahadi_refresh_section_checkpoint_v1",stamp);localStorage.setItem("tahadi_refresh_section_checkpoint_v1",stamp);localStorage.setItem("tahadi_last_view_persistent",id);sessionStorage.setItem("tahadi_last_view",id);}catch(_){}}
