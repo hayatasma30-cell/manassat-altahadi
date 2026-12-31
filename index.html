@@ -1906,6 +1906,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 <p id="addStudentStatus" class="muted" role="status" aria-live="polite"></p><div id="newStudentCodeResult" hidden></div>
 </form></div>
 </section>
+<style id="student-add-prefilled-fields">#newStudentLevelField[hidden],#newStudentModeField[hidden]{display:none!important}</style>
 <section id="studentLevelView" class="view">
 <div class="view-head"><button class="back" id="backToStudentLevels" type="button">→ مستويات التلاميذ</button><h2 id="studentLevelTitle">قائمة التلاميذ</h2><button class="primary" id="addStudentFromCategory" type="button" style="width:auto;min-height:44px;margin:0;padding:9px 15px">➕ إضافة تلميذ</button></div><div class="panel"><div class="student-list-tools"><div><label for="studentSearchInput">🔎 البحث عن تلميذ</label><input id="studentSearchInput" type="search" autocomplete="off" placeholder="الاسم أو رقم الهاتف…"></div><div><label for="studentSortSelect">ترتيب القائمة</label><select id="studentSortSelect"><option value="name">الاسم أبجديًا</option><option value="newest">الأحدث تسجيلًا</option><option value="oldest">الأقدم تسجيلًا</option></select></div></div><div id="studentQuickStats" class="student-quick-stats"></div><p id="studentLevelDescription" class="muted"></p><div id="studentsList" class="list" style="margin-top:14px"></div></div>
 </section>
@@ -2810,7 +2811,11 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
     $("addStudentFromCategory").addEventListener("click",()=>{
       studentAddReturnView="studentLevelView";
       const level=String(selectedStudentLevel||"");
-      if(level&&level!=="all")$("newStudentLevel").value=level;
+      const levelSelect=$("newStudentLevel");
+      if(level&&level!=="all"){
+        const matchingOption=Array.from(levelSelect.options).find(option=>normalizeStudentLevel(option.value)===level);
+        if(matchingOption)levelSelect.value=matchingOption.value;
+      }
       if(selectedStudyMode==="zoom"||selectedStudyMode==="in_person")$("newStudentMode").value=selectedStudyMode;
       if(studentRegistrationFilter==="course_only")$("newStudentRegistrationType").value="course_only";
       else if(studentRegistrationFilter==="individual_only")$("newStudentRegistrationType").value="individual_only";
@@ -2818,7 +2823,10 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
       $("newStudentRegistrationType").dispatchEvent(new Event("change",{bubbles:true}));
       $("newStudentMode").dispatchEvent(new Event("change",{bubbles:true}));
       $("addStudentForm").reset();
-      if(level&&level!=="all")$("newStudentLevel").value=level;
+      if(level&&level!=="all"){
+        const matchingOption=Array.from(levelSelect.options).find(option=>normalizeStudentLevel(option.value)===level);
+        if(matchingOption)levelSelect.value=matchingOption.value;
+      }
       if(selectedStudyMode==="zoom"||selectedStudyMode==="in_person")$("newStudentMode").value=selectedStudyMode;
       $("newStudentRegistrationType").value=studentRegistrationFilter==="course_only"?"course_only":studentRegistrationFilter==="individual_only"?"individual_only":"monthly_subscription";
       $("newStudentRegistrationType").dispatchEvent(new Event("change",{bubbles:true}));
