@@ -2763,6 +2763,32 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
       renderStudents();
       return true;
     };
+    // معالج مباشر في طور الالتقاط: يمنع أي معالج قديم أو عنصر متداخل من ابتلاع النقر.
+    // لا يضيف أزرارًا جديدة؛ يصلح الأزرار الأربعة الموجودة فقط.
+    if(!window.__tahadiStudentCategoryCaptureBound){
+      window.__tahadiStudentCategoryCaptureBound=true;
+      document.addEventListener("click",function(event){
+        const target=event.target instanceof Element?event.target:null;
+        const button=target&&target.closest("#studentModeChooser button[data-student-entry]");
+        if(!button)return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const entry=button.getAttribute("data-student-entry");
+        try{
+          if(typeof window.tahadiOpenStudentCategory!=="function")throw new Error("وظيفة فتح فئة التلاميذ لم تكتمل تهيئتها.");
+          showView("studentsView");
+          const opened=window.tahadiOpenStudentCategory(entry);
+          if(!opened)throw new Error("نوع الفئة غير معروف: "+entry);
+          showStatus("");
+          window.scrollTo({top:0,behavior:"auto"});
+        }catch(error){
+          console.error("Tahidi student category button failed:",{entry,error});
+          const message="تعذر فتح فئة التلاميذ ("+entry+"): "+(error&&error.message?error.message:String(error));
+          if(typeof window.tahadiOpenProblemReport==="function")window.tahadiOpenProblemReport(message,"زر فئة التلاميذ");
+          else if(typeof showStatus==="function")showStatus(message,"error");
+        }
+      },true);
+    }
     $("backToStudentModeChooser").addEventListener("click",showStudentModeChooser);
     renderStudentFilters();
     renderStudents();
