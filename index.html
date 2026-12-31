@@ -2348,6 +2348,26 @@ window.addEventListener("unhandledrejection",function(e){
   });
   // معالجان موحدان للقسمين: منع تكرار المعالجات القديمة وضمان فتح الصفحة وتحميل بياناتها.
   document.addEventListener("click",async function(event){
+    const categoryButton=event.target instanceof Element?event.target.closest("#studentModeChooser [data-student-entry]"):null;
+    if(categoryButton){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const entry=categoryButton.dataset.studentEntry;
+      if(typeof window.tahadiOpenStudentCategory==="function" && window.tahadiOpenStudentCategory(entry)) return;
+      const token=localStorage.getItem("tahadi_teacher_token");
+      if(!token){showView("loginView");showStatus("سجلي الدخول إلى فضاء الأستاذة أولًا.","error");return;}
+      try{
+        await loadDashboard(token);
+        if(typeof window.tahadiOpenStudentCategory!=="function" || !window.tahadiOpenStudentCategory(entry)){
+          throw new Error("تعذر تهيئة أزرار فئات التلاميذ.");
+        }
+      }catch(error){
+        showView("studentsView");
+        showStatus("تعذر فتح الفئة: "+(error&&error.message?error.message:"خطأ غير معروف"),"error");
+        console.error("student category open failed",error);
+      }
+      return;
+    }
     const studentsButton=event.target.closest('[data-view="studentsView"]');
     if(studentsButton){
       event.preventDefault();event.stopImmediatePropagation();
@@ -2662,8 +2682,29 @@ window.addEventListener("unhandledrejection",function(e){
       }));
     };
     const showStudentModeChooser=()=>{selectedStudentLevel="all";selectedStudyMode="all";studentRegistrationFilter="all";studentStatusFilter="active";$("studentLevelTitle").textContent="🎓 قائمة التلاميذ";studentSearchTerm="";$("studentSearchInput").value="";$("allStudentsSearchInput").value="";$("studentModeChooser").hidden=false;$("studentModeContent").hidden=true;renderStudentFilters();renderStudents();};
-    // معالجة أزرار فئات التلاميذ بالتفويض: تعمل حتى بعد إعادة رسم الواجهة.
-    $("studentModeChooser").addEventListener("click",event=>{const button=event.target.closest("[data-student-entry]");if(!button)return;event.preventDefault();const entry=button.dataset.studentEntry;selectedStudentLevel="all";studentStatusFilter="active";studentSearchTerm="";$("studentSearchInput").value="";$("allStudentsSearchInput").value="";selectedStudyMode=entry==="zoom"?"zoom":entry==="in_person"?"in_person":"all";studentRegistrationFilter=entry==="courses"?"course_only":entry==="individual"?"individual_only":"monthly_subscription";$("studentModeChooser").hidden=true;$("studentModeContent").hidden=false;$("studentLevelTitle").textContent=entry==="zoom"?"💻 تلاميذ الزووم الجماعي":entry==="in_person"?"🏫 تلاميذ الحضوري الجماعي":entry==="individual"?"👤 الحصص الفردية فقط":"🎓 تلاميذ الدورات";renderStudentFilters();renderStudents();});
+    // نقطة دخول موحدة لفئات التلاميذ، متاحة أيضًا لمعالج النقر العام.
+    window.tahadiOpenStudentCategory = entry => {
+      if(!["zoom","in_person","courses","individual"].includes(entry)) return false;
+      selectedStudentLevel="all";
+      studentStatusFilter="active";
+      studentSearchTerm="";
+      $("studentSearchInput").value="";
+      $("allStudentsSearchInput").value="";
+      selectedStudyMode=entry==="zoom"?"zoom":entry==="in_person"?"in_person":"all";
+      studentRegistrationFilter=entry==="courses"?"course_only":entry==="individual"?"individual_only":"monthly_subscription";
+      $("studentModeChooser").hidden=true;
+      $("studentModeContent").hidden=false;
+      $("studentLevelTitle").textContent=entry==="zoom"?"💻 تلاميذ الزووم الجماعي":entry==="in_person"?"🏫 تلاميذ الحضوري الجماعي":entry==="individual"?"👤 الحصص الفردية فقط":"🎓 تلاميذ الدورات";
+      renderStudentFilters();
+      renderStudents();
+      return true;
+    };
+    $("studentModeChooser").addEventListener("click",event=>{
+      const button=event.target.closest("[data-student-entry]");
+      if(!button)return;
+      event.preventDefault();
+      window.tahadiOpenStudentCategory(button.dataset.studentEntry);
+    });
     $("backToStudentModeChooser").addEventListener("click",showStudentModeChooser);
     renderStudentFilters();
     renderStudents();
