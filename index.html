@@ -2351,16 +2351,21 @@ window.addEventListener("unhandledrejection",function(e){
     const categoryButton=event.target instanceof Element?event.target.closest("#studentModeChooser [data-student-entry]"):null;
     if(categoryButton){
       event.preventDefault();
-      event.stopImmediatePropagation();
+      event.stopPropagation();
       const entry=categoryButton.dataset.studentEntry;
-      if(typeof window.tahadiOpenStudentCategory==="function" && window.tahadiOpenStudentCategory(entry)) return;
-      const token=localStorage.getItem("tahadi_teacher_token");
-      if(!token){showView("loginView");showStatus("سجلي الدخول إلى فضاء الأستاذة أولًا.","error");return;}
+      const openCategory=()=>{
+        if(typeof window.tahadiOpenStudentCategory!=="function") return false;
+        return window.tahadiOpenStudentCategory(entry)===true;
+      };
       try{
+        if(openCategory()) return;
+        const token=localStorage.getItem("tahadi_teacher_token");
+        if(!token){showView("loginView");showStatus("سجلي الدخول إلى فضاء الأستاذة أولًا.","error");return;}
+        showView("studentsView");
+        showStatus("جارٍ تحميل قائمة التلاميذ…");
         await loadDashboard(token);
-        if(typeof window.tahadiOpenStudentCategory!=="function" || !window.tahadiOpenStudentCategory(entry)){
-          throw new Error("تعذر تهيئة أزرار فئات التلاميذ.");
-        }
+        if(!openCategory()) throw new Error("لم تكتمل تهيئة قائمة التلاميذ.");
+        showStatus("");
       }catch(error){
         showView("studentsView");
         showStatus("تعذر فتح الفئة: "+(error&&error.message?error.message:"خطأ غير معروف"),"error");
@@ -2406,7 +2411,7 @@ window.addEventListener("unhandledrejection",function(e){
       }
       return;
     }
-  },true);
+  });
   document.querySelectorAll(".view").forEach(v => { const active = v.id === "homeView"; v.style.display = active ? "block" : "none"; v.setAttribute("aria-hidden", active ? "false" : "true"); });
   document.querySelectorAll("[data-home]").forEach(btn => btn.addEventListener("click", () => showView("homeView")));
   const requestedView=new URLSearchParams(location.search).get("view");
@@ -2699,12 +2704,6 @@ window.addEventListener("unhandledrejection",function(e){
       renderStudents();
       return true;
     };
-    $("studentModeChooser").addEventListener("click",event=>{
-      const button=event.target.closest("[data-student-entry]");
-      if(!button)return;
-      event.preventDefault();
-      window.tahadiOpenStudentCategory(button.dataset.studentEntry);
-    });
     $("backToStudentModeChooser").addEventListener("click",showStudentModeChooser);
     renderStudentFilters();
     renderStudents();
