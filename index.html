@@ -1907,7 +1907,7 @@ input,select,textarea{max-width:100%;box-sizing:border-box}
 </form></div>
 </section>
 <section id="studentLevelView" class="view">
-<div class="view-head"><button class="back" id="backToStudentLevels" type="button">→ مستويات التلاميذ</button><h2 id="studentLevelTitle">قائمة التلاميذ</h2></div><div class="panel"><div class="student-list-tools"><div><label for="studentSearchInput">🔎 البحث عن تلميذ</label><input id="studentSearchInput" type="search" autocomplete="off" placeholder="الاسم أو رقم الهاتف…"></div><div><label for="studentSortSelect">ترتيب القائمة</label><select id="studentSortSelect"><option value="name">الاسم أبجديًا</option><option value="newest">الأحدث تسجيلًا</option><option value="oldest">الأقدم تسجيلًا</option></select></div></div><div id="studentQuickStats" class="student-quick-stats"></div><p id="studentLevelDescription" class="muted"></p><div id="studentsList" class="list" style="margin-top:14px"></div></div>
+<div class="view-head"><button class="back" id="backToStudentLevels" type="button">→ مستويات التلاميذ</button><h2 id="studentLevelTitle">قائمة التلاميذ</h2><button class="primary" id="addStudentFromCategory" type="button" style="width:auto;min-height:44px;margin:0;padding:9px 15px">➕ إضافة تلميذ</button></div><div class="panel"><div class="student-list-tools"><div><label for="studentSearchInput">🔎 البحث عن تلميذ</label><input id="studentSearchInput" type="search" autocomplete="off" placeholder="الاسم أو رقم الهاتف…"></div><div><label for="studentSortSelect">ترتيب القائمة</label><select id="studentSortSelect"><option value="name">الاسم أبجديًا</option><option value="newest">الأحدث تسجيلًا</option><option value="oldest">الأقدم تسجيلًا</option></select></div></div><div id="studentQuickStats" class="student-quick-stats"></div><p id="studentLevelDescription" class="muted"></p><div id="studentsList" class="list" style="margin-top:14px"></div></div>
 </section>
 <section id="electronicTestsView" class="view"><div class="view-head"><button class="back" data-home type="button">→ الرئيسية</button><h2>📝 الاختبارات والتحديات</h2></div><style>.electronic-tests-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.electronic-tests-menu .menu-btn{min-height:90px}.electronic-test-panel[hidden],#electronicTestsHub[hidden]{display:none!important}.electronic-test-back{width:auto;min-height:40px;padding:8px 13px;border-radius:11px;background:#e8f3e6;color:#14532d}.electronic-test-panel{border-radius:20px;padding:clamp(16px,3vw,26px);box-shadow:0 10px 24px #183d2410}.electronic-test-panel>.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.electronic-test-panel .actions-row{display:flex;gap:10px;flex-wrap:wrap}.electronic-test-panel .actions-row button{flex:1 1 190px;min-height:48px;border-radius:13px;box-shadow:0 5px 0 #14532d24}.electronic-test-panel .data-item{border:1px solid #dfe8dc;border-radius:17px;padding:16px;background:#fff}.quiz-library-card{display:flex;flex-direction:column;align-items:stretch;gap:13px;margin:12px 0!important;padding:17px!important;border:1px solid #dce8d9!important;border-radius:19px!important;background:linear-gradient(145deg,#fff 0%,#fbfdf9 100%)!important;box-shadow:0 5px 0 #e1eadf,0 10px 22px #173d2410!important}.quiz-library-card .quiz-card-head{display:flex;align-items:flex-start;gap:11px}
 
@@ -2806,7 +2806,27 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
     allStudentsSearchInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();runAllStudentsSearch();}});
     $("backToStudentLevels").addEventListener("click", () => {showStudentModeChooser();showView("studentsView");});
 
-    $("backFromAddStudent").addEventListener("click",()=>showView("studentsView"));
+    let studentAddReturnView="studentLevelView";
+    $("addStudentFromCategory").addEventListener("click",()=>{
+      studentAddReturnView="studentLevelView";
+      const level=String(selectedStudentLevel||"");
+      if(level&&level!=="all")$("newStudentLevel").value=level;
+      if(selectedStudyMode==="zoom"||selectedStudyMode==="in_person")$("newStudentMode").value=selectedStudyMode;
+      if(studentRegistrationFilter==="course_only")$("newStudentRegistrationType").value="course_only";
+      else if(studentRegistrationFilter==="individual_only")$("newStudentRegistrationType").value="individual_only";
+      else $("newStudentRegistrationType").value="monthly_subscription";
+      $("newStudentRegistrationType").dispatchEvent(new Event("change",{bubbles:true}));
+      $("newStudentMode").dispatchEvent(new Event("change",{bubbles:true}));
+      $("addStudentForm").reset();
+      if(level&&level!=="all")$("newStudentLevel").value=level;
+      if(selectedStudyMode==="zoom"||selectedStudyMode==="in_person")$("newStudentMode").value=selectedStudyMode;
+      $("newStudentRegistrationType").value=studentRegistrationFilter==="course_only"?"course_only":studentRegistrationFilter==="individual_only"?"individual_only":"monthly_subscription";
+      $("newStudentRegistrationType").dispatchEvent(new Event("change",{bubbles:true}));
+      $("newStudentDate").value=new Date().toISOString().slice(0,10);
+      showView("addStudentView");
+      $("newStudentName").focus();
+    });
+    $("backFromAddStudent").addEventListener("click",()=>showView(studentAddReturnView));
     const subStatus = {active:"نشط",paid:"مدفوع",pending:"قيد المراجعة",expired:"منتهي",cancelled:"ملغى"};
     const subscriptionsByStudent = new Map();
     subscriptions.forEach(x=>{const key=String(x.student_id||("unknown:"+x.id));if(!subscriptionsByStudent.has(key))subscriptionsByStudent.set(key,[]);subscriptionsByStudent.get(key).push(x);});
