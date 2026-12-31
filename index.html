@@ -2261,6 +2261,12 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
     setTimeout(function(){field.focus();},60);
   }
   window.tahadiOpenProblemReport=openReport;
+  var nativeAlert=window.alert.bind(window);
+  window.alert=function(message){
+    var value=String(message||"");
+    if(/تعذر|فشل|خطأ|لم يتم|حدث خطأ|غير متاح|لم أتمكن|ما قدرتش/i.test(value)){openReport(value,"تنبيه خطأ");return;}
+    nativeAlert(message);
+  };
   window.addEventListener("error",function(e){
     var item={message:e.message||"خطأ JavaScript",file:e.filename||"",line:e.lineno||0,column:e.colno||0};
     window.__tahadiBootErrors.push(item);
@@ -2273,6 +2279,7 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
     openReport(message,"Promise");
   });
   document.addEventListener("click",function(e){
+    if(e.target&&e.target.id==="tahadiProblemModal"){e.target.classList.remove("is-open");e.target.setAttribute("aria-hidden","true");return;}
     if(e.target.closest("#tahadiProblemClose")){var m=document.getElementById("tahadiProblemModal");if(m){m.classList.remove("is-open");m.setAttribute("aria-hidden","true");}return;}
     if(e.target.closest("#tahadiProblemCopy")){
       var field=document.getElementById("tahadiProblemDescription");
