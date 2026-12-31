@@ -2810,30 +2810,30 @@ window.__tahadiBootErrors=window.__tahadiBootErrors||[];
     let studentAddReturnView="studentLevelView";
     $("addStudentFromCategory").addEventListener("click",()=>{
       studentAddReturnView="studentLevelView";
-      const level=String(selectedStudentLevel||"");
+      const level=String(selectedStudentLevel||"all");
+      const mode=String(selectedStudyMode||"all");
+      const type=studentRegistrationFilter==="course_only"?"course_only":studentRegistrationFilter==="individual_only"?"individual_only":"monthly_subscription";
+      const form=$("addStudentForm");
+      form.reset();
+      const levelField=$("newStudentLevelField");
+      const modeField=$("newStudentModeField");
       const levelSelect=$("newStudentLevel");
-      if(level&&level!=="all"){
-        const matchingOption=Array.from(levelSelect.options).find(option=>normalizeStudentLevel(option.value)===level);
-        if(matchingOption)levelSelect.value=matchingOption.value;
+      const modeSelect=$("newStudentMode");
+      const typeSelect=$("newStudentRegistrationType");
+      // إظهار الحقول أولاً حتى لا تبقى حالة إخفاء قديمة عند الانتقال بين الفئات.
+      levelField.hidden=false; levelField.style.removeProperty("display");
+      modeField.hidden=false; modeField.style.removeProperty("display");
+      if(level!=="all"){
+        const option=Array.from(levelSelect.options).find(o=>normalizeStudentLevel(o.value)===normalizeStudentLevel(level));
+        if(option){levelSelect.value=option.value;levelField.hidden=true;levelField.style.setProperty("display","none","important");}
+      }else{levelSelect.value="";}
+      if(mode==="zoom"||mode==="in_person"){
+        modeSelect.value=mode;modeField.hidden=true;modeField.style.setProperty("display","none","important");
       }
-      if(selectedStudyMode==="zoom"||selectedStudyMode==="in_person")$("newStudentMode").value=selectedStudyMode;
-      if(studentRegistrationFilter==="course_only")$("newStudentRegistrationType").value="course_only";
-      else if(studentRegistrationFilter==="individual_only")$("newStudentRegistrationType").value="individual_only";
-      else $("newStudentRegistrationType").value="monthly_subscription";
-      $("newStudentRegistrationType").dispatchEvent(new Event("change",{bubbles:true}));
-      $("newStudentMode").dispatchEvent(new Event("change",{bubbles:true}));
-      $("addStudentForm").reset();
-      if(level&&level!=="all"){
-        const matchingOption=Array.from(levelSelect.options).find(option=>normalizeStudentLevel(option.value)===level);
-        if(matchingOption)levelSelect.value=matchingOption.value;
-      }
-      if(selectedStudyMode==="zoom"||selectedStudyMode==="in_person")$("newStudentMode").value=selectedStudyMode;
-      $("newStudentRegistrationType").value=studentRegistrationFilter==="course_only"?"course_only":studentRegistrationFilter==="individual_only"?"individual_only":"monthly_subscription";
-      $("newStudentRegistrationType").dispatchEvent(new Event("change",{bubbles:true}));
+      typeSelect.value=type;
+      typeSelect.dispatchEvent(new Event("change",{bubbles:true}));
+      modeSelect.dispatchEvent(new Event("change",{bubbles:true}));
       $("newStudentDate").value=new Date().toISOString().slice(0,10);
-      // المستوى وطريقة الدراسة محددان مسبقًا من الفئة الحالية؛ نخفي الحقلين مع إبقاء القيم لإرسالها مع التسجيل.
-      $("newStudentLevelField").hidden=!!(level&&level!=="all");
-      $("newStudentModeField").hidden=selectedStudyMode==="zoom"||selectedStudyMode==="in_person";
       showView("addStudentView");
       $("newStudentName").focus();
     });
